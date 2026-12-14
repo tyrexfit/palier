@@ -1,0 +1,308 @@
+/* Calculs de l'app : aucune dépendance, aucun accès à l'écran ni au stockage. */
+const Calc = (() => {
+  const KCAL_PER_KG = 7700;
+  const ACTIVITY = { faible: 1.4, moyen: 1.55, actif: 1.7, tres: 1.9 }; // FAO/OMS : léger 1,40-1,69, modéré 1,70-1,99
+  const GAIN_CAP = { debutant: 0.005, intermediaire: 0.005, avance: 0.0025 }; // part du poids par semaine, Iraki 2019 : 0,25-0,5 %, bas de la fourchette si avancé
+  const LOSS_CAP = 0.01; // Helms 2014 : 0,5-1 % par semaine
+  const MAX_DEFICIT = 0.25; // part de la dépense estimée (choix prudent de l'app)
+  const MAX_DEFICIT_KCAL = 750; // AHA/ACC/TOS 2013 : 500 à 750 kcal par jour
+  const CALC_VERSION = 2;
+  const FLOOR = { h: 1500, f: 1200 }; // bas des fourchettes AHA/ACC/TOS 2013
+
+  const round = (n, step) => Math.round(n / step) * step;
+  const r1 = n => Math.round(n * 10) / 10;
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const toUTC = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const addDays = (s, n) => new Date(toUTC(s) + n * 864e5).toISOString().slice(0, 10);
+  const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);
+  const isDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(toUTC(s)) && addDays(s, 0) === s;
+  const bmi = (kg, cm) => kg / (cm / 100) ** 2;
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+
+  /* Valeurs d'un champ (w, k, p, s) sur `days` jours finissant à `end` inclus. */
+  function values(entries, end, field, days = 7) {
+    const out = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const v = entries[addDays(end, -i)]?.[field];
+      if (Number.isFinite(v)) out.push(v);
+    }
+    return out;
+  }
+  /* Moyenne du poids sur 7 jours ; null s'il y a moins de `min` pesées. */
+  function avg7(entries, end, min = 3) {
+    const v = values(entries, end, 'w');
+    return v.length >= min ? mean(v) : null;
+  }
+  function lastWeight(entries, until) {
+    const d = Object.keys(entries).filter(x => x <= until && Number.isFinite(entries[x].w)).sort().pop();
+    return d ? entries[d].w : null;
+  }
+
+  const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
+  // Mifflin-St Jeor x activité
+  const expend = (p, w) => (10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161)) * ACTIVITY[p.activity];
+  const leanMin = (p, w) => Math.ceil(w * (1 - p.bf / 100) / (1 - (p.sex === 'h' ? 0.08 : 0.16)) * 10) / 10;
+
+  /* Fourchette de poids conseillée. Avec la masse grasse : à masse maigre constante. Sinon : d'après la taille. */
+  function advice(p, w) {
+    const h2 = (p.height / 100) ** 2, lvl = ['debutant', 'intermediaire', 'avance'].indexOf(p.level), man = p.sex === 'h';
+    const half = n => Math.round(n * 2) / 2;
+    let lo, hi, flag = null;
+    if (p.goal === 'prise') {
+      const [a, b] = [[0.04, 0.08], [0.03, 0.06], [0.02, 0.04]][lvl];
+      lo = w * (1 + a); hi = w * (1 + b);
+      if (p.bf ? p.bf > (man ? 25 : 32) : w / h2 >= 30) flag = 'gras';
+      return { lo: half(lo), hi: half(hi), suggest: half((lo + hi) / 2), flag };
+    }
+    if (p.bf) {
+      const lean = w * (1 - p.bf / 100), [a, b] = man ? [0.14, 0.17] : [0.21, 0.24];
+      lo = lean / (1 - a); hi = lean / (1 - b);
+    } else { lo = (man ? 22 : 20.5) * h2 + lvl * h2; hi = (man ? 25 : 24) * h2 + lvl * h2; }
+    lo = Math.ceil(Math.max(lo, 18.5 * h2) * 2) / 2; hi = half(Math.min(hi, w));
+    if (hi <= lo) return { lo: null, hi: null, suggest: null, flag: 'sec' };
+    const first = w * 0.9; // un palier à la fois : 10 % du poids au maximum
+    if (first > hi) flag = 'palier';
+    return { lo, hi, suggest: Math.min(Math.max(lo, half(Math.max((lo + hi) / 2, first))), r1(w - 0.5)), flag };
+  }
+
+  /* Repères de rythme en kg par semaine : zone conseillée, maximum accepté, bout du curseur. */
+  function paceZones(p, w) {
+    const down = n => Math.floor(n * 20 + 1e-9) / 20;
+    let lo, hi, max, end;
+    if (p.goal === 'prise') { const c = GAIN_CAP[p.level] * w; lo = c / 2; hi = c; max = c * 1.5; end = c * 2.5; }
+    else {
+      const t = expend(p, w), room = Math.min(t * MAX_DEFICIT, MAX_DEFICIT_KCAL, t - FLOOR[p.sex]) * 7 / KCAL_PER_KG;
+      max = Math.min(LOSS_CAP * w, room); hi = Math.min(0.0075 * w, max); lo = Math.min(0.005 * w, hi * 0.7); end = 0.015 * w;
+    }
+    max = Math.max(0.1, down(max)); hi = Math.min(max, Math.max(0.1, down(hi))); lo = Math.min(hi, Math.max(0.05, down(lo)));
+    return { lo, hi, max, end: Math.max(max + 0.1, down(end)), suggest: Math.max(0.05, Math.round((lo + hi) / 2 * 20) / 20) };
+  }
+  function paceLevel(p, w) {
+    const z = paceZones(p, w), v = p.pace + 1e-9;
+    return v < z.lo ? 'doux' : p.pace <= z.hi + 1e-9 ? 'bien' : p.pace <= z.max + 1e-9 ? 'rapide' : 'trop';
+  }
+
+  /* Renvoie { champ: message } ; vide si tout est bon. */
+  function validate(p, weight) {
+    const e = {};
+    const within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
+    if (!within(p.age, 18, 90)) e.age = 'Entre un âge de 18 à 90 ans.';
+    if (!within(p.height, 130, 220)) e.height = 'Entre une taille de 130 à 220 cm.';
+    if (!within(weight, 35, 300)) e.weight = 'Entre un poids de 35 à 300 kg.';
+    if (p.bf != null && !within(p.bf, 4, 60)) e.bf = 'Entre un pourcentage de 4 à 60, ou coche « Je ne sais pas ».';
+    if (Object.keys(e).length) return e;
+    if (p.goal === 'recomp') return e;
+    if (!within(p.target, 35, 300)) e.target = 'Entre un poids de 35 à 300 kg.';
+    else if (p.goal === 'perte' && p.target >= weight) e.target = 'Pour une perte, vise moins que ton poids actuel.';
+    else if (p.goal === 'prise' && p.target <= weight) e.target = 'Pour une prise, vise plus que ton poids actuel.';
+    else if (p.goal === 'perte' && bmi(p.target, p.height) < 18.5)
+      e.target = `Trop bas pour ta taille. Le minimum accepté est ${fr(Math.ceil(18.5 * (p.height / 100) ** 2 * 10) / 10)} kg.`;
+    else if (p.goal === 'perte' && p.bf && p.target < leanMin(p, weight))
+      e.target = `Trop bas : il te resterait trop peu de masse grasse. Vise au moins ${fr(leanMin(p, weight))} kg.`;
+    const z = paceZones(p, weight);
+    if (!within(p.pace, 0.05, 5)) e.pace = 'Choisis un rythme.';
+    else if (p.pace > z.max + 1e-9) e.pace = `Trop rapide pour toi. Reste à ${fr(z.max, 2)} kg par semaine ou moins.`;
+    return e;
+  }
+
+  const refWeight = (p, w) => Math.min(w, 27 * (p.height / 100) ** 2);
+  function macros(kcal, p, weight) {
+    // Protéines : 1,6-2,2 g/kg (Morton 2018, Iraki 2019). Lipides : 0,5-1,5 g/kg et 30 % des calories au plus.
+    // Poids de référence plafonné : évite des protéines démesurées en cas de surpoids important.
+    const ref = refWeight(p, weight);
+    const prot = round(ref * (p.goal === 'prise' ? 1.8 : 2), 5);
+    const fat = round(Math.min(ref * (p.goal === 'prise' ? 1 : 0.8), kcal * 0.3 / 9), 5);
+    return { p: prot, f: fat, c: Math.max(0, round((kcal - prot * 4 - fat * 9) / 4, 5)) };
+  }
+
+  function computePlan(p, weight) {
+    const tdee = expend(p, weight), floor = FLOOR[p.sex];
+    let kcal, rate = 0;
+    if (p.goal === 'recomp') kcal = bmi(weight, p.height) < 20 ? tdee : tdee * 0.95;
+    else {
+      rate = Math.min(p.pace, paceZones(p, weight).max) * (p.goal === 'perte' ? -1 : 1);
+      kcal = tdee + rate * KCAL_PER_KG / 7;
+    }
+    kcal = Math.max(floor, round(kcal, 10));
+    const weeks = rate ? Math.max(1, Math.round((p.target - weight) / rate)) : null;
+    return { kcal, ...macros(kcal, p, weight), steps: p.age >= 60 ? 7000 : 8000, cv: CALC_VERSION, rate, tdee: round(tdee, 10), weeks };
+  }
+
+  /* Bilan des 7 jours terminés hier (aujourd'hui est incomplet). */
+  function weekly(state, today) {
+    const end = addDays(today, -1), { entries: en, plan, profile: p } = state;
+    const w = values(en, end, 'w'), wp = values(en, addDays(end, -7), 'w');
+    const k = values(en, end, 'k'), pr = values(en, end, 'p'), s = values(en, end, 's');
+    const out = {
+      from: addDays(end, -6), end, avg: mean(w), prev: mean(wp), nW: w.length, nWPrev: wp.length,
+      nK: k.length, kcal: mean(k), nP: pr.length, pHit: pr.filter(v => v >= plan.p * 0.9).length,
+      nS: s.length, steps: mean(s), change: null, status: 'attente', delta: 0, newKcal: plan.kcal
+    };
+    if (w.length >= 4 && wp.length >= 4) out.change = out.avg - out.prev;
+    if (w.length < 4) return { ...out, reason: 'pesees' };
+    if (wp.length < 4) return { ...out, reason: 'precedente' };
+    if (diffDays(state.planDate, today) < 14) return { ...out, reason: 'recent' };
+    if (k.length < 5) return { ...out, reason: 'calories' };
+    if (Math.abs(out.kcal - plan.kcal) > plan.kcal * 0.1) return { ...out, reason: 'ecart' };
+    const dev = out.change - plan.rate;
+    if (Math.abs(dev) < 0.2) return { ...out, status: 'ok' };
+    const step = clamp(round(Math.abs(dev) * KCAL_PER_KG / 7 * 0.5, 50), 100, 200);
+    const next = Math.max(FLOOR[p.sex], plan.kcal - Math.sign(dev) * step);
+    if (next === plan.kcal) return { ...out, status: 'plancher' };
+    return { ...out, status: 'ajuster', delta: next - plan.kcal, newKcal: next };
+  }
+
+  /* Date estimée d'arrivée au rythme des 14 derniers jours. */
+  function projection(state, today) {
+    const p = state.profile;
+    if (p.goal === 'recomp') return null;
+    const a = avg7(state.entries, today), b = avg7(state.entries, addDays(today, -14));
+    if (a === null || b === null) return null;
+    const left = p.target - a, rate = (a - b) / 2;
+    if (p.goal === 'perte' ? left >= 0 : left <= 0) return { done: true };
+    if (Math.abs(rate) < 0.05 || Math.sign(rate) !== Math.sign(left)) return { away: true };
+    const days = Math.ceil(left / rate * 7);
+    return days > 730 ? { away: true } : { date: addDays(today, days) };
+  }
+
+  /* ---------- Aliments ----------
+     item : { n, g, k, p }. Avec g (grammes), k et p valent pour 100 g ; sans g, ce sont des totaux. */
+  const norm = s => String(s).toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
+  const stem = w => w.length > 3 ? w.replace(/[sx]$/, '') : w;
+  const itemTotal = it => it.g == null ? { k: it.k, p: it.p } : { k: it.k * it.g / 100, p: it.p * it.g / 100 };
+  function foodTotal(items) {
+    const t = items.map(itemTotal);
+    return { k: Math.round(t.reduce((a, x) => a + x.k, 0)), p: Math.round(t.reduce((a, x) => a + x.p, 0)) };
+  }
+  /* Versions les plus courantes, en tête des résultats. Le 2e élément est une portion approximative. */
+  const COMMON = {
+    "Riz blanc, cuit, sans sel ajouté": 0, "Riz basmati, cuit, sans sel ajouté": 0, "Riz complet, cuit, sans sel ajouté": 0, "Riz blanc, cru": 0,
+    "Pâtes sèches, standard, cuites, sans sel ajouté": 0, "Pâtes sèches, standard, crues": 0, "Pâtes sèches, au blé complet, cuites, sans sel ajouté": 0, "Pâtes fraîches, aux oeufs, cuites, sans sel ajouté": 0,
+    "Semoule ou graine de couscous, cuite, sans sel ajouté": 0, "Quinoa, bouilli/cuit à l'eau, sans sel ajouté": 0, "Flocons d'avoine": 0,
+    "Pain de tradition française (par ex. : baguette, boule…)": 0, "Pain complet ou intégral (à la farine T150)": 0, "Pain de mie complet, préemballé": 0, "Muesli (aliment moyen)": 0,
+    "Pomme, chair et peau, crue": ['1 pomme', 150], "Pomme de terre, bouillie/cuite à l'eau": 0, "Pomme de terre, rôtie/cuite au four": 0, "Patate douce, cuite": 0,
+    "Poulet, filet sans peau grillé/poêlé": 0, "Poulet, filet sans peau cru": 0, "Dinde, escalope grillée/poêlée": 0, "Dinde, escalope crue": 0,
+    "Boeuf, steak haché 5% MG cuit": 0, "Boeuf, steak haché 5% MG cru": 0, "Boeuf, steak haché 15% MG cuit": 0, "Boeuf, steak haché 15% MG cru": 0,
+    "Jambon cuit, supérieur, découenné dégraissé": ['1 tranche', 45],
+    "Oeuf dur": ['1 œuf', 55], "Oeuf au plat, sans matière grasse": ['1 œuf', 55], "Oeuf cru": ['1 œuf', 55], "Omelette nature, faite maison": 0,
+    "Thon, au naturel, appertisé, égoutté": 0, "Saumon, cuit, sans précision (aliment moyen)": 0, "Saumon, élevage, cru": 0, "Saumon fumé": 0, "Cabillaud, cuit, sans précision (aliment moyen)": 0, "Crevette, cuite": 0,
+    "Lentille, bouillie/cuite à l'eau (aliment moyen)": 0, "Pois chiche, appertisé, égoutté": 0, "Haricot rouge, appertisé, égoutté": 0, "Tofu nature, préemballé": 0,
+    "Fromage blanc, nature, 0% MG": 0, "Fromage blanc, nature, 2-3% MG": 0, "Yaourt ou lait fermenté, nature": ['1 pot', 125], "Yaourt à la grecque nature": ['1 pot', 125], "Lait demi-écrémé, UHT": ['1 verre', 200], "Lait écrémé, UHT": ['1 verre', 200],
+    "Emmental ou emmenthal": 0, "Mozzarella au lait de vache": ['1 boule', 125], "Comté": 0, "Parmesan": 0,
+    "Banane, chair sans peau, crue": ['1 banane', 120], "Orange, chair sans peau, sans pépins, crue": ['1 orange', 150],
+    "Brocoli, cuit (aliment moyen)": 0, "Haricot vert, cuit": 0, "Courgette, chair et peau, cuite": 0, "Carotte, crue": 0, "Tomate ronde, crue": 0, "Avocat, chair sans peau, sans noyau, cru": 0,
+    "Huile d'olive vierge extra": ['1 c. à soupe', 14], "Beurre à 80% MG minimum, doux": ['1 noisette', 10], "Beurre de cacahuète ou pâte d'arachide": ['1 c. à soupe', 15],
+    "Amande, avec peau, sans sel ajouté": ['1 poignée', 30], "Miel": ['1 c. à café', 7], "Chocolat noir 70 % de cacao environ, de dégustation, tablette": ['1 carré', 10]
+  };
+  /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
+  const foodIndex = (rows, common = Object.keys(COMMON)) => {
+    const top = new Map(common.map((n, i) => [n, i]));
+    return rows.map(([n, k, p]) => ({ n, k, p, t: norm(n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
+  };
+  function searchFoods(index, query, limit = 12) {
+    const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en'].includes(w)).map(stem);
+    if (!q.length) return [];
+    const out = [];
+    for (const f of index) {
+      let score = f.b - f.t.length;
+      for (const w of q) {
+        const i = f.t.findIndex(t => t.startsWith(w));
+        if (i < 0) { score = null; break; }
+        score += (f.t[i] === w ? 20 : 0) + (i === 0 ? 15 : 0) - Math.min(i, 8);
+      }
+      if (score !== null) out.push([score, f]);
+    }
+    return out.sort((a, b) => b[0] - a[0] || a[1].n.length - b[1].n.length).slice(0, limit).map(x => x[1]);
+  }
+  /* Produit Open Food Facts -> item, ou null si les valeurs manquent ou sont impossibles. */
+  function offItem(h) {
+    const x = h?.nutriments || {}, n100 = k => typeof x[k] === 'number' && isFinite(x[k]) ? x[k] : null;
+    const kj = n100('energy-kj_100g'), k = n100('energy-kcal_100g') ?? (kj === null ? null : kj / 4.184), p = n100('proteins_100g');
+    const name = String(h?.product_name_fr || h?.product_name || '').trim().slice(0, 90);
+    if (!name || k === null || p === null || k < 0 || k > 905 || p < 0 || p > 100 || p * 4 > k * 1.2 + 10) return null;
+    const c = n100('carbohydrates_100g'), f = n100('fat_100g');
+    const est = c === null || f === null ? null : c * 4 + p * 4 + f * 9;
+    const brand = String([].concat(h.brands || [])[0] || '').split(',')[0].replace(/^[a-z]{2}:/, '').trim().slice(0, 30);
+    const sq = Number(h.serving_quantity);
+    return { n: brand && !norm(name).includes(norm(brand)) ? `${name}, ${brand}` : name, k: Math.round(k), p: r1(p), g: sq > 0 && sq <= 1000 ? Math.round(sq) : null,
+      doubt: est !== null && Math.abs(est - k) > Math.max(25, k * 0.2) };
+  }
+  function cleanItem(i) {
+    const ok = (v, b) => typeof v === 'number' && v >= 0 && v <= b;
+    if (!i || typeof i.n !== 'string' || !i.n.trim()) return null;
+    const n = i.n.trim().slice(0, 120);
+    const m = [0, 1, 2, 3].includes(i.m) ? { m: i.m } : {}; // repas : petit-déj, déjeuner, dîner, collation
+    if (i.g == null) return ok(i.k, 15000) && ok(i.p, 1000) ? { n, g: null, k: i.k, p: i.p, ...m } : null;
+    return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...m } : null;
+  }
+  /* Aliments d'un jour ; un total tapé à la main dans une ancienne version devient une ligne. */
+  const dayFoods = e => e?.f || (e?.k || e?.p ? [{ n: 'Déjà noté', g: null, k: e.k || 0, p: e.p || 0 }] : []);
+  const cleanItems = (a, max) => Array.isArray(a) ? a.map(cleanItem).filter(Boolean).slice(0, max) : [];
+
+  /* Masse grasse, méthode US Navy (Hodgdon et Beckett, 1984), en cm. Erreur type : 3,5 points (hommes), 3,7 (femmes).
+     t : taille, c : cou, h : hanches. null si les mesures manquent ou donnent un résultat impossible. */
+  function bodyFat(sex, height, { t, c, h }) {
+    const x = sex === 'h' ? t - c : t + h - c, L = Math.log10;
+    if (!(x > 0) || !(height > 0)) return null;
+    const density = sex === 'h' ? 1.0324 - 0.19077 * L(x) + 0.15456 * L(height) : 1.29579 - 0.35004 * L(x) + 0.221 * L(height);
+    const bf = 495 / density - 450;
+    return bf >= 3 && bf <= 60 ? r1(bf) : null;
+  }
+  /* Estimation à une date : taille du jour, cou et hanches du jour ou d'une mesure de moins de 31 jours. */
+  function navy(state, date) {
+    const en = state.entries, t = en[date]?.t, { sex, height } = state.profile;
+    if (!Number.isFinite(t)) return null;
+    const near = f => { for (let i = 0; i <= 31; i++) { const v = en[addDays(date, -i)]?.[f]; if (Number.isFinite(v)) return v; } return NaN; };
+    return bodyFat(sex, height, { t, c: near('c'), h: sex === 'f' ? near('h') : 0 });
+  }
+
+  /* Tour de taille : dernière mesure, rapport à la taille (NICE NG246), évolution sur 3 semaines ou plus. */
+  function waist(state, today) {
+    const days = Object.keys(state.entries).filter(d => d <= today && Number.isFinite(state.entries[d].t)).sort();
+    if (!days.length) return null;
+    const last = days.at(-1), cm = state.entries[last].t, ratio = cm / state.profile.height, r = Math.floor(ratio * 100 + 1e-9) / 100;
+    const from = days.filter(d => diffDays(d, last) >= 21).at(-1) ?? null;
+    const w = avg7(state.entries, last) ?? lastWeight(state.entries, last);
+    const level = w && bmi(w, state.profile.height) >= 35 ? 'imc' : r < 0.4 ? 'bas' : r < 0.5 ? 'ok' : r < 0.6 ? 'plus' : 'haut';
+    const change = from ? cm - state.entries[from].t : null;
+    const a = avg7(state.entries, last), b = from ? avg7(state.entries, from) : null;
+    return { last, cm, ratio: r, level, from, change, recomp: change !== null && change <= -1 && a !== null && b !== null && Math.abs(a - b) < 1 };
+  }
+
+  /* Vérifie et nettoie une sauvegarde importée. Renvoie null si elle est inutilisable. */
+  function sanitize(raw) {
+    const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+    if (!raw || raw.app !== 'palier' || raw.v !== 1) return null;
+    const p = raw.profile, t = raw.plan;
+    if (!p || !t || !['perte', 'prise', 'recomp'].includes(p.goal) || !['h', 'f'].includes(p.sex)
+      || !Object.hasOwn(ACTIVITY, p.activity) || !Object.hasOwn(GAIN_CAP, p.level)
+      || !num(p.age, 18, 90) || !num(p.height, 130, 220) || !isDate(raw.planDate)) return null;
+    if (p.goal !== 'recomp' && !num(p.target, 35, 300)) return null;
+    if (!num(t.kcal, 1200, 10000) || !num(t.rate, -5, 5) || !['p', 'f', 'c', 'steps', 'tdee'].every(x => num(t[x], 0, 50000))) return null;
+    const entries = {}, lim = { w: [35, 300], k: [0, 15000], p: [0, 1000], s: [0, 150000], t: [40, 200], c: [20, 70], h: [50, 200] };
+    for (const [d, e] of Object.entries(raw.entries || {})) {
+      if (!isDate(d) || !e) continue;
+      const c = {};
+      for (const f in lim) if (num(e[f], ...lim[f])) c[f] = e[f];
+      const f = cleanItems(e.f, 100);
+      if (f.length) Object.assign(c, { f }, foodTotal(f));
+      if (Object.keys(c).length) entries[d] = c;
+    }
+    const { goal, sex, activity, level, age, height, target } = p;
+    const base = { goal, sex, activity, level, age, height, bf: num(p.bf, 4, 60) ? p.bf : null };
+    // Les premières versions avaient une date à la place du rythme : on reprend le rythme du plan.
+    const pace = num(p.pace, 0.05, 5) ? p.pace : Math.max(0.05, Math.round(Math.abs(t.rate) * 20) / 20);
+    return {
+      app: 'palier', v: 1, entries, planDate: raw.planDate,
+      recents: cleanItems(raw.recents, 40),
+      meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
+      profile: goal === 'recomp' ? base : { ...base, target, pace },
+      plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
+      backupAt: isDate(raw.backupAt) ? raw.backupAt : null
+    };
+  }
+
+  return { bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
+})();
+if (typeof module !== 'undefined') module.exports = Calc;

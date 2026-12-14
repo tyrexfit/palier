@@ -1,0 +1,181 @@
+const test = require('node:test'), assert = require('node:assert');
+const C = require('../app/calc.js');
+const T = '2026-12-14';
+const P = { goal: 'perte', sex: 'h', age: 30, height: 180, activity: 'moyen', level: 'intermediaire', target: 90, bf: null, pace: 0.55 };
+// 21 jours de données finissant hier, perte de perWeek kg par semaine
+function state(perWeek, over = {}, kcalOff = 0) {
+  const plan = C.computePlan(P, 100), entries = {};
+  for (let i = 1; i <= 21; i++) entries[C.addDays(T, -i)] = { w: 100 + perWeek * i / 7, k: plan.kcal + kcalOff, p: plan.p, s: 8000 };
+  return { app: 'palier', v: 1, profile: P, plan, planDate: C.addDays(T, -21), entries, ...over };
+}
+test('dates : année bissextile et changement d’heure', () => {
+  assert.equal(C.addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(C.addDays('2027-03-27', 2), '2027-03-29');
+  assert.equal(C.diffDays('2026-12-14', '2027-01-01'), 18);
+  assert.equal(C.isDate('2027-02-31'), false);
+});
+test('plan de perte : suit le rythme choisi', () => {
+  const r = C.computePlan(P, 100);
+  assert.equal(r.rate, -0.55); assert.equal(r.weeks, 18); assert.ok(r.kcal < r.tdee);
+  assert.ok(Math.abs(r.p * 4 + r.f * 9 + r.c * 4 - r.kcal) < 40);
+});
+test('rythme : zones ordonnées, jamais sous les minimums', () => {
+  for (const goal of ['perte', 'prise']) for (const sex of ['h', 'f']) for (const w of [45, 60, 80, 100, 150, 250])
+    for (const activity of ['faible', 'moyen', 'actif', 'tres']) for (const level of ['debutant', 'intermediaire', 'avance']) {
+      const p = { ...P, goal, sex, activity, level }, z = C.paceZones(p, w);
+      assert.ok(z.lo > 0 && z.lo <= z.suggest + 1e-9 && z.suggest <= z.hi + 1e-9 && z.hi <= z.max && z.max < z.end, JSON.stringify([p, w, z]));
+      assert.ok(C.computePlan({ ...p, pace: 5 }, w).kcal >= (sex === 'h' ? 1500 : 1200));
+    }
+});
+test('rythme : appréciation', () => {
+  const l = pace => C.paceLevel({ ...P, pace }, 100);
+  assert.deepEqual([0.1, 0.5, 1.4].map(l), ['doux', 'bien', 'trop']);
+});
+test('poids conseillé', () => {
+  const a = C.advice({ ...P, bf: 25 }, 100); // 75 kg de masse maigre
+  assert.deepEqual([a.lo, a.hi], [87.5, 90.5]); assert.equal(a.suggest, 90); assert.equal(a.flag, null);
+  const big = C.advice(P, 140); assert.equal(big.flag, 'palier'); assert.equal(big.suggest, 126);
+  assert.equal(C.advice({ ...P, bf: 10 }, 75).flag, 'sec');
+  const near = C.advice({ ...P, bf: 15 }, 80); assert.ok(near.suggest < 80 && near.suggest >= near.lo);
+  const g = C.advice({ ...P, goal: 'prise' }, 70); assert.ok(g.lo > 70 && g.suggest >= g.lo && g.suggest <= g.hi);
+  assert.equal(C.advice({ ...P, goal: 'prise', bf: 28 }, 90).flag, 'gras');
+});
+test('poids conseillé : toujours accepté par la validation', () => {
+  for (const goal of ['perte', 'prise']) for (const sex of ['h', 'f']) for (const bf of [null, 12, 18, 24, 32, 45]) for (const w of [50, 65, 80, 100, 140]) {
+    const p = { ...P, goal, sex, bf }, a = C.advice(p, w); if (a.suggest === null) continue;
+    assert.deepEqual(C.validate({ ...p, target: a.suggest, pace: C.paceZones(p, w).suggest }, w), {}, JSON.stringify([goal, sex, bf, w, a]));
+  }
+});
+test('recomposition', () => {
+  const r = C.computePlan({ ...P, goal: 'recomp' }, 80);
+  assert.ok(r.rate === 0 && r.weeks === null && r.kcal < r.tdee);
+});
+test('validation', () => {
+  assert.deepEqual(C.validate(P, 100), {});
+  assert.ok(C.validate({ ...P, age: 16 }, 100).age);
+  assert.ok(C.validate({ ...P, age: NaN }, 100).age);
+  assert.ok(C.validate({ ...P, bf: 80 }, 100).bf);
+  assert.ok(C.validate({ ...P, target: 101 }, 100).target);
+  assert.ok(C.validate({ ...P, target: 55 }, 100).target);
+  assert.ok(C.validate({ ...P, bf: 20, target: 80 }, 100).target);
+  assert.ok(C.validate({ ...P, pace: 1.4 }, 100).pace);
+});
+test('ancienne sauvegarde avec date : convertie en rythme', () => {
+  const s = state(0.5), { pace, bf, ...old } = s.profile;
+  const r = C.sanitize({ ...s, profile: { ...old, date: '2027-04-15' } });
+  assert.equal(r.profile.pace, 0.55); assert.equal(r.profile.bf, null); assert.equal('date' in r.profile, false);
+  assert.deepEqual(r.entries, s.entries);
+});
+test('moyenne 7 jours : trois pesées minimum', () => {
+  assert.equal(C.avg7({ [T]: { w: 90 } }, T), null);
+  assert.equal(C.avg7({ [T]: { w: 90 }, '2026-12-13': { w: 91 }, '2026-12-10': { w: 92 }, '2026-12-01': { w: 200 } }, T), 91);
+});
+test('bilan : dans le rythme, trop lent, trop rapide', () => {
+  assert.equal(C.weekly(state(0.57), T).status, 'ok');
+  const slow = C.weekly(state(0), T); assert.equal(slow.status, 'ajuster'); assert.ok(slow.delta < 0);
+  const fast = C.weekly(state(1.5), T); assert.equal(fast.status, 'ajuster'); assert.ok(fast.delta > 0 && fast.delta <= 200);
+});
+test('bilan : pas d’ajustement sans données fiables', () => {
+  assert.equal(C.weekly(state(0, { entries: {} }), T).reason, 'pesees');
+  assert.equal(C.weekly(state(0, { planDate: C.addDays(T, -5) }), T).reason, 'recent');
+  assert.equal(C.weekly(state(0, {}, 600), T).reason, 'ecart');
+});
+test('projection', () => {
+  assert.ok(C.projection(state(0.57), T).date > T);
+  assert.ok(C.projection(state(-0.5), T).away);
+});
+test('import : aller-retour, rejet et nettoyage', () => {
+  const s = state(0.5);
+  assert.deepEqual(C.sanitize(JSON.parse(JSON.stringify(s))).entries, s.entries);
+  assert.equal(C.sanitize({}), null); assert.equal(C.sanitize(null), null);
+  assert.equal(C.sanitize({ ...s, profile: { ...P, goal: '<img>' } }), null);
+  assert.deepEqual(C.sanitize({ ...s, entries: { x: { w: 90 }, [T]: { w: '<b>', k: 2000 } } }).entries, { [T]: { k: 2000 } });
+});
+
+test('activité : reste dans les fourchettes FAO/OMS', () => {
+  const b = 10 * 80 + 6.25 * 180 - 150 + 5, k = a => C.computePlan({ ...P, goal: 'recomp', activity: a }, 80).tdee / b;
+  assert.ok(k('faible') >= 1.39 && k('moyen') < 1.69 && k('actif') >= 1.69 && k('tres') < 1.99);
+});
+test('macros : dans les fourchettes publiées, total cohérent', () => {
+  for (const goal of ['perte', 'prise', 'recomp']) for (const sex of ['h', 'f']) for (const w of [50, 70, 90]) {
+    const p = { ...P, goal, sex, pace: 0.3 }, m = C.computePlan(p, w), ref = C.refWeight(p, w);
+    assert.ok(m.p / ref > 1.6 && m.p / ref < 2.2, 'p'); assert.ok(m.f / ref >= 0.5 && m.f / ref <= 1.5, 'f');
+    assert.ok(m.f * 9 / m.kcal < 0.32 && m.f * 9 / m.kcal > 0.15, 'f%'); assert.ok(Math.abs(m.p * 4 + m.f * 9 + m.c * 4 - m.kcal) < 45);
+  }
+});
+test('déficit : jamais plus de 750 kcal ni 1 % par semaine', () => {
+  for (const w of [60, 90, 120, 180]) { const p = { ...P, activity: 'tres', pace: 5 }, r = C.computePlan(p, w); assert.ok(r.tdee - r.kcal <= 765 && -r.rate <= w * 0.01 + 1e-9); }
+});
+test('tour de taille : seuils NICE et évolution', () => {
+  const at = (t, extra = {}) => C.waist({ profile: P, entries: { [T]: { t, w: 80 }, ...extra } }, T);
+  assert.deepEqual([70, 89.9, 90, 107.9, 108].map(t => at(t).level), ['bas', 'ok', 'plus', 'plus', 'haut']);
+  assert.equal(at(90).change, null);
+  assert.equal(at(90, { [C.addDays(T, -10)]: { t: 95 } }).change, null);
+  assert.equal(at(90, { [C.addDays(T, -28)]: { t: 93 } }).change, -3);
+  assert.equal(C.waist({ profile: P, entries: { [T]: { t: 120, w: 130 } } }, T).level, 'imc');
+  assert.equal(C.waist({ profile: P, entries: {} }, T), null);
+});
+
+const F = require('../app/foods.js'), IX = C.foodIndex(F), first = q => C.searchFoods(IX, q)[0]?.n;
+test('table d’aliments : valeurs plausibles, courants présents', () => {
+  const names = new Set(F.map(f => f[0]));
+  for (const n of Object.keys(C.COMMON)) assert.ok(names.has(n), n);
+  for (const [n, k, p] of F) assert.ok(k >= 0 && k <= 900 && p >= 0 && p <= 100 && p * 4 <= k * 1.25 + 12, `${n} ${k} ${p}`);
+});
+test('recherche : le bon aliment en premier', () => {
+  for (const [q, n] of [['riz', 'Riz blanc, cuit'], ['pâtes', 'Pâtes'], ['poulet', 'Poulet, filet sans peau grillé'], ['œufs', 'Oeuf'], ['steak haché', 'Boeuf, steak haché 5% MG cuit'], ['huile d’olive', 'Huile d'], ['pommes de terre', 'Pomme de terre, bouillie'], ['pomme', 'Pomme'], ['BANANES', 'Banane, chair']])
+    assert.ok(first(q)?.startsWith(n), `${q} -> ${first(q)}`);
+  assert.equal(C.searchFoods(IX, 'zzzz').length, 0); assert.equal(C.searchFoods(IX, '  ').length, 0);
+});
+test('totaux des aliments', () => {
+  assert.deepEqual(C.foodTotal([{ n: 'a', g: 150, k: 155, p: 3.3 }, { n: 'b', g: null, k: 300, p: 20 }]), { k: 533, p: 25 });
+  assert.deepEqual(C.foodTotal([]), { k: 0, p: 0 });
+});
+test('Open Food Facts : lecture, rejet et doute', () => {
+  const h = (n, x = {}) => ({ product_name: 'Skyr', brands: ['xx:Marque'], nutriments: { 'energy-kcal_100g': 57, proteins_100g: 9.5, carbohydrates_100g: 3.6, fat_100g: 0.5, ...n }, ...x });
+  assert.deepEqual(C.offItem(h()), { n: 'Skyr, Marque', k: 57, p: 9.5, g: null, doubt: false });
+  assert.equal(C.offItem(h({ 'energy-kcal_100g': undefined, 'energy-kj_100g': 418.4 })).k, 100);
+  assert.equal(C.offItem(h({ proteins_100g: undefined })), null);
+  assert.equal(C.offItem(h({ 'energy-kcal_100g': 5000 })), null);
+  assert.equal(C.offItem(h({ proteins_100g: 80 })), null);
+  assert.equal(C.offItem(h({ 'energy-kcal_100g': 250 })).doubt, true);
+  assert.equal(C.offItem({}), null); assert.equal(C.offItem(null), null);
+});
+test('import : aliments nettoyés, totaux recalculés', () => {
+  const s = state(0.5); s.entries = { [T]: { k: 9999, p: 1, f: [{ n: 'Riz', g: 200, k: 155, p: 3.3 }, { n: 'x', g: -5, k: 1, p: 1 }, { n: 7 }, null] } };
+  s.meals = [{ n: 'Matin', items: [{ n: 'Riz', g: 100, k: 155, p: 3.3 }] }, { n: 'vide', items: [] }, null]; s.recents = 'x';
+  const r = C.sanitize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(r.entries[T], { k: 310, p: 7, f: [{ n: 'Riz', g: 200, k: 155, p: 3.3 }] });
+  assert.equal(r.meals.length, 1); assert.deepEqual(r.recents, []);
+});
+test('sauvegarde complète : aller-retour sans perte', () => {
+  const s = state(0.5); s.recents = [{ n: 'Riz', g: 100, k: 155, p: 3.3 }]; s.meals = [{ n: 'Midi', items: s.recents }];
+  s.entries[T] = { k: 688, p: 40, w: 95, t: 90, s: 8000, f: [{ n: 'Déjà noté', g: null, k: 300, p: 20 }, { n: 'Riz', g: 200, k: 155, p: 3.3 }, { n: 'Skyr', g: 150, k: 52, p: 8.9 }] };
+  const r = C.sanitize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(r.entries, s.entries); assert.deepEqual(r.meals, s.meals); assert.deepEqual(r.recents, s.recents);
+});
+
+test('masse grasse US Navy : formules publiées', () => {
+  // homme : forme directe du rapport d'origine, en pouces
+  for (const [t, c, h] of [[85, 38, 178], [95, 40, 180], [110, 42, 185]]) {
+    const direct = 86.01 * Math.log10((t - c) / 2.54) - 70.041 * Math.log10(h / 2.54) + 36.76;
+    assert.ok(Math.abs(C.bodyFat('h', h, { t, c }) - direct) < 0.8, `${C.bodyFat('h', h, { t, c })} ${direct}`);
+  }
+  // femme : densité arrondie citée par les National Academies
+  const d = -0.35 * Math.log10(75 + 100 - 33) + 0.221 * Math.log10(165) + 1.296;
+  assert.ok(Math.abs(C.bodyFat('f', 165, { t: 75, c: 33, h: 100 }) - (495 / d - 450)) < 0.6);
+  assert.equal(C.bodyFat('h', 180, { t: 38, c: 40 }), null);
+  assert.equal(C.bodyFat('f', 165, { t: 75, c: 33 }), null);
+  assert.ok(C.bodyFat('h', 180, { t: 95, c: 40 }) > C.bodyFat('h', 180, { t: 90, c: 40 }));
+});
+test('masse grasse : cou récent repris, trop ancien refusé', () => {
+  const st = n => ({ profile: P, entries: { [T]: { t: 95 }, [C.addDays(T, -n)]: { c: 40 } } });
+  assert.equal(C.navy(st(20), T), C.bodyFat('h', 180, { t: 95, c: 40 }));
+  assert.equal(C.navy(st(40), T), null); assert.equal(C.navy({ profile: P, entries: {} }, T), null);
+});
+test('repas : moment conservé, ancien total repris', () => {
+  assert.equal(C.cleanItem({ n: 'a', g: 10, k: 1, p: 0, m: 2 }).m, 2);
+  assert.equal('m' in C.cleanItem({ n: 'a', g: 10, k: 1, p: 0, m: 9 }), false);
+  assert.deepEqual(C.dayFoods({ k: 300, p: 20 }), [{ n: 'Déjà noté', g: null, k: 300, p: 20 }]);
+  assert.deepEqual(C.dayFoods({ w: 80 }), []); assert.deepEqual(C.dayFoods(undefined), []);
+});
