@@ -51,7 +51,7 @@ function newBadges() { // première fois : on mémorise sans rien annoncer
     const ok = Calc.badges(state, today()).filter(b => b.ok), had = JSON.parse(localStorage.getItem('palier.badges') || 'null');
     localStorage.setItem('palier.badges', JSON.stringify(ok.map(b => b.id)));
     const fresh = had ? ok.filter(b => !had.includes(b.id)) : [];
-    if (fresh.length) setTimeout(() => toast(`${tx('Nouveau badge : {b}', { b: `${fresh[0].icon} ${tx(fresh[0].name)}` })}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ''}`, 3500), 1300);
+    if (fresh.length) setTimeout(() => toast(`${tx('Nouveau badge : {b}', { b: `${fresh[0].icon} ${bName(fresh[0])}` })}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ''}`, 3500), 1300);
   } catch { /* stockage plein : pas d'annonce */ }
 }
 /* ---------- Thème de Noël : du 1er décembre au 6 janvier, ou toujours / jamais (Profil → Réglages) ---------- */

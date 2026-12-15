@@ -81,7 +81,7 @@ function loginView() {
   if ($('#llater')) $('#llater').onclick = () => { login = null; render(); toast(tx('Tu pourras le faire dans Profil → Compte et sauvegarde.'), 3500); };
   const send = async email => {
     btn.disabled = true;
-    try { await Cloud.sendCode(email); login = { step: 'code', email, sent: Date.now() }; render(); toast(tx('Code envoyé')); }
+    try { await Cloud.sendCode(email, lang); login = { step: 'code', email, sent: Date.now() }; render(); toast(tx('Code envoyé')); }
     catch (e) { btn.disabled = false; err(why(e) || tx('L’envoi a échoué. Vérifie ton adresse et réessaie.')); }
   };
   view.querySelector('form').onsubmit = async e => {
@@ -137,23 +137,25 @@ const CONTACT = 'tyrexfitnes@gmail.com', CONSENT = 'palier.consent';
 const infoLink = (t = tx('Vie privée et infos')) => `<button type="button" class="link small infol" style="padding:0">${t}</button>`;
 const bindInfo = () => view.querySelectorAll('.infol').forEach(b => b.onclick = e => { e.preventDefault(); info = true; render(); });
 function infoView() {
-  const sec = (t, h) => `<h2>${t}</h2><section class="card info">${h}</section>`;
-  view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="ib" aria-label="Retour">‹</button><h1 style="text-align:left">Vie privée et infos</h1></div>
-    ${sec('Ce que TyFit garde', `<p><b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.</p>
-      <p><b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.</p>
-      <p>Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.</p>
-      <p>Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.</p>`)}
-    ${sec('Ce qui est partagé', `<p><b>Défi entre potes</b> : seulement ton prénom et tes pas, et seulement avec les amis que tu as ajoutés.</p>
-      <p><b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.</p>
-      <p>Pas de publicité, pas de pisteur, rien n’est revendu.</p>`)}
-    ${sec('Tes droits', `<p><b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».</p>
-      <p><b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.</p>
-      <p>Une question ou une demande : <a href="mailto:${CONTACT}">${CONTACT}</a>. Tu peux aussi saisir la CNIL.</p>`)}
-    ${sec('Ta santé', `<p>TyFit donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.</p>
-      <p>Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.</p>`)}
-    ${sec('Sources', `<p>Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.</p>
-      <p>Lecture des codes-barres : ZXing (licence Apache 2.0).</p>`)}
-    ${sec('Qui publie TyFit', `<p>TyFit est un projet personnel, gratuit et sans but commercial. Contact : <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
-      <p>Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).</p>`)}`;
+  // Chaque paragraphe passe par tx() ; {c} = lien de contact. En anglais, la base citée est USDA FoodData Central.
+  const sec = (t, ps) => `<h2>${tx(t)}</h2><section class="card info">${ps.map(x => `<p>${tx(x, { c: `<a href="mailto:${CONTACT}">${CONTACT}</a>` })}</p>`).join('')}</section>`;
+  view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="ib" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Vie privée et infos')}</h1></div>
+    ${sec('Ce que TyFit garde', ['<b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.',
+      '<b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.',
+      'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
+      'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.'])}
+    ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement ton prénom et tes pas, et seulement avec les amis que tu as ajoutés.',
+      '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
+      'Pas de publicité, pas de pisteur, rien n’est revendu.'])}
+    ${sec('Tes droits', ['<b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».',
+      '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',
+      'Une question ou une demande : {c}. Tu peux aussi saisir la CNIL.'])}
+    ${sec('Ta santé', ['TyFit donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
+      'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
+    ${sec('Sources', [lang === 'fr' ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
+      : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
+      'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
+    ${sec('Qui publie TyFit', ['TyFit est un projet personnel, gratuit et sans but commercial. Contact : {c}.',
+      'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}`;
   $('#ib').onclick = () => { info = false; render(); };
 }

@@ -54,3 +54,21 @@ test('anglais : textes construits par le code', () => {
   assert.ok(all.length > 80, `seulement ${all.length}`);
   assert.deepEqual(all.filter(k => !(k in EN)), []);
 });
+
+test('anglais : phase 2 (tour, badges, conseils, vie privée)', () => {
+  const grab = (re, text = src) => [...text.matchAll(re)].map(m => un(m[1]));
+  const body = name => { const i = src.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return src.slice(i, src.indexOf('\n}\n', i)); };
+  const Q = String.raw`'((?:[^'\\]|\\.)*)'`;
+  const tour = grab(new RegExp(String.raw`(?:say|btn): ` + Q, 'g')).concat(grab(new RegExp(String.raw`\? ` + Q + String.raw`\s*: ` + Q, 'g'), src.slice(src.indexOf('const HINT_STEPS'), src.indexOf('const TOUR_STEPS'))));
+  const hint = src.slice(src.indexOf('const HINT_STEPS'), src.indexOf('const TOUR_STEPS'));
+  const hints = [...hint.matchAll(new RegExp(Q, 'g'))].map(m => un(m[1])).filter(x => x.length > 30);
+  const badges = [...calc.matchAll(/\['\w+', '[^']+', '((?:[^'\\]|\\.)*)', '((?:[^'\\]|\\.)*)', '(\w+)', \d+\]/g)].filter(m => m[3] !== 'kg').flatMap(m => [un(m[1]), un(m[2])]);
+  const cons = body('conseils'), cards = grab(new RegExp(String.raw`card\(` + Q, 'g'), cons);
+  const maps = grab(new RegExp(String.raw`(?:prise|perte|recomp): ` + Q, 'g'), cons);
+  const foods = grab(new RegExp(String.raw`\[` + Q + String.raw`, \d+\]`, 'g'), cons);
+  const srcs = grab(new RegExp(String.raw`\w+: \[` + Q + ', ', 'g'), src.slice(src.indexOf('const SRC'), src.indexOf('function conseils')));
+  const info = grab(new RegExp(Q, 'g'), body('infoView')).filter(x => / /.test(x) && !/^(#|\.|<div|<h2)/.test(x));
+  const all = [...tour, ...hints, ...badges, ...cards, ...maps, ...foods, ...srcs, ...info];
+  assert.ok(badges.length >= 30 && tour.length >= 12 && cards.length >= 10 && info.length >= 15, JSON.stringify([badges.length, tour.length, cards.length, info.length]));
+  assert.deepEqual([...new Set(all.filter(k => !(k in EN)))], []);
+});

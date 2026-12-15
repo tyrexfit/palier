@@ -26,9 +26,9 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
   if (touring || !state || draft || login) return;
   touring = true; let i = 0;
   const box = document.createElement('div');
-  box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Visite guidée');
+  box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', tx('Visite guidée'));
   box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say">${rex()}<p class="bubble" aria-live="polite"></p></div>
-    <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
+    <div class="row between"><button class="link" id="tskip">${tx('Passer')}</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">${tx('Suivant')}</button></div></div>`;
   document.body.append(box); document.body.classList.add('touring');
   const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
   let el = null;
@@ -50,9 +50,9 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre
     else if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
     place();
-    bubble.textContent = noel && STEPS === TOUR_STEPS && i === 0 ? `Ho ho ho ! ${s.say}` : s.say;
+    bubble.textContent = noel && STEPS === TOUR_STEPS && i === 0 ? `${tx('Ho ho ho !')} ${tx(s.say)}` : tx(s.say); // textes traduits à l'affichage
     box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
-    next.textContent = s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va');
+    next.textContent = tx(s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va'));
     box.querySelector('#tskip').hidden = !!s.end;
     talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
     next.focus({ preventScroll: true });

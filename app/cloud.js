@@ -38,7 +38,7 @@ const Cloud = (() => {
     CloudError, session,
     meta: () => read(META) || {},
     setMeta: m => write(META, m),
-    sendCode: email => call('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } }),
+    sendCode: (email, lang = 'fr') => call('/auth/v1/otp', { method: 'POST', body: { email, create_user: true, data: { lang } } }), // lang : langue de l'e-mail (gardée à la création du compte)
     async verify(email, code) {
       let d;
       try { d = await call('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token: code } }); }

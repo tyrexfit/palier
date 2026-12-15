@@ -1,11 +1,16 @@
 /* ---------- Bilan ---------- */
 const big = n => nf(n >= 10000 ? Math.round(n / 1000) : n) + (n >= 10000 ? ' k' : '');
+/* Nom et consigne d'un badge, traduits ; les badges de kilos s'affichent dans l'unité choisie. */
+const bW = kgs => imperial ? `${Math.round(toW(kgs))} lb` : `${kgs} kg`;
+const bName = b => b.k === 'kg' ? tx('{w} de progrès', { w: bW(b.of) }) : tx(b.name);
+const bHow = b => b.k === 'kg' ? tx(b.of === 2 ? 'Avance de {w} vers ton objectif (moyenne sur 7 jours).' : 'Avance de {w} vers ton objectif.', { w: bW(b.of) }) : tx(b.how);
 /* Trophées : page à part dans Profil */
 function trophees() {
   const L = Calc.badges(state, today()), n = L.filter(b => b.ok).length;
-  view.innerHTML = `${subHead('Trophées')}<p class="mut">Tes badges</p><div class="hero">${n} <small>sur ${L.length}</small></div><p class="mut small" style="margin-top:4px">Touche un badge pour savoir comment le gagner.</p>
-    <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(b.name)}, ${b.ok ? 'débloqué' : `${b.n} sur ${b.of}`}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${b.name}</b>${b.ok ? '<small>Débloqué</small>' : `<small>${big(b.n)} / ${big(b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
-  view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${b.how}`, 3500); });
+  const num = (b, v) => b.k === 'kg' ? nf(Calc.r1(toW(v)), toW(v) % 1 && v < b.of ? 1 : 0) : big(v);
+  view.innerHTML = `${subHead(tx('Trophées'))}<p class="mut">${tx('Tes badges')}</p><div class="hero">${n} <small>${tx('sur {n}', { n: L.length })}</small></div><p class="mut small" style="margin-top:4px">${tx('Touche un badge pour savoir comment le gagner.')}</p>
+    <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(bName(b))}, ${b.ok ? tx('débloqué') : tx('{a} sur {b}', { a: num(b, b.n), b: num(b, b.of) })}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${bName(b)}</b>${b.ok ? `<small>${tx('Débloqué')}</small>` : `<small>${num(b, b.n)} / ${num(b, b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
+  view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${bHow(b)}`, 3500); });
   $('#pb').onclick = () => { pview = null; render(); };
 }
 /* Verdict de la semaine [titre, texte] : page Bilan (Profil) et carte du lundi sur Jour */
@@ -54,23 +59,23 @@ function conseils() {
   const p = g === me.goal ? me : { ...me, goal: g, target: w, pace: 0.1 }, z = g === 'recomp' ? null : Calc.paceZones(p, w);
   const pl = g === me.goal ? state.plan : Calc.computePlan({ ...p, pace: z?.suggest, target: w + (g === 'prise' ? 5 : -5) }, w);
   const ref = Calc.refWeight(p, w), lo = Math.round(ref * 1.6 / 5) * 5, hi = Math.round(ref * 2.2 / 5) * 5, gap = pl.kcal - pl.tdee;
-  const card = (title, big, text, ...src) => `<section class="card tipc"><h2>${title}</h2>${big ? `<p class="range">${big}</p>` : ''}<p>${text}</p>${src.length ? `<p class="src">Source : ${src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}</p>` : ''}</section>`;
-  const kcal = { prise: 'Vise un surplus modéré, de 10 à 20 % au-dessus de ta dépense. Manger beaucoup plus ajoute surtout du gras.', perte: 'Au-delà de 500 kcal de déficit par jour, la force tient, mais prendre du muscle devient difficile.', recomp: 'Reste proche de ta dépense. C’est plus lent, et ça marche surtout si tu débutes, si tu reprends ou si tu as du gras à perdre.' }[g];
-  const prot = { prise: 'Le gain de muscle plafonne en moyenne vers 1,6 g par kilo. Aller jusqu’à 2,2 g laisse une marge, plus n’apporte rien de clair.', perte: 'En déficit, vise le haut de la fourchette, surtout si tu es déjà sec : ça aide à garder ton muscle.', recomp: 'Vise le milieu ou le haut de la fourchette : tu construis du muscle sans surplus de calories.' }[g];
-  view.innerHTML = `<div class="row between"><h1>Conseils pour toi</h1>${rex('mini')}</div>
-    <div class="seg" style="margin-top:12px" role="group" aria-label="Objectif">${[['perte', 'Perte'], ['prise', 'Prise'], ['recomp', 'Recompo']].map(([v, l]) => `<button data-g="${v}" aria-pressed="${g === v}">${l}</button>`).join('')}</div>
-    ${g === me.goal ? '' : '<p class="mut small" style="margin:0 4px 12px">Chiffres calculés pour toi, à titre d’exemple. Ton plan ne change pas.</p>'}
-    ${noel ? card('Repas de fêtes', '', 'Un gros repas ne fait pas grossir en une soirée. Le poids qui monte le lendemain, c’est surtout de l’eau et du sel : il redescend en quelques jours. Profite, puis reprends ton plan normal dès le repas suivant, sans sauter de repas pour compenser.') : ''}
-    ${card('Protéines par jour', `${lo} à ${hi} g`, `${prot} Ton objectif : ${pl.p} g.`, ...(g === 'perte' ? ['morton', 'helms'] : ['morton', 'iraki']))}
-    ${card('Protéines par repas', `${Math.round(ref * .4 / 5) * 5} à ${Math.round(ref * .55 / 5) * 5} g`, 'Sur 3 à 6 repas. Le total de la journée compte plus que l’heure exacte.', 'iraki')}
-    ${card('Où les trouver', '', `Protéines pour 100 g, en valeurs arrondies :<table><tbody>${[['Blanc de poulet cuit', 31], ['Thon en boîte, égoutté', 25], ['Œufs entiers (2 environ)', 12], ['Yaourt grec', 10], ['Lentilles cuites', 9]].map(([a, b]) => `<tr><td>${a}</td><td>${b} g</td></tr>`).join('')}</tbody></table>`.replace('arrondies :<', 'arrondies. L’étiquette fait foi.<'), 'usda')}
-    ${card('Calories par jour', `${nf(pl.kcal)} kcal`, `${gap ? `Soit ${signed(gap, 0)} kcal par rapport à ta dépense estimée. ` : ''}${kcal}`, g === 'prise' ? 'iraki' : 'murphy')}
-    ${z ? card('Rythme par semaine', `${nf(z.lo, 2)} à ${nf(z.hi, 2)} kg`, g === 'prise' ? (me.level === 'avance' ? 'À ton niveau, le muscle vient lentement : reste à 0,25 % de ton poids ou moins.' : 'Soit 0,25 à 0,5 % de ton poids. Si ton tour de taille grimpe vite, ralentis.') : 'La recherche conseille 0,5 à 1 % du poids. Chez des athlètes, 0,7 % a mieux préservé le muscle que 1,4 %. L’app te garde du côté prudent.', ...(g === 'prise' ? ['iraki'] : ['helms', 'garthe'])) : ''}
-    ${card('Musculation', '12 à 20 séries', 'Par muscle et par semaine si tu es entraîné, en passant chaque muscle au moins deux fois. Si tu débutes, moins suffit. Ajoute des charges ou des répétitions petit à petit, et n’insiste pas sur une articulation douloureuse.', 'volume', 'freq')}
-    ${card('Lipides par jour', `${pl.f} g`, 'La fourchette conseillée va de 0,5 à 1,5 g par kilo. Le reste des calories vient des glucides, utiles pour t’entraîner fort.', 'iraki')}
-    ${card('Créatine', '3 à 5 g par jour', 'Facultative. C’est l’un des compléments les mieux étudiés pour la force et le muscle. Elle peut faire monter la balance à cause de l’eau. Problème de reins ou traitement : demande à ton médecin.', 'crea')}
-    ${card('Marche', `${nf(pl.steps)} pas`, 'Le bénéfice santé plafonne vers 8 000 à 10 000 pas avant 60 ans, et 6 000 à 8 000 ensuite.', 'pas')}
-    ${card('Tour de taille', `Moins de ${num1(me.height / 2)} cm`, 'Garde-le sous la moitié de ta taille. Note-le une fois par semaine dans Mesures.', 'nice')}
-    <p class="mut small" style="margin-top:16px">Ces repères valent pour des adultes en bonne santé. Ils ne remplacent pas un avis médical.</p>`;
+  const card = (title, big, text, ...src) => `<section class="card tipc"><h2>${tx(title)}</h2>${big ? `<p class="range">${big}</p>` : ''}<p>${text}</p>${src.length ? `<p class="src">${tx('Source :')} ${src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${tx(SRC[k][0])}</a>`).join(', ')}</p>` : ''}</section>`;
+  const kcal0 = { prise: 'Vise un surplus modéré, de 10 à 20 % au-dessus de ta dépense. Manger beaucoup plus ajoute surtout du gras.', perte: 'Au-delà de 500 kcal de déficit par jour, la force tient, mais prendre du muscle devient difficile.', recomp: 'Reste proche de ta dépense. C’est plus lent, et ça marche surtout si tu débutes, si tu reprends ou si tu as du gras à perdre.' }[g], kcal = tx(kcal0);
+  const prot0 = { prise: 'Le gain de muscle plafonne en moyenne vers 1,6 g par kilo. Aller jusqu’à 2,2 g laisse une marge, plus n’apporte rien de clair.', perte: 'En déficit, vise le haut de la fourchette, surtout si tu es déjà sec : ça aide à garder ton muscle.', recomp: 'Vise le milieu ou le haut de la fourchette : tu construis du muscle sans surplus de calories.' }[g], prot = tx(prot0);
+  view.innerHTML = `<div class="row between"><h1>${tx('Conseils pour toi')}</h1>${rex('mini')}</div>
+    <div class="seg" style="margin-top:12px" role="group" aria-label="${tx('Objectif')}">${[['perte', 'Perte'], ['prise', 'Prise'], ['recomp', 'Recompo']].map(([v, l]) => `<button data-g="${v}" aria-pressed="${g === v}">${tx(l)}</button>`).join('')}</div>
+    ${g === me.goal ? '' : `<p class="mut small" style="margin:0 4px 12px">${tx('Chiffres calculés pour toi, à titre d’exemple. Ton plan ne change pas.')}</p>`}
+    ${noel ? card('Repas de fêtes', '', tx('Un gros repas ne fait pas grossir en une soirée. Le poids qui monte le lendemain, c’est surtout de l’eau et du sel : il redescend en quelques jours. Profite, puis reprends ton plan normal dès le repas suivant, sans sauter de repas pour compenser.')) : ''}
+    ${card('Protéines par jour', tx('{a} à {b}', { a: lo, b: `${hi} g` }), `${prot} ${tx('Ton objectif : {n} g.', { n: pl.p })}`, ...(g === 'perte' ? ['morton', 'helms'] : ['morton', 'iraki']))}
+    ${card('Protéines par repas', tx('{a} à {b}', { a: Math.round(ref * .4 / 5) * 5, b: `${Math.round(ref * .55 / 5) * 5} g` }), tx('Sur 3 à 6 repas. Le total de la journée compte plus que l’heure exacte.'), 'iraki')}
+    ${card('Où les trouver', '', `${tx('Protéines pour 100 g, en valeurs arrondies. L’étiquette fait foi.')}<table><tbody>${[['Blanc de poulet cuit', 31], ['Thon en boîte, égoutté', 25], ['Œufs entiers (2 environ)', 12], ['Yaourt grec', 10], ['Lentilles cuites', 9]].map(([a, b]) => `<tr><td>${tx(a)}</td><td>${b} g</td></tr>`).join('')}</tbody></table>`, 'usda')}
+    ${card('Calories par jour', `${nf(pl.kcal)} kcal`, `${gap ? tx('Soit {d} kcal par rapport à ta dépense estimée.', { d: signed(gap, 0) }) + ' ' : ''}${kcal}`, g === 'prise' ? 'iraki' : 'murphy')}
+    ${z ? card('Rythme par semaine', tx('{a} à {b}', { a: nf(toW(z.lo), 2), b: `${nf(toW(z.hi), 2)} ${wU()}` }), tx(g === 'prise' ? (me.level === 'avance' ? 'À ton niveau, le muscle vient lentement : reste à 0,25 % de ton poids ou moins.' : 'Soit 0,25 à 0,5 % de ton poids. Si ton tour de taille grimpe vite, ralentis.') : 'La recherche conseille 0,5 à 1 % du poids. Chez des athlètes, 0,7 % a mieux préservé le muscle que 1,4 %. L’app te garde du côté prudent.'), ...(g === 'prise' ? ['iraki'] : ['helms', 'garthe'])) : ''}
+    ${card('Musculation', tx('12 à 20 séries'), tx('Par muscle et par semaine si tu es entraîné, en passant chaque muscle au moins deux fois. Si tu débutes, moins suffit. Ajoute des charges ou des répétitions petit à petit, et n’insiste pas sur une articulation douloureuse.'), 'volume', 'freq')}
+    ${card('Lipides par jour', `${pl.f} g`, tx('La fourchette conseillée va de 0,5 à 1,5 g par kilo. Le reste des calories vient des glucides, utiles pour t’entraîner fort.'), 'iraki')}
+    ${card('Créatine', tx('3 à 5 g par jour'), tx('Facultative. C’est l’un des compléments les mieux étudiés pour la force et le muscle. Elle peut faire monter la balance à cause de l’eau. Problème de reins ou traitement : demande à ton médecin.'), 'crea')}
+    ${card('Marche', `${nf(pl.steps)} ${tx('pas')}`, tx('Le bénéfice santé plafonne vers 8 000 à 10 000 pas avant 60 ans, et 6 000 à 8 000 ensuite.'), 'pas')}
+    ${card('Tour de taille', tx('Moins de {c}', { c: len(me.height / 2, toL(me.height / 2) % 1 ? 1 : 0) }), tx('Garde-le sous la moitié de ta taille. Note-le une fois par semaine dans Mesures.'), 'nice')}
+    <p class="mut small" style="margin-top:16px">${tx('Ces repères valent pour des adultes en bonne santé. Ils ne remplacent pas un avis médical.')}</p>`;
   view.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cgoal = b.dataset.g; render(false); });
 }
