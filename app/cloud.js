@@ -70,6 +70,11 @@ const Cloud = (() => {
     addFriend: async code => call('/rest/v1/rpc/add_friend', { method: 'POST', token: await token(), body: { friend_code: code } }),
     removeFriend: async uid => call('/rest/v1/rpc/remove_friend', { method: 'POST', token: await token(), body: { friend: uid } }),
     leaveFriends: async () => call('/rest/v1/rpc/leave_friends', { method: 'POST', token: await token(), body: {} }),
+    /* Pas automatiques (Raccourci iPhone) : mon jeton, l'arrêt, et les pas reçus depuis une date. */
+    stepToken: async (fresh = false) => call('/rest/v1/rpc/step_token', { method: 'POST', token: await token(), body: { fresh } }),
+    stepStop: async () => call('/rest/v1/rpc/step_stop', { method: 'POST', token: await token(), body: {} }),
+    stepsSince: async day => await call(`/rest/v1/palier_steps?select=day,steps&day=gte.${day}`, { token: await token() }) || [],
+    stepUrl: tok => `${BASE}/functions/v1/pas?t=${tok}&n=`,
     async deleteAccount() { await call('/rest/v1/rpc/delete_me', { method: 'POST', token: await token(), body: {} }); write(AUTH, null); write(META, null); }
   };
 })();

@@ -8,7 +8,7 @@
   const dLong = s => dt(s, { day: 'numeric', month: 'long', year: 'numeric' });
   const parse = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); return /^\d+(\.\d*)?$/.test(t) ? +t : NaN; };
 
-  let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', bview = 'semaine', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, fwhen = 'semaine', draft = null, step = 0, login = null;
+  let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', bview = 'semaine', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, fwhen = 'semaine', draft = null, step = 0, login = null;
 
   function load() {
     try { state = Calc.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { state = null; }
@@ -45,8 +45,72 @@
     document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, mesures, bilan: semaine, profil })[tab]();
     if (top) scrollTo(0, 0);
+    if (on && tab === 'jour' && !touring && !localStorage.getItem(TOUR)) setTimeout(tourStart, 400);
   }
-  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; gym = null; fview = false; scanStop?.(); render(); } };
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; gym = null; fview = false; aview = false; scanStop?.(); render(); } };
+
+  /* ---------- Tour guidé : Ty, le petit T-rex, présente l'app ----------
+     Un voile sombre avec un trou autour de l'élément montré, et Ty qui parle dans une bulle. */
+  const TOUR = 'palier.tour';
+  const TOUR_STEPS = [
+    { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter TyFit. Ça prend une minute.' },
+    { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
+    { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
+    { tab: 'repas', t: '.left', say: 'Ici, tu notes ce que tu manges. Je te dis combien de calories et de protéines il te reste.' },
+    { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
+    { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids, tes mensurations et tes séances de sport, avec tes charges de la dernière fois à côté.' },
+    { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
+    { tab: 'bilan', t: '.seg', say: 'Tu y trouves aussi tes trophées à débloquer, et mes conseils.' },
+    { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
+    { tab: 'profil', t: '.switch', up: true, say: 'Sur iPhone, active les pas automatiques : tes pas arrivent tout seuls depuis l’app Santé.' },
+    { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
+  ];
+  let touring = false;
+  function tourStart() {
+    if (touring || !state || draft || login) return;
+    touring = true; let i = 0;
+    const box = document.createElement('div');
+    box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Visite guidée');
+    box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say"><img class="rex" src="rex.svg" alt="" width="200" height="200"><p class="bubble" aria-live="polite"></p></div>
+      <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${TOUR_STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
+    document.body.append(box); document.body.classList.add('touring');
+    const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
+    let el = null;
+    const place = () => {
+      if (!el) { hole.className = 'hole none'; talk.classList.remove('top'); return; }
+      const r = el.getBoundingClientRect(), p = 8;
+      hole.className = 'hole';
+      Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+      talk.classList.toggle('top', r.top + r.height / 2 > innerHeight * .55);
+    };
+    const show = () => {
+      const s = TOUR_STEPS[i];
+      if (tab !== s.tab || food || gym || fview || aview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = null; fview = aview = false; scanStop?.(); }
+      if (s.tab === 'mesures') mview = 'poids';
+      if (s.tab === 'bilan') bview = 'semaine';
+      render(false);
+      el = s.t ? document.querySelector(s.t) : null; if (el && s.up) el = el.closest('section') || el;
+      if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
+      place();
+      bubble.textContent = s.say;
+      box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+      next.textContent = s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va';
+      box.querySelector('#tskip').hidden = !!s.end;
+      talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
+      next.focus({ preventScroll: true });
+    };
+    const done = () => {
+      try { localStorage.setItem(TOUR, '1'); } catch { /* stockage plein */ }
+      removeEventListener('resize', place); removeEventListener('scroll', place);
+      box.remove(); document.body.classList.remove('touring'); touring = false;
+      tab = 'jour'; day = today(); render();
+    };
+    next.onclick = () => { if (++i >= TOUR_STEPS.length) done(); else show(); };
+    box.querySelector('#tskip').onclick = done;
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') done(); else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? box.querySelector('#tskip:not([hidden])') || next : next).focus(); } });
+    addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
+    show();
+  }
 
   /* ---------- Questionnaire ---------- */
   const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'], prise: ['Prendre du poids', 'Construire du muscle sans trop de gras'], recomp: ['Recomposition', 'Garder un poids stable, plus de muscle et moins de gras'] };
@@ -217,7 +281,7 @@
     };
     const input = (f, val, unit, mode) => `<span class="field"><input id="i-${f}" data-f="${f}" inputmode="${mode}" autocomplete="off" value="${val}" placeholder="–" aria-label="${f === 's' ? 'Pas' : 'Heures de sommeil'}"><span>${unit}</span></span>`;
     const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
-    return row('s', 'Pas', `Objectif ${nf(pl.steps)}`, input('s', e.s ?? '', 'pas', 'numeric'), e.s, pl.steps)
+    return row('s', 'Pas', `Objectif ${nf(pl.steps)}${localStorage.getItem(APAS) ? ' · auto' : ''}`, input('s', e.s ?? '', 'pas', 'numeric'), e.s, pl.steps)
       + row('z', 'Sommeil', 'Objectif 7 à 9 h', input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
       + row('k', 'Calories', `Objectif ${nf(pl.kcal)} kcal`, shown(e.k, 'kcal'), e.k, pl.kcal, true)
       + row('p', 'Protéines', `Objectif ${pl.p} g`, shown(e.p, 'g'), e.p, pl.p, true);
@@ -728,22 +792,91 @@
   /* ---------- Profil ---------- */
   function profil() {
     if (fview) return amis();
+    if (aview) return autoPas();
     const p = state.profile, pl = state.plan;
     view.innerHTML = `<h1>${GOALS[p.goal][0]}</h1><p class="mut">${p.goal === 'recomp' ? 'Poids stable' : `${kg(p.target)} kg, à ${nf(p.pace, 2)} kg par semaine`}</p>
       <h2>Ton plan par jour</h2><section class="card"><dl><dt>Calories</dt><dd>${nf(pl.kcal)} kcal</dd><dt>Protéines</dt><dd>${pl.p} g</dd><dt>Glucides</dt><dd>${pl.c} g</dd><dt>Lipides</dt><dd>${pl.f} g</dd><dt>Pas</dt><dd>${nf(pl.steps)}</dd></dl></section>
       <button class="btn ghost" id="edit" style="margin-top:12px">Modifier mon objectif</button>
       <h2>Défi de pas entre potes</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
+      <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}</section><button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>
       ${account()}
       <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
       <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
     $('#edit').onclick = () => { draft = { ...p, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
     $('#fopen').onclick = () => { fview = true; render(); };
+    $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
+    $('#apas').onchange = e => {
+      if (e.target.checked) { aview = true; return render(); }
+      e.target.checked = true;
+      ask('Arrêter les pas automatiques ? Ton lien ne marchera plus. Les pas déjà notés restent.', 'Arrêter', async () => {
+        try { if (Cloud.session()) await Cloud.stepStop(); } catch { /* hors ligne : le lien restera actif côté serveur */ }
+        localStorage.removeItem(APAS); toast('Pas automatiques arrêtés'); render(false);
+      });
+    };
+    if ($('#aset')) $('#aset').onclick = () => { aview = true; render(); };
     $('#imp').onclick = restore;
     $('#exp').onclick = backup;
     bindAccount();
     const on = !!Cloud.session();
     $('#del').onclick = () => ask(on ? 'Effacer ton profil et toutes tes données de ce téléphone ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.' : 'Effacer ton profil et toutes tes pesées ? C’est définitif.', 'Tout effacer', () => { try { localStorage.removeItem(KEY); } catch { return toast('Effacement impossible'); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; render(); });
   }
+  /* ---------- Pas automatiques (Raccourci iPhone) ----------
+     Le Raccourci lit les pas du jour dans Santé et appelle /functions/v1/pas avec un jeton secret ;
+     l'app récupère ces pas à chaque synchro et garde la plus grande valeur du jour. */
+  const APAS = 'palier.autopas';
+  async function pullSteps() {
+    if (!localStorage.getItem(APAS) || !Cloud.session() || !state) return;
+    const rows = await Cloud.stepsSince(Calc.addDays(today(), -14)); let n = 0;
+    for (const { day: d, steps } of rows) {
+      const cur = state.entries[d]?.s || 0;
+      if (Number.isInteger(steps) && steps > cur) { state.entries[d] = { ...state.entries[d], s: steps }; n++; }
+    }
+    if (n && save() && tab === 'jour' && !document.activeElement?.matches('input')) renderGoals();
+    return rows;
+  }
+  async function autoPas() {
+    const head = `<div class="row day" style="margin-bottom:12px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">Pas automatiques</h1></div>`;
+    const back = () => { aview = false; render(); };
+    if (!Cloud.session()) {
+      view.innerHTML = `${head}<div class="empty">${rex('hi')}<p>Il te faut un compte : c’est lui qui reçoit tes pas envoyés par l’iPhone.</p><button class="btn" id="lin" style="margin-top:20px">Créer mon compte</button></div>`;
+      $('#fb').onclick = back; $('#lin').onclick = () => { login = { step: 'email' }; render(); }; return;
+    }
+    view.innerHTML = `${head}<p class="mut" role="status" style="text-align:center;padding:40px 0">Préparation de ton lien…</p>`; $('#fb').onclick = back;
+    let tok;
+    try { tok = await Cloud.stepToken(); } catch (e) {
+      if (!aview || tab !== 'profil') return;
+      view.innerHTML = `${head}<p style="text-align:center;padding:32px 0 16px">${e.kind === 'offline' ? 'Pas de connexion internet.' : 'Le serveur ne répond pas. Réessaie dans un instant.'}</p><button class="btn ghost" id="fr">Réessayer</button>`;
+      $('#fb').onclick = back; $('#fr').onclick = () => render(false); return;
+    }
+    if (!aview || tab !== 'profil') return;
+    localStorage.setItem(APAS, '1');
+    const url = Cloud.stepUrl(tok);
+    view.innerHTML = `${head}<p>Un Raccourci iPhone lit tes pas dans l’app Santé et les envoie à TyFit, plusieurs fois par jour, sans rien toucher. À faire une seule fois, environ 3 minutes.</p>
+      <h2>1. Copie ton lien</h2><section class="card"><p class="small mut">Ton lien personnel. Ne le partage pas : il permet d’envoyer des pas sur ton compte.</p><p class="link-box">${esc(url)}</p><button class="btn" id="acopy" style="margin-top:12px">Copier le lien</button></section>
+      <h2>2. Crée le Raccourci</h2><ol class="how">
+        <li>Ouvre l’app <b>Raccourcis</b>, onglet <b>Raccourcis</b>, puis touche <b>+</b>. Renomme-le « Pas TyFit ».</li>
+        <li>Ajoute l’action <b>Rechercher des échantillons de santé</b>. Choisis le type <b>Pas</b>, ajoute le filtre <b>Date de début</b> <b>est aujourd’hui</b>.</li>
+        <li>Ajoute l’action <b>Calculer des statistiques</b> et choisis <b>Somme</b>.</li>
+        <li>Ajoute l’action <b>Obtenir le contenu de l’URL</b>. Dans l’URL, colle ton lien, puis juste à la fin, sans espace, insère la variable <b>Statistiques</b> (la somme).</li>
+        <li>Touche ▶︎ pour l’essayer. La première fois, autorise l’accès à Santé. Tu dois voir « ✓ … pas envoyés à TyFit ».</li></ol>
+      <h2>3. Rends-le automatique</h2><ol class="how">
+        <li>Dans Raccourcis, onglet <b>Automatisation</b>, touche <b>+</b>, puis <b>Heure de la journée</b>.</li>
+        <li>Choisis par exemple <b>22:00</b>, <b>Quotidiennement</b>, et coche <b>Exécuter immédiatement</b>.</li>
+        <li>Choisis le raccourci <b>Pas TyFit</b>. Refais-le pour 13:00 et 18:00 si tu veux un classement à jour dans la journée.</li></ol>
+      <button class="btn ghost" id="acheck" style="margin-top:20px">Vérifier les pas reçus</button><p class="small" id="ares" role="status" style="margin-top:8px;text-align:center"></p>
+      <p class="small mut" style="margin-top:16px">Les pas reçus remplacent ceux que tu as tapés seulement s’ils sont plus élevés. Tu peux toujours corriger à la main sur l’écran Jour.</p>
+      <button class="btn link" id="anew" style="background:none;margin-top:8px">Créer un nouveau lien (l’ancien ne marchera plus)</button>`;
+    $('#fb').onclick = back;
+    $('#acopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch { toast('Copie impossible : sélectionne le lien à la main.', 3500); } };
+    $('#acheck').onclick = async () => {
+      $('#ares').textContent = 'Vérification…';
+      try { const L = await pullSteps(), last = (L || []).sort((a, b) => a.day < b.day ? 1 : -1)[0];
+        $('#ares').textContent = last ? `Reçu : ${nf(last.steps)} pas ${last.day === today() ? 'aujourd’hui' : `le ${dt(last.day)}`}. Ça marche !` : 'Rien reçu pour l’instant. Lance le Raccourci une fois avec ▶︎.'; }
+      catch { $('#ares').textContent = 'Vérification impossible : regarde ta connexion.'; }
+    };
+    $('#anew').onclick = () => ask('Créer un nouveau lien ? L’ancien ne marchera plus : il faudra le remplacer dans ton Raccourci.', 'Nouveau lien', async () => { try { await Cloud.stepToken(true); toast('Nouveau lien créé'); } catch { toast('Impossible pour l’instant. Réessaie.'); } render(false); });
+  }
+
   /* ---------- Amis : défi de pas ----------
      Mes amis ne voient que mon prénom et des scores (pas, séances, badges), jamais mon poids ni mes repas. */
   const FON = 'palier.amis', FSENT = 'palier.amis.envoi', INV = 'palier.invite';
@@ -797,8 +930,8 @@
     view.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { fwhen = b.dataset.fw; render(false); });
     view.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const r = all.find(x => x.user_id === b.dataset.fr); ask(`Retirer ${r.name} de tes amis ? Vous ne verrez plus vos pas l’un et l’autre.`, 'Retirer', async () => { try { await Cloud.removeFriend(r.user_id); toast(`${r.name} retiré`); } catch { toast('Impossible pour l’instant. Réessaie.'); } render(false); }); });
     $('#fshare').onclick = async () => {
-      const url = inviteUrl(me.code), text = `Défi de pas sur T-Rex Fit ! Ouvre ce lien pour qu’on soit amis (code ${me.code}) :`;
-      try { if (navigator.share) await navigator.share({ title: 'T-Rex Fit', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Lien copié : colle-le dans un message.'); } }
+      const url = inviteUrl(me.code), text = `Défi de pas sur TyFit ! Ouvre ce lien pour qu’on soit amis (code ${me.code}) :`;
+      try { if (navigator.share) await navigator.share({ title: 'TyFit', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Lien copié : colle-le dans un message.'); } }
       catch (e) { if (e?.name !== 'AbortError') toast(`Ton code : ${me.code}`, 4000); }
     };
     $('#fadd').onsubmit = e => { e.preventDefault(); const c = $('#fc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-HJ-NP-Z2-9]{8}$/.test(c)) { $('#fe').textContent = 'Un code d’ami a 8 caractères, par exemple ABCD2345.'; return $('#fc').focus(); } addCode(c); };
@@ -846,7 +979,7 @@
   }
   function runSync() {
     if (syncing) { again = true; return syncing; }
-    return syncing = doSync().then(() => pushStats().catch(() => {})).finally(() => { syncing = null; if (again) { again = false; queueSync(300); } });
+    return syncing = doSync().then(() => pullSteps().catch(() => {})).then(() => pushStats().catch(() => {})).finally(() => { syncing = null; if (again) { again = false; queueSync(300); } });
   }
   async function doSync() {
     const s = Cloud.session(); if (!s) return;
@@ -904,7 +1037,7 @@
           : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" value="${esc(L.email || '')}">`}</div>
         <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? 'Valider' : 'Recevoir un code'}</button></form>
       ${code ? '<button class="btn link" id="lr" style="background:none">Renvoyer le code</button><button class="btn link" id="lm" style="background:none">Changer d’e-mail</button>'
-        : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent T-Rex Fit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
+        : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent TyFit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
     const inp = $('#li'), btn = view.querySelector('form .btn');
     inp.focus(); inp.oninput = () => err('');
     $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
@@ -952,7 +1085,7 @@
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = async () => {
       let s = null; try { s = Calc.sanitize(JSON.parse(await i.files[0].text())); } catch { /* fichier illisible */ }
-      if (!s) return toast('Ce fichier n’est pas une sauvegarde T-Rex Fit.', 4000);
+      if (!s) return toast('Ce fichier n’est pas une sauvegarde TyFit.', 4000);
       const go = () => { const old = state; state = s; if (save()) { draft = null; step = 0; tab = 'jour'; day = today(); render(); toast('Données restaurées'); } else state = old; };
       state ? ask('Remplacer les données de ce téléphone par celles de la sauvegarde ?', 'Remplacer', go) : go();
     };

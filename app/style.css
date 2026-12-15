@@ -187,3 +187,29 @@ form[role=search]{display:flex;gap:8px;align-items:stretch}form[role=search] .q{
 .rank .meter{display:block;margin-top:6px}.rank .you{background:linear-gradient(90deg,transparent,var(--wash) 30%,transparent)}
 .rank b small{display:inline;font-weight:400;color:var(--mut)}
 .code{font-size:2rem;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+
+/* Réglages et pas automatiques */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;cursor:pointer}.switch b{display:block}.switch small{display:block;color:var(--mut);font-size:.875rem}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.switch input:checked{background:var(--acc)}.switch input:checked::after{transform:translateX(20px)}
+.link-box{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);font:500 .8125rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.how{padding-left:1.4em;display:grid;gap:10px}.how li{padding-left:4px}
+
+/* Tour guidé : Ty qui parle */
+#tour{position:fixed;inset:0;z-index:50}
+#tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax #000a;transition:all .3s ease;pointer-events:none}
+#tour .hole.none{left:50%!important;top:40%!important;width:0!important;height:0!important}
+#tour .talk{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--card);border-radius:20px;padding:16px;box-shadow:0 8px 32px #0005}
+#tour .talk.top{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+#tour .say{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px}
+#tour .say .rex{width:76px;flex:none;transform-origin:50% 100%}
+#tour .bubble{position:relative;flex:1;background:var(--wash);border-radius:16px 16px 16px 4px;padding:12px 14px;line-height:1.45;margin:0}
+#tour .bubble::before{content:"";position:absolute;left:-8px;bottom:8px;border:8px solid transparent;border-right-color:var(--wash);border-left:0}
+#tour .row{align-items:center;gap:12px}#tour .btn{width:auto;min-width:120px;margin:0}#tour .link{min-height:44px;padding:0 4px}
+#tour .dots{display:flex;gap:5px}#tour .dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:all .2s}#tour .dots i.on{width:16px;background:var(--acc)}
+#tour .talk.pop .rex{animation:tyhop .5s ease}#tour .talk.pop .bubble{animation:tysay .3s ease}
+@keyframes tyhop{0%,100%{transform:none}30%{transform:translateY(-8px) rotate(-4deg)}60%{transform:translateY(0) rotate(2deg)}}
+@keyframes tysay{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tour .hole{transition:none}#tour .talk.pop .rex,#tour .talk.pop .bubble{animation:none}}
+body.touring{overflow:hidden}
