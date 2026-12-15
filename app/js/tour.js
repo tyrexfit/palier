@@ -18,7 +18,7 @@ const TOUR_STEPS = [
   { tab: 'bilan', bv: 'trophees', t: '.badges', say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un. Touche un badge pour savoir comment le gagner.' },
   { tab: 'bilan', bv: 'conseils', t: '.tipc', say: 'Et ici, mes conseils faits pour toi : calories, protéines, rythme… avec les sources scientifiques.' },
   { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
-  { tab: 'profil', t: '.switch', up: true, say: 'Sur iPhone, active les pas automatiques : tes pas arrivent tout seuls depuis l’app Santé.' },
+  { tab: 'profil', t: '#prow', say: 'Dans Réglages, active les pas automatiques sur iPhone : tes pas arrivent tout seuls depuis l’app Santé. Ton compte et ta sauvegarde sont juste en dessous.' },
   { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
 ];
 let touring = false;
@@ -43,7 +43,7 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
   };
   const show = () => {
     const s = STEPS[i];
-    if (tab !== s.tab || food || gym || fview || aview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = null; fview = aview = false; scanStop?.(); }
+    if (tab !== s.tab || food || gym || fview || aview || pview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = pview = null; fview = aview = false; scanStop?.(); }
     if (s.tab === 'mesures') mview = 'poids';
     if (s.tab === 'bilan') bview = s.bv || 'semaine';
     render(false);

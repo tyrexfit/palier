@@ -5,22 +5,33 @@ function startEdit(at = 0) {
   draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) };
   draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = at; render();
 }
+/* Profil : objectif, plan et défi ; Réglages et Compte et sauvegarde sont des pages à part (pview). */
+const subHead = (t, id = 'pb') => `<div class="row day" style="margin-bottom:12px"><button id="${id}" aria-label="Retour">‹</button><h1 style="text-align:left">${t}</h1></div>`;
 function profil() {
   if (fview) return amis();
   if (aview) return autoPas();
-  const p = state.profile, pl = state.plan;
+  if (pview === 'reglages') return reglages();
+  if (pview === 'compte') return compte();
+  const p = state.profile, pl = state.plan, s = Cloud.session();
+  const saveTxt = s ? 'Sauvegarde en ligne activée' : `Pas de sauvegarde en ligne${state.backupAt ? `, dernière copie le ${dt(state.backupAt)}` : ''}`;
   view.innerHTML = `<h1>${GOALS[p.goal][0]}</h1><p class="mut">${p.goal === 'recomp' ? 'Poids stable' : `${kg(p.target)} kg, à ${nf(p.pace, 2)} kg par semaine`}</p>
     <h2>Ton plan par jour</h2><section class="card"><dl><dt>Calories</dt><dd>${nf(pl.kcal)} kcal</dd><dt>Protéines</dt><dd>${pl.p} g</dd><dt>Glucides</dt><dd>${pl.c} g</dd><dt>Lipides</dt><dd>${pl.f} g</dd><dt>Pas</dt><dd>${nf(pl.steps)}</dd></dl></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">Modifier mon objectif</button>
     <h2>${noel ? 'Défi des fêtes' : 'Défi de pas entre potes'}</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
-    <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}<div class="noelset"><b>Thème de Noël</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="Thème de Noël">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${l}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">Auto : du 1er décembre au 6 janvier.</p></div></section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}
-    ${account()}
-    <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
-    <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
+    <section class="card list" id="prow" style="margin-top:24px">
+      <button class="frow" id="preg"><span>Réglages<small>Pas automatiques${localStorage.getItem(APAS) ? ' activés' : ''}, thème de Noël${APP ? ', tour guidé' : ''}</small></span><b aria-hidden="true">›</b></button>
+      <button class="frow" id="pacc"><span>Compte et sauvegarde<small>${saveTxt}</small></span><b aria-hidden="true">›</b></button>
+    </section>`;
   $('#edit').onclick = () => startEdit();
   $('#fopen').onclick = () => { fview = true; render(); };
+  $('#preg').onclick = () => { pview = 'reglages'; render(); };
+  $('#pacc').onclick = () => { pview = 'compte'; render(); };
+}
+function reglages() {
+  view.innerHTML = `${subHead('Réglages')}<section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}<div class="noelset"><b>Thème de Noël</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="Thème de Noël">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${l}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">Auto : du 1er décembre au 6 janvier.</p></section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}`;
+  $('#pb').onclick = () => { pview = null; render(); };
   view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
-  if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
+  if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); pview = null; tourStart(); };
   $('#apas').onchange = e => {
     if (e.target.checked) { aview = true; return render(); }
     e.target.checked = true;
@@ -30,11 +41,17 @@ function profil() {
     });
   };
   if ($('#aset')) $('#aset').onclick = () => { aview = true; render(); };
+}
+function compte() {
+  view.innerHTML = `${subHead('Compte et sauvegarde')}${account().replace(/^<h2>/, '<h2 style="margin-top:8px">')}
+    <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
+    <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
+  $('#pb').onclick = () => { pview = null; render(); };
   $('#imp').onclick = restore;
   $('#exp').onclick = backup;
   bindAccount();
   const on = !!Cloud.session();
-  $('#del').onclick = () => ask(on ? 'Effacer ton profil et toutes tes données de ce téléphone ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.' : 'Effacer ton profil et toutes tes pesées ? C’est définitif.', 'Tout effacer', () => { try { localStorage.removeItem(KEY); } catch { return toast('Effacement impossible'); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; render(); });
+  $('#del').onclick = () => ask(on ? 'Effacer ton profil et toutes tes données de ce téléphone ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.' : 'Effacer ton profil et toutes tes pesées ? C’est définitif.', 'Tout effacer', () => { try { localStorage.removeItem(KEY); } catch { return toast('Effacement impossible'); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
 }
 /* ---------- Pas automatiques (Raccourci iPhone) ----------
    Le Raccourci lit les pas du jour dans Santé et appelle /functions/v1/pas avec un jeton secret ;

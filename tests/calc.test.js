@@ -80,6 +80,16 @@ test('bilan : pas d’ajustement sans données fiables', () => {
   assert.equal(C.weekly(state(0, { planDate: C.addDays(T, -5) }), T).reason, 'recent');
   assert.equal(C.weekly(state(0, {}, 600), T).reason, 'ecart');
 });
+test('bilan avec le poids seul : plus prudent', () => {
+  const noK = (perWeek, days = 21) => { const s = state(perWeek); s.entries = Object.fromEntries(Object.entries(s.entries).filter(([d]) => d >= C.addDays(T, -days)).map(([d, e]) => [d, { w: e.w, s: e.s }])); return s; };
+  const slow = C.weekly(noK(0), T); assert.equal(slow.status, 'ajuster'); assert.equal(slow.delta, -100); assert.equal(slow.weightOnly, true);
+  assert.equal(C.weekly(noK(0.55), T).status, 'ok');
+  assert.equal(C.weekly(noK(0.3), T).status, 'ok'); // 0,25 kg d'écart : on attend
+  assert.equal(C.weekly(state(0.3), T).status, 'ajuster'); // avec les repas notés, on ajuste déjà
+  assert.equal(C.weekly(noK(0, 12), T).reason, 'calories'); // pas encore 3 semaines de pesées
+  const half = state(0); for (const d of Object.keys(half.entries).slice(0, 3)) delete half.entries[d].k; // 3 jours non notés cette semaine
+  assert.equal(C.weekly(half, T).weightOnly, true);
+});
 test('projection', () => {
   assert.ok(C.projection(state(0.57), T).date > T);
   assert.ok(C.projection(state(-0.5), T).away);

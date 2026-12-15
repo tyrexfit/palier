@@ -102,20 +102,26 @@ async function scenario(name, fn) {
     click('[data-m=taille]'); await until(() => /masse grasse|Masse grasse/.test(text('#view')), 'mensurations');
     click('[data-m=seance]'); await until(() => $('#gnew'), 'séances');
     tab('bilan'); await until(() => $('.verdict'), 'bilan');
+    ok(/rythme/.test(text('.verdict h1')) && /poids des deux dernières semaines/.test(text('.verdict')), 'bilan jugé sur le poids seul : ' + text('.verdict'));
     click('[data-bv=trophees]'); await until(() => $$('.badge').length > 15, 'badges');
     ok($$('.badge').length === win.eval('Calc').badges(win.eval('Calc').sanitize(store()), TODAY).length, `tous les badges (${$$('.badge').length})`);
     click('[data-bv=conseils]'); await until(() => $$('.tipc').length >= 8, 'conseils');
-    tab('profil'); await until(() => $('#edit') && $('#apas'), 'profil');
+    tab('profil'); await until(() => $('#edit') && $('#preg') && $('#pacc'), 'profil');
+    ok(!$('#apas') && !$('#exp'), 'réglages et sauvegarde rangés à part');
+    click('#preg'); await until(() => $('#apas') && $('[data-noel]'), 'page Réglages');
+    click('#pb'); await until(() => $('#pacc'), 'retour Profil');
+    click('#pacc'); await until(() => $('#exp') && $('#lin') && $('#del'), 'page Compte et sauvegarde');
+    tab('jour'); tab('profil'); await until(() => $('#edit'), 'onglet Profil remis à zéro');
   });
 
   await scenario('Thème de Noël : Toujours puis Jamais', async () => {
     await open(seed());
-    tab('profil'); await until(() => $('[data-noel]'), 'réglage');
+    tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel]'), 'réglage');
     click('[data-noel=oui]'); await W(30);
     ok(doc.documentElement.classList.contains('noel'), 'classe noel');
     tab('bilan'); await until(() => $('.verdict img'), 'Ty');
     ok(/noel/.test($('.verdict img').getAttribute('src')), 'Ty en bonnet');
-    tab('profil'); await until(() => $('[data-noel=non]'), 'réglage');
+    tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel=non]'), 'réglage');
     click('[data-noel=non]'); await W(30);
     ok(!doc.documentElement.classList.contains('noel'), 'plus de classe noel');
   });

@@ -162,14 +162,21 @@ const Calc = (() => {
     if (w.length < 4) return { ...out, reason: 'pesees' };
     if (wp.length < 4) return { ...out, reason: 'precedente' };
     if (diffDays(state.planDate, today) < 14) return { ...out, reason: 'recent' };
-    if (k.length < 5) return { ...out, reason: 'calories' };
-    if (Math.abs(out.kcal - plan.kcal) > plan.kcal * 0.1) return { ...out, reason: 'ecart' };
-    const dev = out.change - plan.rate;
-    if (Math.abs(dev) < 0.2) return { ...out, status: 'ok' };
-    const step = clamp(round(Math.abs(dev) * KCAL_PER_KG / 7 * 0.5, 50), 100, 200);
+    // Moins de 5 jours de repas notés : on juge sur le poids seul, plus prudemment
+    // (tendance sur 2 semaines, écart d'au moins 0,3 kg par semaine, 100 kcal à la fois).
+    const weightOnly = k.length < 5;
+    let trend = out.change;
+    if (weightOnly) {
+      const a = avg7(en, end), b = avg7(en, addDays(end, -14));
+      if (a === null || b === null) return { ...out, reason: 'calories' };
+      trend = (a - b) / 2;
+    } else if (Math.abs(out.kcal - plan.kcal) > plan.kcal * 0.1) return { ...out, reason: 'ecart' };
+    const dev = trend - plan.rate;
+    if (Math.abs(dev) < (weightOnly ? 0.3 : 0.2)) return { ...out, status: 'ok', weightOnly, trend };
+    const step = weightOnly ? 100 : clamp(round(Math.abs(dev) * KCAL_PER_KG / 7 * 0.5, 50), 100, 200);
     const next = Math.max(FLOOR[p.sex], plan.kcal - Math.sign(dev) * step);
-    if (next === plan.kcal) return { ...out, status: 'plancher' };
-    return { ...out, status: 'ajuster', delta: next - plan.kcal, newKcal: next };
+    if (next === plan.kcal) return { ...out, status: 'plancher', weightOnly, trend };
+    return { ...out, status: 'ajuster', delta: next - plan.kcal, newKcal: next, weightOnly, trend };
   }
 
   /* Date estimée d'arrivée au rythme des 14 derniers jours. */
