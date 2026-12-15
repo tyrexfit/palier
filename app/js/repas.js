@@ -71,6 +71,15 @@ function foodView() {
     $('#scan').onclick = () => leave({ v: 'scan', q: food.q });
     const draw = () => {
       food.q = q.value; const s = q.value.trim(); let h = '', hits = [], basics = [];
+      if (!foodsReady()) {
+        res.innerHTML = '<p class="mut" role="status" style="padding:20px 0;text-align:center">Chargement des aliments…</p>';
+        loadFoods().then(() => { if (q.isConnected) draw(); }, () => {
+          if (!q.isConnected) return;
+          res.innerHTML = '<p role="status" style="padding:20px 0 12px;text-align:center">Les aliments n’ont pas pu se charger. Vérifie ta connexion.</p><button class="btn ghost" id="fre">Réessayer</button>';
+          $('#fre').onclick = draw;
+        });
+        return;
+      }
       index ||= Calc.foodIndex(CIQUAL);
       if (!s) {
         if (meals.length) h += `<h2>Mes favoris</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="Ajouter ${esc(m.n)}">+</button></div>`; }).join('')}</section>`;

@@ -128,6 +128,17 @@ async function scenario(name, fn) {
     ok(!$('#tour') && localStorage.getItem('palier.installhint'), 'bulle fermée et mémorisée');
   });
 
+  await scenario('Aliments chargés après l’ouverture, anciens repas complétés', async () => {
+    const d = seed(); d.recents = [{ n: 'Banane, chair sans peau, crue', g: 120, k: 88, p: 1.1 }];
+    await open(d);
+    ok(win.eval('typeof CIQUAL') === 'undefined', 'table pas chargée au démarrage');
+    tab('repas'); click('[data-add="0"]'); await until(() => $('#fq'), 'recherche');
+    await until(() => win.eval('typeof CIQUAL') !== 'undefined' && $('[data-r]'), 'table chargée et récents affichés');
+    type('#fq', 'poulet'); await until(() => $('[data-h]'), 'résultats poulet');
+    const r = store().recents[0];
+    ok(r.c != null && r.f != null, 'glucides et lipides complétés et enregistrés');
+  });
+
   document.getElementById('out').textContent = JSON.stringify(results);
   document.title = 'fini';
 })();

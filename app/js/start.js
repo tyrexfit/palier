@@ -20,3 +20,4 @@ if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque r
 }
 noelApply();
 load(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
+setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);

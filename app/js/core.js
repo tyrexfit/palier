@@ -13,14 +13,25 @@ let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview
 
 function load() {
   try { state = Calc.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { state = null; }
-  if (state) fillMacros();
+  if (state && foodsReady()) fillMacros();
+}
+/* Table des aliments (foods.js, 215 Ko) : chargée à part, pour que l'app s'ouvre vite.
+   start.js la demande juste après le premier affichage ; la recherche l'attend si besoin. */
+let foodsP = null;
+const foodsReady = () => typeof CIQUAL !== 'undefined';
+function loadFoods() {
+  return foodsP ||= new Promise((ok, ko) => {
+    if (foodsReady()) return ok();
+    const s = document.createElement('script'); s.src = 'foods.js'; s.onload = ok; s.onerror = () => { s.remove(); foodsP = null; ko(new Error('foods')); }; document.head.append(s);
+  }).then(() => { if (state && fillMacros()) save(); });
 }
 /* Aliments notés avant le suivi des glucides et lipides : on les complète depuis la table Ciqual (même nom, mêmes calories). */
 function fillMacros() {
-  const T = new Map(CIQUAL.map(r => [r[0], r]));
-  const fix = it => { const r = it && it.g != null && it.c == null && it.f == null && T.get(it.n); if (r && r[1] === it.k && r[3] != null && r[4] != null) { it.c = r[3]; it.f = r[4]; } };
+  const T = new Map(CIQUAL.map(r => [r[0], r])); let n = 0;
+  const fix = it => { const r = it && it.g != null && it.c == null && it.f == null && T.get(it.n); if (r && r[1] === it.k && r[3] != null && r[4] != null) { it.c = r[3]; it.f = r[4]; n++; } };
   for (const e of Object.values(state.entries)) e.f?.forEach(fix);
   state.recents?.forEach(fix); state.meals?.forEach(m => m.items.forEach(fix));
+  return n;
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
