@@ -84,4 +84,4 @@ function render(top = true) {
   if (top) scrollTo(0, 0);
   if (on && tab === 'jour' && !touring && !localStorage.getItem(APP ? TOUR : HINT)) setTimeout(() => APP ? tourStart() : tourStart(HINT_STEPS, HINT), 400);
 }
-$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; xh = null; fview = false; aview = false; pview = null; scanStop?.(); render(); } };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; xh = gtpl = null; fview = false; aview = false; pview = null; scanStop?.(); render(); } };

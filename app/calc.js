@@ -457,6 +457,7 @@ const Calc = (() => {
     for (const [d, e] of Object.entries(a.entries)) {
       const x = { ...entries[d], ...e };
       if (!e.f && entries[d]?.f && (e.k !== undefined || e.p !== undefined)) delete x.f; // un total remplace la liste
+      if (e.x) { delete x.xt; delete x.x2; Object.assign(x, e); } // les séances du jour viennent d'un seul appareil
       entries[d] = x;
     }
     const uniq = (L, key, n) => { const seen = new Set(); return L.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n); };
@@ -464,6 +465,7 @@ const Calc = (() => {
       recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g + (x.u || ''), 40),
       meals: uniq([...a.meals, ...b.meals], x => x.n, 50),
       recipes: uniq([...a.recipes, ...b.recipes], x => x.n.toLowerCase(), 50),
+      ...(a.tpl || b.tpl ? { tpl: uniq([...a.tpl || [], ...b.tpl || []], x => x.n.toLowerCase(), 30) } : {}),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
 
@@ -474,11 +476,25 @@ const Calc = (() => {
       s: (Array.isArray(o?.s) ? o.s : []).filter(z => Array.isArray(z) && ok(z[0], 1, 100) && ok(z[1], 0, 500)).slice(0, 20).map(([r, k]) => [Math.round(r), Math.round(k * 100) / 100]) }))
       .filter(o => o.n && o.s.length);
   }
-  /* Dernière fois qu'un exercice a été fait, avant le jour donné. */
-  function lastEx(entries, name, before) {
+  /* Plusieurs séances par jour : la première dans x / xt (comme avant), les suivantes dans x2 = [{ t, x }]. */
+  const daySessions = e => !e?.x?.length ? [] : [{ t: e.xt || '', x: e.x }, ...(Array.isArray(e.x2) ? e.x2 : [])];
+  function setSessions(e, L) {
+    delete e.x; delete e.xt; delete e.x2;
+    L = L.filter(g => g.x?.length); if (!L.length) return e;
+    e.x = L[0].x; if (L[0].t) e.xt = L[0].t;
+    if (L.length > 1) e.x2 = L.slice(1).map(g => ({ ...(g.t ? { t: g.t } : {}), x: g.x }));
+    return e;
+  }
+  /* Séances types : [{ n: nom, ex: [{ n: exercice, k: nombre de séries }] }]. */
+  const cleanTpl = L => { const seen = new Set(); return (Array.isArray(L) ? L : []).slice(0, 30).map(t => ({ n: String(t?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
+    ex: (Array.isArray(t?.ex) ? t.ex : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), k: Number.isInteger(o?.k) && o.k >= 1 && o.k <= 20 ? o.k : 3 })).filter(o => o.n) }))
+    .filter(t => t.n && t.ex.length && !seen.has(t.n.toLowerCase()) && seen.add(t.n.toLowerCase())); };
+  /* Dernière fois qu'un exercice a été fait, avant la séance i du jour donné (par défaut : avant ce jour). */
+  function lastEx(entries, name, before, i = 0) {
     const k = norm(name.trim()); if (!k) return null;
-    for (const d of Object.keys(entries).filter(d => d < before).sort().reverse()) {
-      const x = (entries[d].x || []).find(o => norm(o.n) === k); if (x) return { d, s: x.s };
+    for (const d of Object.keys(entries).filter(d => d <= before).sort().reverse()) {
+      const L = daySessions(entries[d]);
+      for (let j = (d === before ? Math.min(i, L.length) : L.length) - 1; j >= 0; j--) { const x = L[j].x.find(o => norm(o.n) === k); if (x) return { d, i: j, s: x.s }; }
     }
     return null;
   }
@@ -518,7 +534,7 @@ const Calc = (() => {
       if (e.s >= 10000 && d.endsWith('-12-25')) c.xmas = 1;
       if (e.s > 0) { c.stepsDay = Math.max(c.stepsDay, e.s); const m = monday(d); weeks[m] = (weeks[m] || 0) + e.s; }
       if (e.z >= 7 && e.z <= 9) c.sleep++;
-      if (e.x?.length) { c.sessions++; for (const o of e.x) { const k = norm(o.n), v = Math.max(...o.s.map(e1rm)); if (best[k] !== undefined && v > best[k] + 1e-9) c.records++; best[k] = Math.max(best[k] ?? 0, v); } }
+      for (const g of daySessions(e)) { c.sessions++; for (const o of g.x) { const k = norm(o.n), v = Math.max(...o.s.map(e1rm)); if (best[k] !== undefined && v > best[k] + 1e-9) c.records++; best[k] = Math.max(best[k] ?? 0, v); } }
     }
     c.streakNow = prev && (prev === t || prev === addDays(t, -1)) ? run : 0;
     c.stepsWeek = Math.max(0, ...Object.values(weeks));
@@ -533,7 +549,7 @@ const Calc = (() => {
   /* Ce que voient les amis : des scores de la semaine, jamais le poids ni les repas. */
   function friendStats(state, t) {
     const wk = monday(t), en = state.entries, c = counts(state, t), L = Array.from({ length: 7 }, (_, i) => addDays(wk, i)).filter(d => d <= t).map(d => en[d] || {});
-    return { wk, day: t, today: en[t]?.s || 0, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.filter(e => e.x?.length).length, prot: L.filter(e => e.p >= state.plan.p).length,
+    return { wk, day: t, today: en[t]?.s || 0, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.reduce((a, e) => a + daySessions(e).length, 0), prot: L.filter(e => e.p >= state.plan.p).length,
       weigh: L.filter(e => Number.isFinite(e.w)).length, streak: c.streakNow, nb: badges(state, t).filter(b => b.ok).length };
   }
   function sanitize(raw) {
@@ -552,8 +568,8 @@ const Calc = (() => {
       for (const f in lim) if (num(e[f], ...lim[f])) c[f] = e[f];
       const f = cleanItems(e.f, 100);
       if (f.length) { const T = foodTotal(f); Object.assign(c, { f, k: T.k, p: T.p }); } // c de l'entrée = tour de cou : on n'y met pas les glucides
-      const x = cleanEx(e.x);
-      if (x.length) { c.x = x; const t = typeof e.xt === 'string' ? e.xt.trim().slice(0, 40) : ''; if (t) c.xt = t; }
+      const tt = t => typeof t === 'string' ? t.trim().slice(0, 40) : '';
+      setSessions(c, [{ t: tt(e.xt), x: cleanEx(e.x) }, ...(Array.isArray(e.x2) ? e.x2.slice(0, 9) : []).map(g => ({ t: tt(g?.t), x: cleanEx(g?.x) }))]);
       if (Object.keys(c).length) entries[d] = c;
     }
     const { goal, sex, activity, level, age, height, target } = p;
@@ -565,12 +581,13 @@ const Calc = (() => {
       recents: cleanItems(raw.recents, 40),
       meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), ...([0, 1, 2, 3].includes(m?.m) ? { m: m.m } : {}), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
       recipes: (Array.isArray(raw.recipes) ? raw.recipes : []).slice(0, 50).map(cleanRecipe).filter(Boolean),
+      ...(Array.isArray(raw.tpl) ? { tpl: cleanTpl(raw.tpl) } : {}), // absent tant que les séances types n'ont jamais été créées
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { e1rm, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { e1rm, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

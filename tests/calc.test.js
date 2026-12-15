@@ -239,8 +239,37 @@ test('séances : nettoyage et dernière fois', () => {
   assert.deepEqual(x, [{ n: 'Squat', s: [[8, 60], [8, 62.6]] }]);
   assert.equal(Math.round(C.cleanEx([{ n: 'Squat', s: [[5, 45 / 2.2046226]] }])[0].s[0][1] * 2.2046226 * 10) / 10, 45); // 45 lb
   const en = { '2026-12-01': { x: [{ n: 'Squat', s: [[5, 80]] }] }, '2026-12-03': { x: [{ n: 'squat', s: [[6, 82.5]] }] }, '2026-12-05': { x: [{ n: 'Squat', s: [[1, 100]] }] } };
-  assert.deepEqual(C.lastEx(en, 'Squat', '2026-12-05'), { d: '2026-12-03', s: [[6, 82.5]] });
+  assert.deepEqual(C.lastEx(en, 'Squat', '2026-12-05'), { d: '2026-12-03', i: 0, s: [[6, 82.5]] });
   assert.equal(C.lastEx(en, 'Tractions', '2026-12-05'), null);
+  // deux séances le même jour : la deuxième voit la première
+  const e2 = { '2026-12-05': C.setSessions({ w: 90 }, [{ t: 'Push', x: [{ n: 'Squat', s: [[3, 110]] }] }, { t: '', x: [{ n: 'Squat', s: [[2, 115]] }] }]) };
+  assert.deepEqual(e2['2026-12-05'], { w: 90, x: [{ n: 'Squat', s: [[3, 110]] }], xt: 'Push', x2: [{ x: [{ n: 'Squat', s: [[2, 115]] }] }] });
+  assert.deepEqual(C.lastEx(e2, 'Squat', '2026-12-05', 1).s, [[3, 110]]);
+  assert.deepEqual(C.lastEx(e2, 'Squat', '2026-12-06').s, [[2, 115]]);
+  assert.equal(C.lastEx(e2, 'Squat', '2026-12-05'), null);
+  assert.deepEqual(C.lastEx(e2, 'Squat', '2026-12-05', 99).s, [[2, 115]]);
+  assert.deepEqual(C.setSessions({ w: 90, x: [], xt: 'Push' }, []), { w: 90 });
+});
+
+test('plusieurs séances par jour et séances types', () => {
+  const T = C.iso(new Date()), P = { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'intermediaire', target: 88, pace: 0.5 };
+  const base = { app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), recents: [], meals: [] };
+  const two = { x: [{ n: 'Squat', s: [[5, 100]] }], xt: 'Jambes', x2: [{ t: 'Pull', x: [{ n: 'Tractions', s: [[8, 0]] }] }, { t: 'vide', x: [] }, 'x'] };
+  const a = C.sanitize({ ...base, entries: { [T]: two }, tpl: [{ n: ' Push ', ex: [{ n: 'Dips', k: 4 }, { n: '', k: 2 }, { n: 'Pompes', k: 99 }] }, { n: 'push', ex: [{ n: 'x', k: 1 }] }, { n: 'Vide', ex: [] }] });
+  assert.deepEqual(a.entries[T].x2, [{ t: 'Pull', x: [{ n: 'Tractions', s: [[8, 0]] }] }]);
+  assert.deepEqual(a.tpl, [{ n: 'Push', ex: [{ n: 'Dips', k: 4 }, { n: 'Pompes', k: 3 }] }]);
+  assert.deepEqual(C.sanitize(JSON.parse(JSON.stringify(a))), a);
+  assert.equal('tpl' in C.sanitize(base), false); // jamais créées : on les déduira de l'historique
+  // une deuxième séance seule (sans première) devient la première
+  assert.deepEqual(C.sanitize({ ...base, entries: { [T]: { x: [], x2: [{ t: 'Pull', x: [{ n: 'Dips', s: [[5, 0]] }] }] } } }).entries[T], { x: [{ n: 'Dips', s: [[5, 0]] }], xt: 'Pull' });
+  // fusion : les séances d'un jour viennent d'un seul appareil, les séances types s'additionnent
+  const b = C.sanitize({ ...base, entries: { [T]: { w: 94, x: [{ n: 'Dips', s: [[9, 0]] }] } }, tpl: [{ n: 'Jambes', ex: [{ n: 'Squat', k: 3 }] }] });
+  const m = C.merge(b, a);
+  assert.deepEqual(m.entries[T], { w: 94, x: [{ n: 'Dips', s: [[9, 0]] }] });
+  assert.deepEqual(m.tpl.map(t => t.n), ['Jambes', 'Push']);
+  assert.equal(C.merge(a, b).entries[T].x2.length, 1);
+  // badges et amis : chaque séance compte
+  assert.equal(C.friendStats(a, T).sessions, 2);
 });
 
 test('séances gardées par sanitize et merge', () => {
