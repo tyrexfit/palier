@@ -22,6 +22,12 @@ function actCard() {
   $('#actY').onclick = () => startEdit(2);
   $('#actN').onclick = () => { try { localStorage.setItem(ACTASK, '1'); } catch { /* stockage plein */ } $('#act').remove(); toast('Tu pourras le faire dans Profil → Modifier mon objectif.', 3500); };
 }
+/* Sous la moyenne, aujourd'hui seulement : la date estimée d'arrivée à l'objectif (tendance des 2 dernières semaines). */
+function projText(d) {
+  if (d !== today()) return '';
+  const pr = Calc.projection(state, d), p = state.profile;
+  return pr?.date ? `<br><span class="mut">À ce rythme, ${kg(p.target)} kg vers le ${pr.date.slice(0, 4) === d.slice(0, 4) ? dt(pr.date) : dLong(pr.date)}</span>` : pr?.done ? `<br><span class="mut">Objectif de ${kg(p.target)} kg atteint</span>` : '';
+}
 function trendText(d) {
   const a = Calc.avg7(state.entries, d), b = Calc.avg7(state.entries, Calc.addDays(d, -7));
   if (a === null) { const n = 3 - Calc.values(state.entries, d, 'w').length; return `Encore ${n} pesée${n > 1 ? 's' : ''} pour voir ta moyenne`; }
@@ -78,7 +84,7 @@ function jour() {
   view.innerHTML = `${dayNav()}
     <section class="weigh"><label for="w" class="mut" id="hint"></label><div class="big"><input id="w" inputmode="decimal" autocomplete="off" maxlength="5"><span>kg</span></div>
     <div class="ruler"><div class="track" tabindex="0" role="slider" aria-label="Régler le poids" aria-valuemin="35" aria-valuemax="300"><div class="ticks"></div></div></div>
-    <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}</p>
+    <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}${projText(day)}</p>
     <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
   if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard();
@@ -105,7 +111,7 @@ function jour() {
   inp.oninput = () => { const v = parse(inp.value); valid = v >= 35 && v <= 300; if (valid) val = Calc.r1(v); label(); };
   inp.onblur = () => { if (!inp.isConnected) return; if (valid) set(val); else set(state.entries[day]?.w ?? Calc.lastWeight(state.entries, today()) ?? 75); build(); };
   inp.onkeydown = ev => { if (ev.key === 'Enter' && valid) { inp.blur(); ok.click(); } };
-  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day); toast('Poids enregistré'); } };
+  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast('Poids enregistré'); } };
   bindGoals();
   bindNav();
 }

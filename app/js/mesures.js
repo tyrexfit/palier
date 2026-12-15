@@ -59,17 +59,20 @@ function courbe() {
   const say = p.goal === 'recomp' ? 'Objectif : un poids stable.' : !pr ? `Objectif : ${kg(p.target)} kg. La date estimée arrive après trois semaines de pesées.` : pr.done ? `Objectif de ${kg(p.target)} kg atteint.` : pr.away ? `Sur deux semaines, ta tendance ne va pas vers ${kg(p.target)} kg.` : `À ce rythme, ${kg(p.target)} kg vers le ${dLong(pr.date)}.`;
   const n = range || Math.max(30, days.length ? Calc.diffDays(days[0], t) + 1 : 30);
   const pts = Array.from({ length: n }, (_, i) => { const d = Calc.addDays(t, i - n + 1); return { d, w: en[d]?.w, a: Calc.avg7(en, d) }; });
+  // Prévision en pointillés jusqu'à l'objectif, sur au plus la moitié de la largeur du graphique
+  const togo = pr?.date && a !== null ? Calc.diffDays(t, pr.date) : 0, fut = Math.min(togo, Math.round(n * .5));
+  if (fut) { pts.at(-1).f = a; for (let j = 1; j <= fut; j++) pts.push({ d: Calc.addDays(t, j), a: null, f: a + (p.target - a) * j / togo }); }
   const ys = pts.flatMap(q => [q.w, q.a]).filter(Number.isFinite);
   view.innerHTML = `<p class="mut">Moyenne sur 7 jours</p><div class="hero">${a === null ? '–' : kg(a)} <small>kg</small></div><p>${a === null ? trendText(t) + '.' : say}</p>
     <div class="seg" role="group" aria-label="Période">${[[30, '30 jours'], [90, '90 jours'], [0, 'Tout']].map(([v, l]) => `<button data-r="${v}" aria-pressed="${range === v}">${l}</button>`).join('')}</div>
-    <div class="card plot">${ys.length ? '<div class="read" aria-live="polite"></div><div id="svg"></div><div class="keys"><span><i></i>Moyenne sur 7 jours</span><span><i class="d"></i>Pesée du jour</span></div>' : `<div class="empty">${rex('', true)}</div><p style="padding:0 12px 20px;text-align:center">Aucune pesée sur cette période. Ajoute ton poids dans l’onglet Jour.</p>`}</div>
+    <div class="card plot">${ys.length ? '<div class="read" aria-live="polite"></div><div id="svg"></div><div class="keys"><span><i></i>Moyenne sur 7 jours</span><span><i class="d"></i>Pesée du jour</span>' + (fut ? '<span><i class="p"></i>Prévision</span>' : '') + '</div>' : `<div class="empty">${rex('', true)}</div><p style="padding:0 12px 20px;text-align:center">Aucune pesée sur cette période. Ajoute ton poids dans l’onglet Jour.</p>`}</div>
     ${ys.length ? `<details><summary>Voir les chiffres</summary><table><thead><tr><th>Date</th><th>Pesée</th><th>Moyenne</th></tr></thead><tbody>${pts.filter(q => q.w !== undefined).reverse().map(q => `<tr><td>${dt(q.d, { day: 'numeric', month: 'short' })}</td><td>${kg(q.w)}</td><td>${q.a === null ? '–' : kg(q.a)}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
   view.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { range = +b.dataset.r; render(false); });
-  if (ys.length) plot(pts, { ref: p.goal === 'recomp' ? null : p.target, refText: p.goal === 'recomp' ? '' : `Objectif ${kg(p.target)} kg`, text: q => `${q.w === undefined ? 'Pas de pesée' : `Pesée ${kg(q.w)} kg`}${q.a === null ? '' : `, moyenne ${kg(q.a)} kg`}` });
+  if (ys.length) plot(pts, { ref: p.goal === 'recomp' ? null : p.target, refText: p.goal === 'recomp' ? '' : `Objectif ${kg(p.target)} kg`, text: q => q.a === null && q.f !== undefined ? `Prévision : ${kg(q.f)} kg${q.d === pr.date ? ', objectif atteint' : ''}` : `${q.w === undefined ? 'Pas de pesée' : `Pesée ${kg(q.w)} kg`}${q.a === null ? '' : `, moyenne ${kg(q.a)} kg`}` });
 }
 /* Courbe commune. join : relie les points même s'il manque des jours entre eux. */
 function plot(pts, { ref: target, refText, join, text }) {
-  const n = pts.length, ys = pts.flatMap(q => [q.w, q.a]).filter(Number.isFinite);
+  const n = pts.length, ys = pts.flatMap(q => [q.w, q.a, q.f]).filter(Number.isFinite);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const showT = target && target > lo - 3 && target < hi + 3;
   if (showT) { lo = Math.min(lo, target); hi = Math.max(hi, target); }
@@ -80,12 +83,13 @@ function plot(pts, { ref: target, refText, join, text }) {
   let g = ''; for (let v = lo; v <= hi; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   [0, (n - 1) >> 1, n - 1].forEach((i, k) => { g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][k]}">${dt(pts[i].d, { day: 'numeric', month: 'short' })}</text>`; });
   let path = '', pen = false; pts.forEach((q, i) => { if (q.a === null) { if (!join) pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(q.a).toFixed(1)}`; pen = true; });
+  const fp = pts.map((q, i) => q.f === undefined ? '' : `${x(i).toFixed(1)} ${y(q.f).toFixed(1)}`).filter(Boolean), proj = fp.length > 1 ? `<path d="M${fp.join('L')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".8"/>` : '';
   const dots = pts.map((q, i) => q.w === undefined ? '' : `<circle cx="${x(i)}" cy="${y(q.w)}" r="${join ? 4 : n > 60 ? 2 : 3}" fill="var(${join ? '--acc' : '--dot'})"/>`).join('');
   const ref = showT ? `<line x1="${L}" x2="${W - R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L + 4}" y="${y(target) - 6}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${refText}</text>` : '';
-  $('#svg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Évolution dans le temps">${g}${dots}${ref}<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g id="cur"></g></svg>`;
+  $('#svg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Évolution dans le temps">${g}${dots}${ref}${proj}<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g id="cur"></g></svg>`;
   const show = i => {
     const q = pts[i]; $('.read').innerHTML = `<b>${dt(q.d, { weekday: 'long', day: 'numeric', month: 'long' })}</b><br>${text(q)}`;
-    $('#cur').innerHTML = `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="var(--mut)"/>${q.a === null ? '' : `<circle cx="${x(i)}" cy="${y(q.a)}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`}`;
+    $('#cur').innerHTML = `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="var(--mut)"/>${(v => v == null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`)(q.a ?? q.f)}`;
   };
   const svg = $('#svg svg'), move = ev => { const r = svg.getBoundingClientRect(); show(Math.max(0, Math.min(n - 1, Math.round((ev.clientX - r.left - L) / (W - L - R) * (n - 1))))); };
   svg.onpointerdown = move; svg.onpointermove = move;

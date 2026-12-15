@@ -157,6 +157,16 @@ async function scenario(name, fn) {
     ok(!$('#act') && localStorage.getItem('palier.actask'), 'Plus tard mémorisé');
   });
 
+  await scenario('Date d’arrivée sur Jour et prévision sur la courbe', async () => {
+    await open(seed());
+    ok(/À ce rythme, 85,0 kg vers le/.test(text('.trend')), 'date sur Jour : ' + text('.trend'));
+    tab('mesures'); await until(() => $('#svg svg'), 'courbe');
+    ok($('#svg path[stroke-dasharray="2 5"]') && /Prévision/.test(text('.keys')), 'prévision en pointillés et légende');
+    const d = seed(); d.profile.target = 99; await open(d); // tendance qui s'éloigne de l'objectif : pas de date
+    ok(!/rythme/.test(text('.trend')), 'pas de date si la tendance s’éloigne');
+    tab('mesures'); await until(() => $('#svg svg'), 'courbe'); ok(!$('#svg path[stroke-dasharray="2 5"]'), 'pas de prévision');
+  });
+
   await scenario('Recette maison : créer, ajouter une portion, supprimer', async () => {
     await open(seed());
     tab('repas'); click('[data-add="2"]'); await until(() => $('#newrec'), 'bouton recette');
