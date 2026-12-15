@@ -38,30 +38,11 @@
   }
   /* ---------- Thème de Noël : du 1er décembre au 6 janvier, ou toujours / jamais (Profil → Réglages) ---------- */
   const NOEL = 'palier.noel';
-  let noel = false, snowStop = null;
+  let noel = false;
   function noelApply() {
     const v = localStorage.getItem(NOEL) || 'auto', d = new Date();
     noel = v === 'oui' || (v === 'auto' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)));
     document.documentElement.classList.toggle('noel', noel);
-    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-    snowStop?.(); snowStop = noel && !matchMedia('(prefers-reduced-motion: reduce)').matches ? snow() : null;
-  }
-  // Quelques flocons derrière le contenu ; en pause quand l'app est cachée.
-  function snow() {
-    const cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
-    let W, H, raf = 0; const dpr = Math.min(2, devicePixelRatio || 1);
-    const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    size();
-    const F = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, v: .25 + Math.random() * .5, a: Math.random() * 6.3 }));
-    const dark = matchMedia('(prefers-color-scheme: dark)');
-    const draw = () => {
-      cx.clearRect(0, 0, W, H); cx.fillStyle = dark.matches ? 'rgba(236,226,200,.55)' : 'rgba(168,130,58,.28)';
-      for (const f of F) { f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * .3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
-      raf = requestAnimationFrame(draw);
-    };
-    const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); };
-    addEventListener('resize', size); document.addEventListener('visibilitychange', vis); vis();
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); document.removeEventListener('visibilitychange', vis); cv.remove(); };
   }
   const rexSrc = (dodo = false) => `${dodo ? 'rex-dodo' : 'rex'}${noel ? '-noel' : ''}.svg`;
   const rex = (cls = '', dodo = false) => `<img class="rex ${cls}" src="${rexSrc(dodo)}" alt="" width="200" height="200">`;
