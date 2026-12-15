@@ -167,13 +167,15 @@ const Calc = (() => {
   }
 
   /* ---------- Aliments ----------
-     item : { n, g, k, p }. Avec g (grammes), k et p valent pour 100 g ; sans g, ce sont des totaux. */
+     item : { n, g, k, p, c?, f? }. c glucides, f lipides (facultatifs : absents des anciens aliments).
+     Avec g (grammes), k, p, c et f valent pour 100 g ; sans g, ce sont des totaux. */
   const norm = s => String(s).toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
   const stem = w => w.length > 3 ? w.replace(/[sx]$/, '') : w;
-  const itemTotal = it => it.g == null ? { k: it.k, p: it.p } : { k: it.k * it.g / 100, p: it.p * it.g / 100 };
+  const itemTotal = it => { const r = it.g == null ? 1 : it.g / 100, x = v => v == null ? null : v * r; return { k: it.k * r, p: it.p * r, c: x(it.c), f: x(it.f) }; };
+  /* Totaux ; nc = nombre d'aliments sans glucides ou lipides connus (non comptés). */
   function foodTotal(items) {
-    const t = items.map(itemTotal);
-    return { k: Math.round(t.reduce((a, x) => a + x.k, 0)), p: Math.round(t.reduce((a, x) => a + x.p, 0)) };
+    const t = items.map(itemTotal), s = key => Math.round(t.reduce((a, x) => a + (x[key] || 0), 0));
+    return { k: s('k'), p: s('p'), c: s('c'), f: s('f'), nc: t.filter(x => x.c == null || x.f == null).length };
   }
   /* Versions les plus courantes, en tête des résultats. Le 2e élément est une portion approximative. */
   const COMMON = {
@@ -198,7 +200,7 @@ const Calc = (() => {
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
     const top = new Map(common.map((n, i) => [n, i]));
-    return rows.map(([n, k, p]) => ({ n, k, p, t: norm(n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
+    return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm(n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
   };
   function searchFoods(index, query, limit = 12) {
     const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en'].includes(w)).map(stem);
@@ -225,7 +227,8 @@ const Calc = (() => {
     const est = c === null || f === null ? null : c * 4 + p * 4 + f * 9;
     const brand = String([].concat(h.brands || [])[0] || '').split(',')[0].replace(/^[a-z]{2}:/, '').trim().slice(0, 30);
     const sq = Number(h.serving_quantity);
-    return { n: brand && !norm(name).includes(norm(brand)) ? `${name}, ${brand}` : name, k: Math.round(k), p: r1(p), g: sq > 0 && sq <= 1000 ? Math.round(sq) : null,
+    const in100 = v => v !== null && v >= 0 && v <= 100;
+    return { n: brand && !norm(name).includes(norm(brand)) ? `${name}, ${brand}` : name, k: Math.round(k), p: r1(p), ...(in100(c) ? { c: r1(c) } : {}), ...(in100(f) ? { f: r1(f) } : {}), g: sq > 0 && sq <= 1000 ? Math.round(sq) : null,
       doubt: est !== null && Math.abs(est - k) > Math.max(25, k * 0.2) };
   }
   function cleanItem(i) {
@@ -233,9 +236,11 @@ const Calc = (() => {
     if (!i || typeof i.n !== 'string' || !i.n.trim()) return null;
     const n = i.n.trim().slice(0, 120);
     const m = [0, 1, 2, 3].includes(i.m) ? { m: i.m } : {}; // repas : petit-déj, déjeuner, dîner, collation
-    if (i.g == null) return ok(i.k, 15000) && ok(i.p, 1000) ? { n, g: null, k: i.k, p: i.p, ...m } : null;
+    const mac = {}; // glucides et lipides : facultatifs, mais refusés s'ils sont impossibles
+    for (const key of ['c', 'f']) if (i[key] != null) { if (!ok(i[key], i.g == null ? 2000 : 100)) return null; mac[key] = i[key]; }
+    if (i.g == null) return ok(i.k, 15000) && ok(i.p, 1000) ? { n, g: null, k: i.k, p: i.p, ...mac, ...m } : null;
     const u = i.u === 'ml' ? { u: 'ml' } : {};
-    return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...u, ...m } : null;
+    return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...mac, ...u, ...m } : null;
   }
   /* Objectifs du jour : 'top' très bien, 'ok' bien, 'bad' à améliorer, 'wip' journée en cours, null rien de noté.
      Sommeil : 7 à 9 h conseillées chez l'adulte, 6 h ou 10 h encore acceptables (National Sleep Foundation, 2015). */
@@ -385,7 +390,7 @@ const Calc = (() => {
       const c = {};
       for (const f in lim) if (num(e[f], ...lim[f])) c[f] = e[f];
       const f = cleanItems(e.f, 100);
-      if (f.length) Object.assign(c, { f }, foodTotal(f));
+      if (f.length) { const T = foodTotal(f); Object.assign(c, { f, k: T.k, p: T.p }); } // c de l'entrée = tour de cou : on n'y met pas les glucides
       const x = cleanEx(e.x);
       if (x.length) { c.x = x; const t = typeof e.xt === 'string' ? e.xt.trim().slice(0, 40) : ''; if (t) c.xt = t; }
       if (Object.keys(c).length) entries[d] = c;

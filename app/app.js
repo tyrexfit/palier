@@ -12,6 +12,14 @@
 
   function load() {
     try { state = Calc.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { state = null; }
+    if (state) fillMacros();
+  }
+  /* Aliments notés avant le suivi des glucides et lipides : on les complète depuis la table Ciqual (même nom, mêmes calories). */
+  function fillMacros() {
+    const T = new Map(CIQUAL.map(r => [r[0], r]));
+    const fix = it => { const r = it && it.g != null && it.c == null && it.f == null && T.get(it.n); if (r && r[1] === it.k && r[3] != null && r[4] != null) { it.c = r[3]; it.f = r[4]; } };
+    for (const e of Object.values(state.entries)) e.f?.forEach(fix);
+    state.recents?.forEach(fix); state.meals?.forEach(m => m.items.forEach(fix));
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -437,7 +445,9 @@
     const of = m => all.filter(x => x.it.m === m), rest = all.filter(x => x.it.m === undefined);
     const rows = L => L.map(x => foodRow(x.it, `data-i="${x.i}"`)).join(''), now = (h => h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 3 : 2)(new Date().getHours()), favs = state.meals || [], favOf = m => favs.map((f, j) => ({ f, j })).filter(x => (x.f.m ?? now) === m).slice(0, 6);
     view.innerHTML = `${dayNav()}<section class="left"><p class="mut">${left >= 0 ? 'Il te reste' : 'Au-dessus de ton objectif'}</p><div class="hero">${nf(Math.abs(left))} <small>kcal</small></div>${bar(tot.k, pl.kcal)}
-        <div class="row between small"><span>${nf(tot.k)} sur ${nf(pl.kcal)} kcal</span></div>${bar(tot.p, pl.p)}<div class="row between small"><span>${nf(tot.p)} sur ${pl.p} g de protéines</span><span class="mut">${pLeft > 0 ? `encore ${nf(pLeft)} g` : 'objectif atteint'}</span></div></section>
+        <div class="row between small"><span>${nf(tot.k)} sur ${nf(pl.kcal)} kcal</span></div>${bar(tot.p, pl.p)}<div class="row between small"><span>${nf(tot.p)} sur ${pl.p} g de protéines</span><span class="mut">${pLeft > 0 ? `encore ${nf(pLeft)} g` : 'objectif atteint'}</span></div>
+        <div class="mac2">${[['Glucides', tot.c, pl.c], ['Lipides', tot.f, pl.f]].map(([l, v, g]) => `<div>${bar(v, g)}<p class="small">${l} : ${nf(v)} sur ${g} g</p></div>`).join('')}</div>
+        ${tot.nc ? `<p class="small mut" style="margin-top:6px">${tot.nc} aliment${tot.nc > 1 ? 's' : ''} sans glucides ou lipides connus : modifie-le${tot.nc > 1 ? 's' : ''} pour les ajouter.</p>` : ''}</section>
       ${SLOTS.map((n, m) => { const L = of(m), y = prev.filter(x => x.m === m), k = Calc.foodTotal(L.map(x => x.it)).k;
         return `<section class="card slot" data-slot="${m}"><button class="shead" data-add="${m}" aria-label="Ajouter ${TO[m]}"><span><b>${n}</b>${L.length ? `<small>${nf(k)} kcal</small>` : ''}</span><i class="plus" aria-hidden="true">+</i></button>${rows(L)}${
           L.length ? `<button class="link small" data-keep="${m}">Enregistrer en favori</button>` : `${y.length ? `<button class="link small" data-yest="${m}">Comme la veille (${nf(Calc.foodTotal(y).k)} kcal)</button>` : ''}${favOf(m).length ? `<div class="chips favs">${favOf(m).map(({ f, j }) => `<button data-fav="${j}" data-fm="${m}" aria-label="Ajouter le favori ${esc(f.n)}"><span aria-hidden="true">★</span> ${esc(f.n)}</button>`).join('')}</div>` : ''}`}</section>`; }).join('')}
@@ -453,12 +463,14 @@
     $('#tot').onclick = () => { const h = new Date().getHours(); open({ v: 'item', own: true, it: { n: 'Repas', g: null, k: NaN, p: NaN }, m: h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 3 : 2 }); };
   }
   const qty = it => `${num1(it.g)} ${it.u || 'g'}`;
-  const foodRow = (it, attr) => { const t = Calc.itemTotal(it); return `<button class="frow" ${attr}><span>${esc(it.n)}<small>${it.g == null ? 'Total noté' : qty(it)}, ${nf(t.p)} g de protéines</small></span><b>${nf(t.k)} kcal</b></button>`; };
-  const pickRow = (f, attr) => `<button class="frow" ${attr}><span>${esc(f.n)}<small>Pour 100 g : ${num1(f.p)} g de protéines${f.doubt ? ', valeurs à vérifier' : ''}</small></span><b>${nf(f.k)} kcal</b></button>`;
+  /* « P 20 g · G 30 g · L 5 g » : protéines, glucides, lipides (ceux qui sont connus). */
+  const pgl = (t, fmt = nf) => [['P', t.p], ['G', t.c], ['L', t.f]].filter(([, v]) => v != null).map(([l, v]) => `${l} ${fmt(v)} g`).join(' · ');
+  const foodRow = (it, attr) => { const t = Calc.itemTotal(it); return `<button class="frow" ${attr}><span>${esc(it.n)}<small>${it.g == null ? 'Total noté' : qty(it)} · ${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`; };
+  const pickRow = (f, attr) => `<button class="frow" ${attr}><span>${esc(f.n)}<small>Pour 100 g : ${pgl(f, num1)}${f.doubt ? ', valeurs à vérifier' : ''}</small></span><b>${nf(f.k)} kcal</b></button>`;
   function putFoods(d, items) {
     const before = state.entries[d], e = { ...before };
     delete e.f; delete e.k; delete e.p;
-    if (items.length) Object.assign(e, { f: items }, Calc.foodTotal(items));
+    if (items.length) { const T = Calc.foodTotal(items); Object.assign(e, { f: items, k: T.k, p: T.p }); }
     if (Object.keys(e).length) state.entries[d] = e; else delete state.entries[d];
     if (save()) return true;
     if (before) state.entries[d] = before; else delete state.entries[d];
@@ -469,7 +481,7 @@
     const m0 = food.m, withM = x => m0 === undefined ? x : { ...x, m: m0 };
     const leave = f => { offCtl?.abort(); scanStop?.(); food = f && { m: m0, ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
     const list = Calc.dayFoods(state.entries[day]);
-    const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
+    const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
     ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan })[food.v]();
 
     function fSearch() {
@@ -482,7 +494,7 @@
         food.q = q.value; const s = q.value.trim(); let h = '', hits = [], basics = [];
         index ||= Calc.foodIndex(CIQUAL);
         if (!s) {
-          if (meals.length) h += `<h2>Mes favoris</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${nf(t.p)} g de protéines</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="Ajouter ${esc(m.n)}">+</button></div>`; }).join('')}</section>`;
+          if (meals.length) h += `<h2>Mes favoris</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="Ajouter ${esc(m.n)}">+</button></div>`; }).join('')}</section>`;
           if (rec.length) h += `<h2>Récents</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="Ajouter ${esc(f.n)}, ${qty(f)}">+</button></div>`).join('')}</section>`;
           if (rec.length < 5) { basics = STARTERS.filter(n => !rec.some(r => r.n === n)).map(n => index.find(f => f.n === n)).filter(Boolean); h += `<h2>Courants</h2><section class="card list">${basics.map((f, i) => pickRow(f, `data-b="${i}"`)).join('')}</section>`; }
         } else {
@@ -586,11 +598,14 @@
         ${food.own ? `<div class="q" style="margin-top:0"><label for="xn">Nom</label><div class="field"><input id="xn" autocomplete="off" maxlength="90" value="${esc(it.n)}"></div></div>` : ''}
         ${free ? '' : `<div class="q"><div class="row between" style="margin:0 0 8px"><label for="xg" style="margin:0">Quantité</label><div class="seg unit" role="group" aria-label="Unité">${['g', 'ml'].map(u => `<button type="button" data-u="${u}" aria-pressed="${unit === u}">${u === 'g' ? 'Grammes' : 'Millilitres'}</button>`).join('')}</div></div><div class="field"><input id="xg" inputmode="decimal" autocomplete="off" value="${val(it.g)}"><span id="xu">${unit}</span></div><div class="chips" id="xc">${chipHtml()}</div><p class="small mut" id="xml" ${unit === 'ml' ? '' : 'hidden'} style="margin-top:8px">1 ml est compté comme 1 g : c’est presque exact pour les boissons.</p></div>`}
         <div class="q"><p style="font-weight:600;margin-bottom:8px" id="x100">${free ? 'Total' : `Pour 100 ${unit}`}</p>${food.doubt ? '<p class="small" style="margin-bottom:8px">Ces valeurs ne sont pas cohérentes entre elles. Vérifie-les sur l’étiquette.</p>' : ''}
-        <div class="pair"><div><label for="xk">Calories</label><div class="field"><input id="xk" inputmode="decimal" autocomplete="off" value="${val(it.k)}"><span>kcal</span></div></div><div><label for="xp">Protéines</label><div class="field"><input id="xp" inputmode="decimal" autocomplete="off" value="${val(it.p)}"><span>g</span></div></div></div></div>
+        <div class="pair"><div><label for="xk">Calories</label><div class="field"><input id="xk" inputmode="decimal" autocomplete="off" value="${val(it.k)}"><span>kcal</span></div></div><div><label for="xp">Protéines</label><div class="field"><input id="xp" inputmode="decimal" autocomplete="off" value="${val(it.p)}"><span>g</span></div></div></div>
+        <div class="pair" style="margin-top:12px"><div><label for="xgl">Glucides</label><div class="field"><input id="xgl" inputmode="decimal" autocomplete="off" placeholder="–" value="${val(it.c)}"><span>g</span></div></div><div><label for="xli">Lipides</label><div class="field"><input id="xli" inputmode="decimal" autocomplete="off" placeholder="–" value="${val(it.f)}"><span>g</span></div></div></div>
+        <p class="small mut" style="margin-top:8px">Glucides et lipides : facultatifs, sur l’étiquette.</p></div>
         ${edit || (free && food.own) ? `<fieldset><legend>Repas</legend><div class="chips" style="margin:0">${SLOTS.map((n, i) => `<button type="button" data-sl="${i}" aria-pressed="${slot === i}">${n}</button>`).join('')}</div></fieldset>` : ''}
         <p class="err" id="xe" role="alert"></p><div class="foot"><p id="xt" class="range" style="margin-bottom:12px" aria-live="polite"></p><button class="btn">${edit ? 'Enregistrer' : 'Ajouter'}</button>${edit ? '<button type="button" class="btn link danger" id="xd" style="background:none">Retirer cet aliment</button>' : ''}</div></form>`;
-      const get = () => ({ n: food.own ? $('#xn').value.trim() : it.n, g: free ? null : parse($('#xg').value), k: parse($('#xk').value), p: parse($('#xp').value), ...(!free && unit === 'ml' ? { u: 'ml' } : {}) });
-      const live = () => { const x = Calc.cleanItem({ ...get(), n: 'x' }), t = x && Calc.itemTotal(x); $('#xt').innerHTML = t ? `${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">et ${nf(t.p)} g de protéines</span>` : '–'; $('#xe').textContent = ''; };
+      const get = () => ({ n: food.own ? $('#xn').value.trim() : it.n, g: free ? null : parse($('#xg').value), k: parse($('#xk').value), p: parse($('#xp').value), ...opt('c', '#xgl'), ...opt('f', '#xli'), ...(!free && unit === 'ml' ? { u: 'ml' } : {}) });
+      function opt(key, sel) { const v = $(sel).value.trim(); return v ? { [key]: parse(v) } : {}; }
+      const live = () => { const x = Calc.cleanItem({ ...get(), n: 'x' }), t = x && Calc.itemTotal(x); $('#xt').innerHTML = t ? `${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">· ${pgl(t)}</span>` : '–'; $('#xe').textContent = ''; };
       live();
       const f = view.querySelector('form'); f.oninput = live;
       if (!free) $('#xg').onfocus = () => $('#xg').select();
@@ -604,11 +619,15 @@
       $('#fb').onclick = () => leave(edit || free ? null : { v: 'search', q: food.q || '' });
       f.onsubmit = e => {
         e.preventDefault(); const g = get(), x = Calc.cleanItem(g);
-        const bad = !g.n ? ['#xn', 'Donne un nom à cet aliment.'] : !free && !(g.g > 0 && g.g <= 5000) ? ['#xg', `Entre une quantité de 1 à 5 000 ${unit}.`] : !x && !(g.k >= 0 && g.k <= (free ? 15000 : 905)) ? ['#xk', free ? 'Entre un total de calories valide.' : `Entre de 0 à 900 kcal pour 100 ${unit}.`] : !x ? ['#xp', 'Entre un nombre de protéines valide.'] : !free && g.p * 4 > g.k * 1.25 + 12 ? ['#xp', 'Trop de protéines pour ces calories : 1 g de protéines apporte 4 kcal.'] : null;
+        const bad = !g.n ? ['#xn', 'Donne un nom à cet aliment.'] : !free && !(g.g > 0 && g.g <= 5000) ? ['#xg', `Entre une quantité de 1 à 5 000 ${unit}.`] : !x && !(g.k >= 0 && g.k <= (free ? 15000 : 905)) ? ['#xk', free ? 'Entre un total de calories valide.' : `Entre de 0 à 900 kcal pour 100 ${unit}.`] : !(g.p >= 0 && g.p <= (free ? 1000 : 100)) ? ['#xp', 'Entre un nombre de protéines valide.']
+          : g.c !== undefined && !(g.c >= 0 && g.c <= (free ? 2000 : 100)) ? ['#xgl', free ? 'Entre un total de glucides valide.' : `Entre de 0 à 100 g de glucides pour 100 ${unit}.`]
+          : g.f !== undefined && !(g.f >= 0 && g.f <= (free ? 2000 : 100)) ? ['#xli', free ? 'Entre un total de lipides valide.' : `Entre de 0 à 100 g de lipides pour 100 ${unit}.`]
+          : !free && g.p + (g.c || 0) + (g.f || 0) > 105 ? ['#xp', `Protéines, glucides et lipides dépassent 100 g pour 100 ${unit}.`]
+          : !x ? ['#xp', 'Entre un nombre de protéines valide.'] : !free && g.p * 4 > g.k * 1.25 + 12 ? ['#xp', 'Trop de protéines pour ces calories : 1 g de protéines apporte 4 kcal.'] : null;
         if (bad) { $('#xe').textContent = bad[1]; return $(bad[0]).focus(); }
         if (slot !== undefined) x.m = slot;
         const next = edit ? list.map((y, i) => i === food.i ? x : y) : [...list, x], old = state.recents;
-        if (!free) state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p, ...(x.u ? { u: x.u } : {}) }, ...(old || []).filter(r => r.n !== x.n)].slice(0, 40);
+        if (!free) state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p, ...(x.c != null ? { c: x.c } : {}), ...(x.f != null ? { f: x.f } : {}), ...(x.u ? { u: x.u } : {}) }, ...(old || []).filter(r => r.n !== x.n)].slice(0, 40);
         if (putFoods(day, next)) { toast(edit ? 'Modifié' : 'Ajouté'); leave(null); } else state.recents = old;
       };
       if ($('#xd')) $('#xd').onclick = () => { if (putFoods(day, list.filter((_, i) => i !== food.i))) { toast('Retiré'); leave(null); } };
@@ -626,7 +645,7 @@
     }
     function fShow() {
       const m = state.meals[food.m], t = Calc.foodTotal(m.items);
-      view.innerHTML = `${head(esc(m.n))}<p class="range">${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">et ${nf(t.p)} g de protéines</span></p><section class="card list" style="margin:16px 0 24px">${m.items.map(x => `<div class="frow"><span>${esc(x.n)}<small>${x.g == null ? 'Total noté' : qty(x)}</small></span><b>${nf(Calc.itemTotal(x).k)} kcal</b></div>`).join('')}</section><button class="btn" id="ma">Ajouter à ma journée</button><button class="btn link danger" id="md" style="background:none">Supprimer ce favori</button>`;
+      view.innerHTML = `${head(esc(m.n))}<p class="range">${nf(t.k)} kcal</p><p class="mut small">${pgl(t)}</p><section class="card list" style="margin:16px 0 24px">${m.items.map(x => `<div class="frow"><span>${esc(x.n)}<small>${x.g == null ? 'Total noté' : qty(x)} · ${pgl(Calc.itemTotal(x))}</small></span><b>${nf(Calc.itemTotal(x).k)} kcal</b></div>`).join('')}</section><button class="btn" id="ma">Ajouter à ma journée</button><button class="btn link danger" id="md" style="background:none">Supprimer ce favori</button>`;
       $('#fb').onclick = () => leave({ v: 'search', q: '' });
       $('#ma').onclick = () => addMeal(m);
       $('#md').onclick = () => ask(`Supprimer le favori « ${m.n} » ? Tes journées déjà notées ne changent pas.`, 'Supprimer', () => { const old = state.meals; state.meals = old.filter(x => x !== m); if (save()) leave({ v: 'search', q: '' }); else state.meals = old; });

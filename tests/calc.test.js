@@ -128,12 +128,13 @@ test('recherche : le bon aliment en premier', () => {
   assert.equal(C.searchFoods(IX, 'zzzz').length, 0); assert.equal(C.searchFoods(IX, '  ').length, 0);
 });
 test('totaux des aliments', () => {
-  assert.deepEqual(C.foodTotal([{ n: 'a', g: 150, k: 155, p: 3.3 }, { n: 'b', g: null, k: 300, p: 20 }]), { k: 533, p: 25 });
-  assert.deepEqual(C.foodTotal([]), { k: 0, p: 0 });
+  assert.deepEqual(C.foodTotal([{ n: 'a', g: 150, k: 155, p: 3.3 }, { n: 'b', g: null, k: 300, p: 20 }]), { k: 533, p: 25, c: 0, f: 0, nc: 2 });
+  assert.deepEqual(C.foodTotal([]), { k: 0, p: 0, c: 0, f: 0, nc: 0 });
+  assert.deepEqual(C.foodTotal([{ n: 'Riz', g: 200, k: 155, p: 3.3, c: 33.2, f: 0.7 }, { n: 'b', g: null, k: 300, p: 20, c: 10, f: 12 }]), { k: 610, p: 27, c: 76, f: 13, nc: 0 });
 });
 test('Open Food Facts : lecture, rejet et doute', () => {
   const h = (n, x = {}) => ({ product_name: 'Skyr', brands: ['xx:Marque'], nutriments: { 'energy-kcal_100g': 57, proteins_100g: 9.5, carbohydrates_100g: 3.6, fat_100g: 0.5, ...n }, ...x });
-  assert.deepEqual(C.offItem(h()), { n: 'Skyr, Marque', k: 57, p: 9.5, g: null, doubt: false });
+  assert.deepEqual(C.offItem(h()), { n: 'Skyr, Marque', k: 57, p: 9.5, c: 3.6, f: 0.5, g: null, doubt: false });
   assert.equal(C.offItem(h({ 'energy-kcal_100g': undefined, 'energy-kj_100g': 418.4 })).k, 100);
   assert.equal(C.offItem(h({ proteins_100g: undefined })), null);
   assert.equal(C.offItem(h({ 'energy-kcal_100g': 5000 })), null);
@@ -239,4 +240,18 @@ test('badges et stats des amis', () => {
   const f = C.friendStats(st, T);
   assert.deepEqual({ ...f, nb: 0 }, { wk: '2026-12-14', day: T, today: 6000, steps: 24000, sessions: 1, prot: 3, weigh: 3, streak: 9, nb: 0 });
   assert.ok(!('w' in f)); assert.equal(C.badges({ ...st, profile: { ...P, goal: 'recomp' } }, T).some(x => x.k === 'kg'), false);
+});
+
+test('glucides et lipides des aliments', () => {
+  assert.deepEqual(C.cleanItem({ n: 'Riz', g: 150, k: 155, p: 3.3, c: 33.2, f: 0.7 }), { n: 'Riz', g: 150, k: 155, p: 3.3, c: 33.2, f: 0.7 });
+  assert.equal('c' in C.cleanItem({ n: 'Riz', g: 150, k: 155, p: 3.3 }), false); // ancien aliment : accepté sans
+  assert.equal(C.cleanItem({ n: 'Riz', g: 150, k: 155, p: 3.3, c: 140 }), null); // plus de 100 g pour 100 g
+  assert.equal(C.cleanItem({ n: 'Riz', g: 150, k: 155, p: 3.3, f: -1 }), null);
+  assert.equal(C.cleanItem({ n: 'Repas', g: null, k: 800, p: 40, c: 300, f: 30 }).c, 300); // total
+  const riz = C.foodIndex(F).find(x => x.n === 'Riz blanc, cuit, sans sel ajouté');
+  assert.deepEqual([riz.k, riz.p, riz.c, riz.f], [155, 3.3, 33.2, 0.7]);
+  assert.ok(F.filter(r => r[3] != null && r[4] != null).length > 3250);
+  const s = state(0.5); s.entries = { [T]: { c: 38, f: [{ n: 'Riz', g: 200, k: 155, p: 3.3, c: 33.2, f: 0.7 }] } };
+  const e = C.sanitize(s).entries[T];
+  assert.equal(e.c, 38); assert.equal(e.k, 310); // le tour de cou n'est pas écrasé par les glucides
 });

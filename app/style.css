@@ -213,3 +213,6 @@ form[role=search]{display:flex;gap:8px;align-items:stretch}form[role=search] .q{
 @keyframes tysay{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tour .hole{transition:none}#tour .talk.pop .rex,#tour .talk.pop .bubble{animation:none}}
 body.touring{overflow:hidden}
+
+/* Glucides et lipides dans Repas */
+.mac2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}.left .mac2 .meter{height:6px;margin:8px 0 4px}.left .mac2 .meter i{opacity:.75}
