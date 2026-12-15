@@ -190,3 +190,21 @@ test('fusion de deux sauvegardes : rien ne se perd', () => {
   assert.equal(m.recents.length, 2); assert.equal(m.meals.length, 1);
   assert.equal(C.merge(a, null), a); assert.deepEqual(C.sanitize(m), m);
 });
+
+test('objectifs du jour : couleurs', () => {
+  assert.equal(C.goalStatus('s', 8500, 8000), 'top'); assert.equal(C.goalStatus('s', 6000, 8000), 'ok');
+  assert.equal(C.goalStatus('s', 3000, 8000), 'bad'); assert.equal(C.goalStatus('s', 3000, 8000, true), 'wip');
+  assert.equal(C.goalStatus('s', undefined, 8000), null); assert.equal(C.goalStatus('s', 0, 8000), null);
+  assert.equal(C.goalStatus('z', 7.5), 'top'); assert.equal(C.goalStatus('z', 6.5), 'ok'); assert.equal(C.goalStatus('z', 5), 'bad'); assert.equal(C.goalStatus('z', 11), 'bad');
+  assert.equal(C.goalStatus('k', 2400, 2440), 'top'); assert.equal(C.goalStatus('k', 2200, 2440), 'ok');
+  assert.equal(C.goalStatus('k', 2900, 2440, true), 'bad'); assert.equal(C.goalStatus('k', 1200, 2440, true), 'wip'); assert.equal(C.goalStatus('k', 1200, 2440), 'bad');
+  assert.equal(C.goalStatus('p', 180, 175), 'top'); assert.equal(C.goalStatus('p', 145, 175), 'ok'); assert.equal(C.goalStatus('p', 90, 175), 'bad');
+});
+test('millilitres : gardés, et boissons reconnues', () => {
+  assert.equal(C.cleanItem({ n: 'Lait', g: 250, k: 46, p: 3.3, u: 'ml' }).u, 'ml');
+  assert.equal('u' in C.cleanItem({ n: 'Riz', g: 250, k: 130, p: 2.7, u: 'kg' }), false);
+  assert.ok(C.isDrink('Café, non sucré, prêt à boire')); assert.ok(C.isDrink('Lait demi-écrémé, UHT')); assert.ok(C.isDrink('Jus d\'orange, pur jus'));
+  assert.ok(!C.isDrink('Riz blanc, cuit')); assert.ok(!C.isDrink('Café, poudre soluble')); assert.ok(!C.isDrink('Fromage blanc nature'));
+  const s = C.sanitize({ app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), entries: { [T]: { z: 7.5, s: 9000 }, [C.addDays(T, -1)]: { z: 30 } } });
+  assert.equal(s.entries[T].z, 7.5); assert.equal(s.entries[C.addDays(T, -1)], undefined);
+});

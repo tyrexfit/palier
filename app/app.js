@@ -192,16 +192,52 @@
     $('#prev').onclick = () => { day = Calc.addDays(day, -1); render(false); };
     $('#next').onclick = () => { day = Calc.addDays(day, 1); render(false); };
   }
+  /* Objectifs du jour : pas et sommeil se notent ici, calories et protéines viennent des repas. */
+  const ST = { bad: 'À améliorer', ok: 'Bien', top: 'Très bien', wip: 'En cours' };
+  const hours = v => { const h = Math.floor(v + 1e-9), m = Math.round((v - h) * 60); return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`; };
+  const parseHours = s => { // 7,5 ou 7h30 ou 7 h 30
+    const t = String(s).trim().toLowerCase().replace(/\s/g, ''), m = t.match(/^(\d{1,2})h(\d{1,2})?$/);
+    return m ? +m[1] + (+(m[2] || 0)) / 60 : parse(t);
+  };
+  function goals(e, pl) {
+    const isT = day === today();
+    const row = (kind, label, goalTxt, valHtml, v, goal, to) => {
+      const st = Calc.goalStatus(kind, v, goal, isT), pct = !Number.isFinite(v) ? 0 : kind === 'z' ? Math.min(100, v / 9 * 100) : Math.min(100, v / goal * 100);
+      const tag = `${to ? 'button type="button" data-to="repas"' : 'div'} class="goal" data-st="${st || ''}"`;
+      return `<${tag}><span class="gl"><b>${label}</b><small>${goalTxt}${st ? `<span class="tag">${ST[st]}</span>` : ''}</small></span>${valHtml}<span class="meter"><i style="width:${pct}%"></i></span></${to ? 'button' : 'div'}>`;
+    };
+    const input = (f, val, unit, mode) => `<span class="field"><input id="i-${f}" data-f="${f}" inputmode="${mode}" autocomplete="off" value="${val}" placeholder="${f === 'z' ? '7h30' : '–'}" aria-label="${f === 's' ? 'Pas' : 'Heures de sommeil'}"><span>${unit}</span></span>`;
+    const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
+    return row('s', 'Pas', `Objectif ${nf(pl.steps)}`, input('s', e.s ?? '', 'pas', 'numeric'), e.s, pl.steps)
+      + row('z', 'Sommeil', 'Objectif 7 à 9 h', input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
+      + row('k', 'Calories', `Objectif ${nf(pl.kcal)} kcal`, shown(e.k, 'kcal'), e.k, pl.kcal, true)
+      + row('p', 'Protéines', `Objectif ${pl.p} g`, shown(e.p, 'g'), e.p, pl.p, true);
+  }
+  function bindGoals() {
+    view.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { tab = 'repas'; food = null; render(); });
+    view.querySelectorAll('[data-f]').forEach(i => {
+      const f = i.dataset.f;
+      i.onfocus = () => i.select();
+      i.onchange = () => {
+        const empty = !i.value.trim();
+        const v = f === 'z' ? Math.round(parseHours(i.value) * 4) / 4 : Math.round(parse(i.value));
+        const ok = f === 'z' ? v >= 0 && v <= 16 : v >= 0 && v <= 150000;
+        if (!empty && !ok) { toast(f === 'z' ? 'Entre tes heures de sommeil, par exemple 7,5 ou 7h30.' : 'Entre un nombre de pas de 0 à 150 000.', 3500); return renderGoals(); }
+        if (put(day, f, empty ? null : v)) { toast('Enregistré'); renderGoals(); }
+      };
+      i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); };
+    });
+  }
+  function renderGoals() { const g = $('.goals'); if (!g) return; g.innerHTML = goals(state.entries[day] || {}, state.plan); bindGoals(); }
   function jour() {
     const e = state.entries[day] || {}, t = today(), pl = state.plan;
     let val = e.w ?? Calc.lastWeight(state.entries, day) ?? Calc.lastWeight(state.entries, t) ?? 75;
-    const item = (f, label, unit, goal) => `<div class="item"><label for="i-${f}">${label}<small>Objectif ${nf(goal)} ${unit}</small></label><div class="field"><input id="i-${f}" data-f="${f}" data-goal="${goal}" inputmode="numeric" autocomplete="off" value="${e[f] ?? ''}" placeholder="–"><span>${unit}</span></div><div class="meter"><i style="width:${Math.min(100, (e[f] || 0) / goal * 100)}%"></i></div></div>`;
     view.innerHTML = `${dayNav()}
       <section class="weigh"><label for="w" class="mut" id="hint"></label><div class="big"><input id="w" inputmode="decimal" autocomplete="off" maxlength="5"><span>kg</span></div>
       <div class="ruler"><div class="track" tabindex="0" role="slider" aria-label="Régler le poids" aria-valuemin="35" aria-valuemax="300"><div class="ticks"></div></div></div>
       <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}</p>
-      <button class="card sumup" id="torepas"><span><b>Repas</b><small>${e.k ? `${nf(e.k)} sur ${nf(pl.kcal)} kcal, ${nf(e.p || 0)} sur ${pl.p} g de protéines` : 'Rien de noté pour l’instant'}</small></span><span aria-hidden="true">›</span></button>
-      <section class="card food">${item('s', 'Pas', 'pas', pl.steps)}</section>`;
+      <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
+      <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
     if (pl.cv !== Calc.CALC_VERSION) updateCard();
     const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
     let base, valid = true;
@@ -227,16 +263,7 @@
     inp.onblur = () => { if (!inp.isConnected) return; if (valid) set(val); else set(state.entries[day]?.w ?? Calc.lastWeight(state.entries, today()) ?? 75); build(); };
     inp.onkeydown = ev => { if (ev.key === 'Enter' && valid) { inp.blur(); ok.click(); } };
     ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day); toast('Poids enregistré'); } };
-    view.querySelectorAll('[data-f]').forEach(i => {
-      const f = i.dataset.f, max = 150000;
-      i.onchange = () => {
-        const empty = !i.value.trim(), v = Math.round(parse(i.value));
-        if (!empty && !(v >= 0 && v <= max)) { i.value = state.entries[day]?.[f] ?? ''; return toast(`Entre un nombre de 0 à ${nf(max)}`); }
-        if (put(day, f, empty ? null : v)) { i.value = empty ? '' : v; i.closest('.item').querySelector('.meter i').style.width = Math.min(100, (empty ? 0 : v) / i.dataset.goal * 100) + '%'; toast('Enregistré'); }
-      };
-      i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); };
-    });
-    $('#torepas').onclick = () => { tab = 'repas'; food = null; render(); };
+    bindGoals();
     bindNav();
   }
 
@@ -267,7 +294,8 @@
     view.querySelectorAll('[data-yest]').forEach(b => b.onclick = () => { if (putFoods(day, [...list, ...prev.filter(x => x.m === +b.dataset.yest).map(x => ({ ...x }))])) { toast('Repas repris'); render(false); } });
     $('#tot').onclick = () => { const h = new Date().getHours(); open({ v: 'item', own: true, it: { n: 'Repas', g: null, k: NaN, p: NaN }, m: h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 3 : 2 }); };
   }
-  const foodRow = (it, attr) => { const t = Calc.itemTotal(it); return `<button class="frow" ${attr}><span>${esc(it.n)}<small>${it.g == null ? 'Total noté' : `${num1(it.g)} g`}, ${nf(t.p)} g de protéines</small></span><b>${nf(t.k)} kcal</b></button>`; };
+  const qty = it => `${num1(it.g)} ${it.u || 'g'}`;
+  const foodRow = (it, attr) => { const t = Calc.itemTotal(it); return `<button class="frow" ${attr}><span>${esc(it.n)}<small>${it.g == null ? 'Total noté' : qty(it)}, ${nf(t.p)} g de protéines</small></span><b>${nf(t.k)} kcal</b></button>`; };
   const pickRow = (f, attr) => `<button class="frow" ${attr}><span>${esc(f.n)}<small>Pour 100 g : ${num1(f.p)} g de protéines${f.doubt ? ', valeurs à vérifier' : ''}</small></span><b>${nf(f.k)} kcal</b></button>`;
   function putFoods(d, items) {
     const before = state.entries[d], e = { ...before };
@@ -295,7 +323,7 @@
         index ||= Calc.foodIndex(CIQUAL);
         if (!s) {
           if (meals.length) h += `<h2>Mes repas</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${nf(t.p)} g de protéines</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="Ajouter ${esc(m.n)}">+</button></div>`; }).join('')}</section>`;
-          if (rec.length) h += `<h2>Récents</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="Ajouter ${esc(f.n)}, ${num1(f.g)} g">+</button></div>`).join('')}</section>`;
+          if (rec.length) h += `<h2>Récents</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="Ajouter ${esc(f.n)}, ${qty(f)}">+</button></div>`).join('')}</section>`;
           if (rec.length < 5) { basics = STARTERS.filter(n => !rec.some(r => r.n === n)).map(n => index.find(f => f.n === n)).filter(Boolean); h += `<h2>Courants</h2><section class="card list">${basics.map((f, i) => pickRow(f, `data-b="${i}"`)).join('')}</section>`; }
         } else {
           const mine = Calc.searchFoods(Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), s, 3).map(f => rec.find(r => r.n === f.n));
@@ -306,7 +334,7 @@
         h += '<button class="btn link" id="own" style="background:none">Créer un aliment</button>';
         if (s) h += '<p class="mut small" style="margin-top:8px">Aliments simples : table Ciqual de l’Anses. Marques : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, remplie par des bénévoles. Seul le mot cherché est envoyé.</p>';
         res.innerHTML = h;
-        const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? 100, k: f.k, p: f.p }, doubt: f.doubt, serv: f.serv });
+        const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
         res.querySelectorAll('[data-h]').forEach(b => b.onclick = () => pick(hits[b.dataset.h]));
         res.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(basics[b.dataset.b]));
         res.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { const x = rec[b.dataset.ra]; if (putFoods(day, [...list, withM({ ...x })])) { toast('Ajouté'); leave(null); } });
@@ -339,38 +367,44 @@
       if (putFoods(day, [...list, ...m.items.map(x => withM({ ...x }))])) { toast(`${m.n} ajouté`); leave(null); }
     }
     function fItem() {
-      const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.COMMON[it.n]; let slot = m0;
-      const chips = free ? [] : [...(c ? [c] : food.serv ? [['1 portion', food.serv]] : []), ...[50, 100, 150, 200].map(g => [`${g} g`, g])];
+      const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.COMMON[it.n]; let slot = m0, unit = it.u || 'g';
+      const chips = () => free ? [] : [...(c ? [c] : food.serv ? [['1 portion', food.serv]] : []), ...(unit === 'ml' ? [100, 250, 330, 500] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
+      const chipHtml = () => chips().map(([l, g]) => `<button type="button" data-g="${g}">${l}${/^\d+ (g|ml)$/.test(l) ? '' : ` ≈ ${g} ${unit}`}</button>`).join('');
       const val = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
       view.innerHTML = `${head(food.own ? (free ? 'Noter un total' : 'Créer un aliment') : esc(it.n))}<form novalidate>
         ${food.own ? `<div class="q" style="margin-top:0"><label for="xn">Nom</label><div class="field"><input id="xn" autocomplete="off" maxlength="90" value="${esc(it.n)}"></div></div>` : ''}
-        ${free ? '' : `<div class="q"><label for="xg">Quantité</label><div class="field"><input id="xg" inputmode="decimal" autocomplete="off" value="${val(it.g)}"><span>g</span></div><div class="chips">${chips.map(([l, g]) => `<button type="button" data-g="${g}">${l}${/^\d+ g$/.test(l) ? '' : ` ≈ ${g} g`}</button>`).join('')}</div></div>`}
-        <div class="q"><p style="font-weight:600;margin-bottom:8px">${free ? 'Total' : 'Pour 100 g'}</p>${food.doubt ? '<p class="small" style="margin-bottom:8px">Ces valeurs ne sont pas cohérentes entre elles. Vérifie-les sur l’étiquette.</p>' : ''}
+        ${free ? '' : `<div class="q"><div class="row between" style="margin:0 0 8px"><label for="xg" style="margin:0">Quantité</label><div class="seg unit" role="group" aria-label="Unité">${['g', 'ml'].map(u => `<button type="button" data-u="${u}" aria-pressed="${unit === u}">${u === 'g' ? 'Grammes' : 'Millilitres'}</button>`).join('')}</div></div><div class="field"><input id="xg" inputmode="decimal" autocomplete="off" value="${val(it.g)}"><span id="xu">${unit}</span></div><div class="chips" id="xc">${chipHtml()}</div><p class="small mut" id="xml" ${unit === 'ml' ? '' : 'hidden'} style="margin-top:8px">1 ml est compté comme 1 g : c’est presque exact pour les boissons.</p></div>`}
+        <div class="q"><p style="font-weight:600;margin-bottom:8px" id="x100">${free ? 'Total' : `Pour 100 ${unit}`}</p>${food.doubt ? '<p class="small" style="margin-bottom:8px">Ces valeurs ne sont pas cohérentes entre elles. Vérifie-les sur l’étiquette.</p>' : ''}
         <div class="pair"><div><label for="xk">Calories</label><div class="field"><input id="xk" inputmode="decimal" autocomplete="off" value="${val(it.k)}"><span>kcal</span></div></div><div><label for="xp">Protéines</label><div class="field"><input id="xp" inputmode="decimal" autocomplete="off" value="${val(it.p)}"><span>g</span></div></div></div></div>
         ${edit || (free && food.own) ? `<fieldset><legend>Repas</legend><div class="chips" style="margin:0">${SLOTS.map((n, i) => `<button type="button" data-sl="${i}" aria-pressed="${slot === i}">${n}</button>`).join('')}</div></fieldset>` : ''}
         <p class="err" id="xe" role="alert"></p><div class="foot"><p id="xt" class="range" style="margin-bottom:12px" aria-live="polite"></p><button class="btn">${edit ? 'Enregistrer' : 'Ajouter'}</button>${edit ? '<button type="button" class="btn link danger" id="xd" style="background:none">Retirer cet aliment</button>' : ''}</div></form>`;
-      const get = () => ({ n: food.own ? $('#xn').value.trim() : it.n, g: free ? null : parse($('#xg').value), k: parse($('#xk').value), p: parse($('#xp').value) });
+      const get = () => ({ n: food.own ? $('#xn').value.trim() : it.n, g: free ? null : parse($('#xg').value), k: parse($('#xk').value), p: parse($('#xp').value), ...(!free && unit === 'ml' ? { u: 'ml' } : {}) });
       const live = () => { const x = Calc.cleanItem({ ...get(), n: 'x' }), t = x && Calc.itemTotal(x); $('#xt').innerHTML = t ? `${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">et ${nf(t.p)} g de protéines</span>` : '–'; $('#xe').textContent = ''; };
       live();
       const f = view.querySelector('form'); f.oninput = live;
       if (!free) $('#xg').onfocus = () => $('#xg').select();
-      view.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { $('#xg').value = b.dataset.g; live(); });
+      const bindChips = () => view.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { $('#xg').value = b.dataset.g; live(); });
+      bindChips();
+      view.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
+        unit = b.dataset.u; view.querySelectorAll('[data-u]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('#xu').textContent = unit; $('#x100').textContent = `Pour 100 ${unit}`; $('#xml').hidden = unit !== 'ml'; $('#xc').innerHTML = chipHtml(); bindChips(); live();
+      });
       view.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { slot = +b.dataset.sl; view.querySelectorAll('[data-sl]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
       $('#fb').onclick = () => leave(edit || free ? null : { v: 'search', q: food.q || '' });
       f.onsubmit = e => {
         e.preventDefault(); const g = get(), x = Calc.cleanItem(g);
-        const bad = !g.n ? ['#xn', 'Donne un nom à cet aliment.'] : !free && !(g.g > 0 && g.g <= 5000) ? ['#xg', 'Entre une quantité de 1 à 5 000 g.'] : !x && !(g.k >= 0 && g.k <= (free ? 15000 : 905)) ? ['#xk', free ? 'Entre un total de calories valide.' : 'Entre de 0 à 900 kcal pour 100 g.'] : !x ? ['#xp', 'Entre un nombre de protéines valide.'] : !free && g.p * 4 > g.k * 1.25 + 12 ? ['#xp', 'Trop de protéines pour ces calories : 1 g de protéines apporte 4 kcal.'] : null;
+        const bad = !g.n ? ['#xn', 'Donne un nom à cet aliment.'] : !free && !(g.g > 0 && g.g <= 5000) ? ['#xg', `Entre une quantité de 1 à 5 000 ${unit}.`] : !x && !(g.k >= 0 && g.k <= (free ? 15000 : 905)) ? ['#xk', free ? 'Entre un total de calories valide.' : `Entre de 0 à 900 kcal pour 100 ${unit}.`] : !x ? ['#xp', 'Entre un nombre de protéines valide.'] : !free && g.p * 4 > g.k * 1.25 + 12 ? ['#xp', 'Trop de protéines pour ces calories : 1 g de protéines apporte 4 kcal.'] : null;
         if (bad) { $('#xe').textContent = bad[1]; return $(bad[0]).focus(); }
         if (slot !== undefined) x.m = slot;
         const next = edit ? list.map((y, i) => i === food.i ? x : y) : [...list, x], old = state.recents;
-        if (!free) state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p }, ...(old || []).filter(r => r.n !== x.n)].slice(0, 40);
+        if (!free) state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p, ...(x.u ? { u: x.u } : {}) }, ...(old || []).filter(r => r.n !== x.n)].slice(0, 40);
         if (putFoods(day, next)) { toast(edit ? 'Modifié' : 'Ajouté'); leave(null); } else state.recents = old;
       };
       if ($('#xd')) $('#xd').onclick = () => { if (putFoods(day, list.filter((_, i) => i !== food.i))) { toast('Retiré'); leave(null); } };
     }
     function fMeal() {
       view.innerHTML = `${head('Repas habituel')}<form novalidate><div class="q" style="margin-top:0"><label for="mn">Nom du repas</label><div class="field"><input id="mn" autocomplete="off" maxlength="60" placeholder="Petit-déj"></div></div>
-        <fieldset><legend>Aliments à garder</legend><section class="card list">${list.map((x, i) => x.m !== m0 ? '' : `<label class="check"><input type="checkbox" value="${i}" checked><span>${esc(x.n)}${x.g == null ? '' : `, ${num1(x.g)} g`}</span></label>`).join('')}</section></fieldset><p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">Enregistrer ce repas</button></div></form>`;
+        <fieldset><legend>Aliments à garder</legend><section class="card list">${list.map((x, i) => x.m !== m0 ? '' : `<label class="check"><input type="checkbox" value="${i}" checked><span>${esc(x.n)}${x.g == null ? '' : `, ${qty(x)}`}</span></label>`).join('')}</section></fieldset><p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">Enregistrer ce repas</button></div></form>`;
       $('#fb').onclick = () => leave(null);
       view.querySelector('form').onsubmit = e => {
         e.preventDefault(); const n = $('#mn').value.trim(), items = [...view.querySelectorAll(':checked')].map(c => { const { m, ...x } = list[c.value]; return x; }), old = state.meals || [];
@@ -381,7 +415,7 @@
     }
     function fShow() {
       const m = state.meals[food.m], t = Calc.foodTotal(m.items);
-      view.innerHTML = `${head(esc(m.n))}<p class="range">${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">et ${nf(t.p)} g de protéines</span></p><section class="card list" style="margin:16px 0 24px">${m.items.map(x => `<div class="frow"><span>${esc(x.n)}<small>${x.g == null ? 'Total noté' : `${num1(x.g)} g`}</small></span><b>${nf(Calc.itemTotal(x).k)} kcal</b></div>`).join('')}</section><button class="btn" id="ma">Ajouter à ma journée</button><button class="btn link danger" id="md" style="background:none">Supprimer ce repas</button>`;
+      view.innerHTML = `${head(esc(m.n))}<p class="range">${nf(t.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">et ${nf(t.p)} g de protéines</span></p><section class="card list" style="margin:16px 0 24px">${m.items.map(x => `<div class="frow"><span>${esc(x.n)}<small>${x.g == null ? 'Total noté' : qty(x)}</small></span><b>${nf(Calc.itemTotal(x).k)} kcal</b></div>`).join('')}</section><button class="btn" id="ma">Ajouter à ma journée</button><button class="btn link danger" id="md" style="background:none">Supprimer ce repas</button>`;
       $('#fb').onclick = () => leave({ v: 'search', q: '' });
       $('#ma').onclick = () => addMeal(m);
       $('#md').onclick = () => ask(`Supprimer le repas « ${m.n} » ? Tes journées déjà notées ne changent pas.`, 'Supprimer', () => { const old = state.meals; state.meals = old.filter(x => x !== m); if (save()) leave({ v: 'search', q: '' }); else state.meals = old; });

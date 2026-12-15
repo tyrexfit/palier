@@ -234,8 +234,23 @@ const Calc = (() => {
     const n = i.n.trim().slice(0, 120);
     const m = [0, 1, 2, 3].includes(i.m) ? { m: i.m } : {}; // repas : petit-déj, déjeuner, dîner, collation
     if (i.g == null) return ok(i.k, 15000) && ok(i.p, 1000) ? { n, g: null, k: i.k, p: i.p, ...m } : null;
-    return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...m } : null;
+    const u = i.u === 'ml' ? { u: 'ml' } : {};
+    return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...u, ...m } : null;
   }
+  /* Objectifs du jour : 'top' très bien, 'ok' bien, 'bad' à améliorer, 'wip' journée en cours, null rien de noté.
+     Sommeil : 7 à 9 h conseillées chez l'adulte, 6 h ou 10 h encore acceptables (National Sleep Foundation, 2015). */
+  function goalStatus(kind, v, goal, isToday) {
+    if (!Number.isFinite(v) || (kind !== 'z' && v <= 0)) return null;
+    const low = st => st === 'bad' && isToday ? 'wip' : st;
+    if (kind === 'z') return v >= 7 && v <= 9 ? 'top' : v >= 6 && v <= 10 ? 'ok' : 'bad';
+    if (kind === 'k') { const d = (v - goal) / goal; return Math.abs(d) <= 0.05 ? 'top' : Math.abs(d) <= 0.12 ? 'ok' : d > 0 ? 'bad' : low('bad'); }
+    return v >= goal ? 'top' : v >= goal * (kind === 's' ? 0.7 : 0.8) ? 'ok' : low('bad');
+  }
+  /* Boissons et liquides : quantité proposée en ml par défaut (1 ml compté comme 1 g). */
+  const word = L => new RegExp(`(?<!\\p{L})(${L})(?!\\p{L})`, 'iu');
+  const DRINK = new RegExp('^(eau|eaux|boisson|jus|nectar|lait|café|thé|soda|cola|coca|ice tea|limonade|citronnade|diabolo|panaché|bière|vin|cidre|kir|apéritif|sirop|smoothie|kéfir|bouillon|soupe|velouté|cocktail|infusion|tisane|chicorée|milkshake|drink)(?!\\p{L})', 'iu');
+  const NOT_DRINK = word('poudre|lyophilisé|soluble|fromage|yaourt|dessert|crème glacée|glace|chocolat|biscuit|gâteau|pâtisserie|confiture|riz au lait|sauce|cuit|cuite|cuits|bouilli|bouillie|égoutté|égouttée|appertisé|appertisée|salade|au sirop|à l’eau|à l\'eau|en conserve|pané|panée|gratin|purée|tiramisu|flan|mousse|crêpe|pain|quiche|tarte|cake|semoule|bouchée|pizza|cru|crue|à diluer');
+  const isDrink = n => DRINK.test(n) && !NOT_DRINK.test(n) && !(/déshydraté/i.test(n) && !/reconstitué/i.test(n));
   /* Aliments d'un jour ; un total tapé à la main dans une ancienne version devient une ligne. */
   const dayFoods = e => e?.f || (e?.k || e?.p ? [{ n: 'Déjà noté', g: null, k: e.k || 0, p: e.p || 0 }] : []);
   const cleanItems = (a, max) => Array.isArray(a) ? a.map(cleanItem).filter(Boolean).slice(0, max) : [];
@@ -283,7 +298,7 @@ const Calc = (() => {
     }
     const uniq = (L, key, n) => { const seen = new Set(); return L.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n); };
     return sanitize({ ...a, entries,
-      recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g, 40),
+      recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g + (x.u || ''), 40),
       meals: uniq([...a.meals, ...b.meals], x => x.n, 50),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
@@ -297,7 +312,7 @@ const Calc = (() => {
       || !num(p.age, 18, 90) || !num(p.height, 130, 220) || !isDate(raw.planDate)) return null;
     if (p.goal !== 'recomp' && !num(p.target, 35, 300)) return null;
     if (!num(t.kcal, 1200, 10000) || !num(t.rate, -5, 5) || !['p', 'f', 'c', 'steps', 'tdee'].every(x => num(t[x], 0, 50000))) return null;
-    const entries = {}, lim = { w: [35, 300], k: [0, 15000], p: [0, 1000], s: [0, 150000], t: [40, 200], c: [20, 70], h: [50, 200] };
+    const entries = {}, lim = { w: [35, 300], k: [0, 15000], p: [0, 1000], s: [0, 150000], t: [40, 200], c: [20, 70], h: [50, 200], z: [0, 16] };
     for (const [d, e] of Object.entries(raw.entries || {})) {
       if (!isDate(d) || !e) continue;
       const c = {};
@@ -320,6 +335,6 @@ const Calc = (() => {
     };
   }
 
-  return { merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
+  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
