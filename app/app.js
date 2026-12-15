@@ -230,7 +230,6 @@
   }
   function renderGoals() { const g = $('.goals'); if (!g) return; g.innerHTML = goals(state.entries[day] || {}, state.plan); bindGoals(); }
   function jour() {
-    if (gym) return gymView();
     const e = state.entries[day] || {}, t = today(), pl = state.plan;
     let val = e.w ?? Calc.lastWeight(state.entries, day) ?? Calc.lastWeight(state.entries, t) ?? 75;
     view.innerHTML = `${dayNav()}
@@ -238,8 +237,7 @@
       <div class="ruler"><div class="track" tabindex="0" role="slider" aria-label="Régler le poids" aria-valuemin="35" aria-valuemax="300"><div class="ticks"></div></div></div>
       <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}</p>
       <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
-      <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>
-      <h2>Séance</h2><section class="card list gym">${(e.x || []).map((o, i) => `<button class="frow" data-x="${i}"><span>${esc(o.n)}<small>${setsTxt(o.s)}</small></span><b>${o.s.length} série${o.s.length > 1 ? 's' : ''}</b></button>`).join('')}<button class="frow add" id="gx"><span>${e.x?.length ? 'Ajouter un exercice' : 'Noter un exercice'}</span><i class="plus" aria-hidden="true">+</i></button></section>`;
+      <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
     if (pl.cv !== Calc.CALC_VERSION) updateCard();
     const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
     let base, valid = true;
@@ -267,43 +265,80 @@
     ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day); toast('Poids enregistré'); } };
     bindGoals();
     bindNav();
-    view.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const o = e.x[b.dataset.x]; gym = { i: +b.dataset.x, n: o.n, s: o.s.map(z => [...z]) }; render(); });
-    $('#gx').onclick = () => { gym = { n: '', s: [[NaN, NaN]] }; render(); };
   }
 
-  /* ---------- Séance ---------- */
-  const kgTxt = k => k ? `${num1(k)} kg` : 'poids du corps';
-  const setsTxt = S => { const same = S.every(z => z[1] === S[0][1]); return same ? `${S.map(z => z[0]).join(', ')} répétitions · ${kgTxt(S[0][1])}` : S.map(z => `${z[0]} × ${kgTxt(z[1])}`).join(', '); };
+  /* ---------- Séances (onglet Mesures) ----------
+     Une séance par jour : entries[d].x = exercices, entries[d].xt = type (Push, Jambes…).
+     Ouvrir un type reprend les exercices de la dernière séance de ce type, avec ses séries « avant ». */
+  const kgTxt = k => k ? `${num1(k)} kg` : 'PDC';
   const EXOS = ['Développé couché', 'Développé incliné haltères', 'Squat', 'Soulevé de terre', 'Soulevé de terre roumain', 'Développé militaire', 'Tractions', 'Rowing barre', 'Rowing haltère', 'Tirage vertical', 'Dips', 'Presse à cuisses', 'Fentes', 'Hip thrust', 'Leg curl', 'Leg extension', 'Curl biceps', 'Extension triceps poulie', 'Élévations latérales', 'Mollets debout', 'Pompes', 'Gainage'];
-  function gymView() {
-    const list = state.entries[day]?.x || [], edit = gym.i !== undefined;
-    const names = [...new Set([...Object.keys(state.entries).sort().reverse().flatMap(d => (state.entries[d].x || []).map(o => o.n)), ...EXOS])];
-    const val = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
-    const sets = () => gym.s.map(([r, k], i) => `<div class="set"><span class="mut">${i + 1}</span><div class="field"><input data-r="${i}" inputmode="numeric" autocomplete="off" value="${val(r)}" placeholder="0" aria-label="Répétitions, série ${i + 1}"><span>rép.</span></div><div class="field"><input data-k="${i}" inputmode="decimal" autocomplete="off" value="${val(k)}" placeholder="0" aria-label="Charge en kg, série ${i + 1}"><span>kg</span></div><button type="button" class="del" data-del="${i}" aria-label="Retirer la série ${i + 1}" ${gym.s.length < 2 ? 'disabled' : ''}>×</button></div>`).join('');
-    const last = () => { const L = Calc.lastEx(state.entries, $('#gn').value, day); $('#gl').innerHTML = L ? `<b>La dernière fois</b>, ${dt(L.d)} : ${esc(setsTxt(L.s))}` : ''; $('#gl').hidden = !L; };
-    view.innerHTML = `<div class="row day" style="margin-bottom:16px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">${edit ? 'Modifier l’exercice' : 'Noter un exercice'}</h1></div><form novalidate>
-      <div class="q" style="margin-top:0"><label for="gn">Exercice</label><div class="field"><input id="gn" list="gnl" autocomplete="off" maxlength="60" placeholder="Développé couché, squat…" value="${esc(gym.n)}"></div><datalist id="gnl">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-      <p class="card small last" id="gl" hidden></p>
-      <fieldset><legend>Séries</legend><div id="gs">${sets()}</div><button type="button" class="btn ghost" id="ga" style="margin-top:12px">Ajouter une série</button><p class="small mut" style="margin-top:8px">0 kg pour un exercice au poids du corps.</p></fieldset>
-      <p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">Enregistrer</button>${edit ? '<button type="button" class="btn link danger" id="gd" style="background:none">Retirer cet exercice</button>' : ''}</div></form>`;
-    const read = () => { gym.n = $('#gn').value; view.querySelectorAll('[data-r]').forEach(i => { gym.s[i.dataset.r][0] = parse(i.value); }); view.querySelectorAll('[data-k]').forEach(i => { gym.s[i.dataset.k][1] = i.value.trim() ? parse(i.value) : NaN; }); };
-    const drawSets = () => { $('#gs').innerHTML = sets(); bindSets(); };
-    const bindSets = () => { view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { read(); gym.s.splice(+b.dataset.del, 1); drawSets(); }); view.querySelectorAll('#gs input').forEach(i => i.onfocus = () => i.select()); };
-    bindSets(); last();
-    $('#gn').oninput = last;
-    $('#ga').onclick = () => { read(); if (gym.s.length >= 20) return toast('20 séries au maximum.'); gym.s.push([...gym.s.at(-1)]); drawSets(); view.querySelector(`[data-r="${gym.s.length - 1}"]`).focus(); };
-    const back = () => { gym = null; render(); $('.gym')?.scrollIntoView({ block: 'center' }); };
-    $('#fb').onclick = back;
-    const store = L => { const before = state.entries[day], e = { ...before }; if (L.length) e.x = L; else delete e.x; if (Object.keys(e).length) state.entries[day] = e; else delete state.entries[day]; if (save()) return true; if (before) state.entries[day] = before; else delete state.entries[day]; return false; };
-    view.querySelector('form').onsubmit = ev => {
-      ev.preventDefault(); read(); const typed = gym.n.trim().replace(/\s+/g, ' '), n = names.find(x => Calc.norm(x) === Calc.norm(typed)) || typed; // même orthographe que la dernière fois
-      const bad = gym.s.findIndex(([r, k]) => !(r >= 1 && r <= 100 && Number.isInteger(r)) || !(k >= 0 && k <= 500));
-      const err = !n ? ['#gn', 'Donne le nom de l’exercice.'] : bad >= 0 ? [`[data-r="${bad}"]`, `Série ${bad + 1} : entre de 1 à 100 répétitions et une charge de 0 à 500 kg.`] : !edit && list.length >= 30 ? ['#gn', '30 exercices au maximum par jour.'] : null;
-      if (err) { $('#xe').textContent = err[1]; return $(err[0]).focus(); }
-      const o = Calc.cleanEx([{ n, s: gym.s }])[0];
-      if (store(edit ? list.map((x, i) => i === gym.i ? o : x) : [...list, o])) { toast(edit ? 'Modifié' : 'Exercice noté'); back(); }
+  const TYPES = ['Push', 'Pull', 'Jambes', 'Haut du corps', 'Bas du corps', 'Full body', 'Pecs-dos', 'Bras-épaules'];
+  const sessions = () => Object.keys(state.entries).filter(d => state.entries[d].x?.length).sort().reverse();
+  const typeOf = d => state.entries[d].xt || 'Séance';
+  function seances() {
+    if (gym) return gymView();
+    const t = today(), L = sessions(), types = [...new Set(L.map(typeOf))];
+    view.innerHTML = !L.length ? `<div class="empty">${rex('hi')}<h1>Note ta première séance</h1><p class="mut">Tes exercices, tes séries et tes charges. La prochaine fois, l’app te remontre ce que tu as fait pour que tu saches quoi battre.</p><button class="btn" id="gnew" style="margin-top:20px">Commencer une séance</button></div>`
+      : `${state.entries[t]?.x ? `<button class="btn" id="gtoday">Reprendre la séance du jour</button>` : `<h2 style="margin-top:4px">Commencer une séance</h2><div class="chips">${types.map((x, i) => `<button data-ty="${i}">${esc(x)}</button>`).join('')}<button id="gnew">+ Nouveau type</button></div>`}
+        <h2>Historique</h2><section class="card list">${L.slice(0, 60).map(d => { const x = state.entries[d].x; return `<button class="frow" data-d="${d}"><span>${esc(typeOf(d))}<small>${esc(x.map(o => o.n).join(', '))}</small></span><b>${d === t ? 'Aujourd’hui' : dt(d, { day: 'numeric', month: 'short' })}</b></button>`; }).join('')}</section>`;
+    const open = (d, type) => { // d : séance existante à modifier ; sinon nouvelle séance aujourd'hui du type donné
+      const base = d || (type ? L.find(x => typeOf(x) === type) : null), on = d || t;
+      gym = { d: on, edit: !!d, t: type ?? (d ? state.entries[d].xt || '' : ''), ex: (base ? state.entries[base].x : []).map(o => {
+        const old = d ? Calc.lastEx(state.entries, o.n, d)?.s || null : o.s;
+        return { n: o.n, old, s: (d ? o.s : o.s).map(z => [...z]) }; }) };
+      if (!gym.ex.length) gym.ex.push({ n: '', old: null, s: [[NaN, NaN]] });
+      render();
     };
-    if ($('#gd')) $('#gd').onclick = () => { if (store(list.filter((_, i) => i !== gym.i))) { toast('Retiré'); back(); } };
+    view.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => open(null, types[b.dataset.ty]));
+    view.querySelectorAll('[data-d]').forEach(b => b.onclick = () => open(b.dataset.d));
+    if ($('#gnew')) $('#gnew').onclick = () => open(null, null);
+    if ($('#gtoday')) $('#gtoday').onclick = () => open(t);
+  }
+  function gymView() {
+    const names = [...new Set([...sessions().flatMap(d => state.entries[d].x.map(o => o.n)), ...EXOS])];
+    const val = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
+    const better = (n, o) => !o || !Number.isFinite(n[0]) || !Number.isFinite(n[1]) ? '' : n[1] > o[1] || (n[1] === o[1] && n[0] > o[0]) ? 'up' : n[1] < o[1] || (n[1] === o[1] && n[0] < o[0]) ? 'down' : '';
+    const exo = (o, j) => `<section class="card exo" data-j="${j}"><div class="row between"><div class="field exn"><input data-n="${j}" list="gnl" autocomplete="off" maxlength="60" placeholder="Nom de l’exercice" value="${esc(o.n)}" aria-label="Exercice ${j + 1}"></div><button type="button" class="del" data-dx="${j}" aria-label="Retirer cet exercice">×</button></div>
+      <div class="set2 sh small mut" aria-hidden="true"><span></span><span>Avant</span><span>Rép.</span><span>Kg</span><span></span></div>
+      ${o.s.map((z, i) => { const p = o.old?.[i], b = better(z, p); return `<div class="set2"><span class="mut">${i + 1}</span><span class="old">${p ? `${p[0]} × ${kgTxt(p[1])}` : '–'}</span><div class="field"><input data-r="${j}.${i}" inputmode="numeric" autocomplete="off" value="${val(z[0])}" placeholder="0" aria-label="Répétitions, série ${i + 1}${p ? `, avant ${p[0]}` : ''}"></div><div class="field"><input data-k="${j}.${i}" inputmode="decimal" autocomplete="off" value="${val(z[1])}" placeholder="0" aria-label="Kilos, série ${i + 1}${p ? `, avant ${p[1]}` : ''}"></div><span class="ar ${b}" aria-hidden="true">${b === 'up' ? '▲' : b === 'down' ? '▼' : ''}</span></div>`; }).join('')}
+      <div class="row between"><button type="button" class="link small" data-as="${j}">+ Série</button>${o.s.length > 1 ? `<button type="button" class="link small mut" data-rs="${j}">Retirer la dernière</button>` : ''}</div></section>`;
+    const isT = gym.d === today();
+    view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">${isT ? 'Séance du jour' : `Séance du ${dt(gym.d)}`}</h1></div><form novalidate>
+      <div class="q" style="margin-top:0"><label for="gt">Type de séance</label><div class="field"><input id="gt" list="gtl" autocomplete="off" maxlength="40" placeholder="Push, jambes, haut du corps…" value="${esc(gym.t)}"></div><datalist id="gtl">${[...new Set([...sessions().map(typeOf).filter(x => x !== 'Séance'), ...TYPES])].map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+      <datalist id="gnl">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <p class="small mut" style="margin:16px 0 8px">« Avant » : ta dernière fois sur cet exercice. ▲ tu fais mieux. 0 kg pour le poids du corps.</p>
+      <div id="gex">${gym.ex.map(exo).join('')}</div>
+      <button type="button" class="btn ghost" id="gadd">Ajouter un exercice</button>
+      <p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">Enregistrer la séance</button>${gym.edit ? '<button type="button" class="btn link danger" id="gdel" style="background:none">Supprimer cette séance</button>' : ''}</div></form>`;
+    const read = () => { gym.t = $('#gt').value; view.querySelectorAll('[data-n]').forEach(i => { gym.ex[i.dataset.n].n = i.value; });
+      view.querySelectorAll('[data-r]').forEach(i => { const [j, k] = i.dataset.r.split('.'); gym.ex[j].s[k][0] = parse(i.value); });
+      view.querySelectorAll('[data-k]').forEach(i => { const [j, k] = i.dataset.k.split('.'); gym.ex[j].s[k][1] = i.value.trim() ? parse(i.value) : NaN; }); };
+    const redraw = (focus, fresh) => { if (!fresh) read(); const y = scrollY; render(false); scrollTo(0, y); if (focus) view.querySelector(focus)?.focus(); };
+    view.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { read(); const o = gym.ex[b.dataset.as]; if (o.s.length >= 20) return toast('20 séries au maximum.'); o.s.push([...o.s.at(-1)]); redraw(`[data-r="${b.dataset.as}.${o.s.length - 1}"]`); });
+    view.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { read(); gym.ex[b.dataset.rs].s.pop(); redraw(); });
+    view.querySelectorAll('[data-dx]').forEach(b => b.onclick = () => { read(); gym.ex.splice(+b.dataset.dx, 1); if (!gym.ex.length) gym.ex.push({ n: '', old: null, s: [[NaN, NaN]] }); redraw(); });
+    $('#gadd').onclick = () => { read(); if (gym.ex.length >= 30) return toast('30 exercices au maximum.'); gym.ex.push({ n: '', old: null, s: [[NaN, NaN]] }); redraw(`[data-n="${gym.ex.length - 1}"]`); };
+    view.querySelectorAll('[data-n]').forEach(i => i.onchange = () => { // exercice reconnu : on remet sa dernière fois
+      read(); const o = gym.ex[i.dataset.n], L = Calc.lastEx(state.entries, o.n, gym.d);
+      const known = names.find(x => Calc.norm(x) === Calc.norm(o.n.trim())); if (known) o.n = known;
+      o.old = L?.s || null; if (L && o.s.every(z => !Number.isFinite(z[0]))) o.s = L.s.map(z => [...z]);
+      redraw(null, true);
+    });
+    view.querySelectorAll('[data-r],[data-k]').forEach(i => { i.onfocus = () => i.select(); i.oninput = () => { // flèche en direct
+      const [j, k] = (i.dataset.r || i.dataset.k).split('.'), o = gym.ex[j], row = i.closest('.set2'), n = [parse(row.querySelector('[data-r]').value), row.querySelector('[data-k]').value.trim() ? parse(row.querySelector('[data-k]').value) : NaN], b = better(n, o.old?.[k]);
+      const a = row.querySelector('.ar'); a.className = `ar ${b}`; a.textContent = b === 'up' ? '▲' : b === 'down' ? '▼' : ''; }; });
+    const back = () => { gym = null; render(); };
+    $('#fb').onclick = back;
+    const store = (x, xt) => { const d = gym.d, before = state.entries[d], e = { ...before }; delete e.x; delete e.xt; if (x.length) Object.assign(e, { x }, xt ? { xt } : {}); if (Object.keys(e).length) state.entries[d] = e; else delete state.entries[d]; if (save()) return true; if (before) state.entries[d] = before; else delete state.entries[d]; return false; };
+    view.querySelector('form').onsubmit = ev => {
+      ev.preventDefault(); read();
+      const L = gym.ex.filter(o => o.n.trim() || o.s.some(z => Number.isFinite(z[0])));
+      const noName = L.findIndex(o => !o.n.trim()), badEx = L.findIndex(o => o.s.some(([r, k]) => !(r >= 1 && r <= 100 && Number.isInteger(r)) || !(k >= 0 && k <= 500)));
+      const err = !L.length ? ['[data-n="0"]', 'Ajoute au moins un exercice.'] : noName >= 0 ? [`[data-n="${gym.ex.indexOf(L[noName])}"]`, 'Donne un nom à chaque exercice.'] : badEx >= 0 ? [`[data-n="${gym.ex.indexOf(L[badEx])}"]`, `${L[badEx].n} : chaque série doit avoir de 1 à 100 répétitions et une charge de 0 à 500 kg.`] : null;
+      if (err) { $('#xe').textContent = err[1]; return view.querySelector(err[0])?.focus(); }
+      if (store(Calc.cleanEx(L.map(o => ({ n: o.n, s: o.s }))), gym.t.trim().replace(/\s+/g, ' ').slice(0, 40))) { toast('Séance enregistrée'); back(); }
+    };
+    if ($('#gdel')) $('#gdel').onclick = () => ask('Supprimer cette séance ?', 'Supprimer', () => { if (store([], '')) { toast('Séance supprimée'); back(); } });
   }
 
   /* ---------- Aliments ---------- */
@@ -517,9 +552,10 @@
 
   /* ---------- Courbe ---------- */
   function mesures() {
-    ({ poids: courbe, taille })[mview]();
-    view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Mesure">${[['poids', 'Poids'], ['taille', 'Mensurations']].map(([v, l]) => `<button data-m="${v}" aria-pressed="${mview === v}">${l}</button>`).join('')}</div>`);
-    view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mview = b.dataset.m; render(); });
+    if (mview === 'seance' && gym) return gymView();
+    ({ poids: courbe, taille, seance: seances })[mview]();
+    view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Mesure">${[['poids', 'Poids'], ['taille', 'Mensurations'], ['seance', 'Séances']].map(([v, l]) => `<button data-m="${v}" aria-pressed="${mview === v}">${l}</button>`).join('')}</div>`);
+    view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mview = b.dataset.m; gym = null; render(); });
   }
   const WAIST = {
     bas: 'Sous 0,4 : c’est bas. Si tu es fatigué ou que tu perds du poids sans le vouloir, parles-en à un médecin.',
@@ -762,7 +798,7 @@
           : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" value="${esc(L.email || '')}">`}</div>
         <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? 'Valider' : 'Recevoir un code'}</button></form>
       ${code ? '<button class="btn link" id="lr" style="background:none">Renvoyer le code</button><button class="btn link" id="lm" style="background:none">Changer d’e-mail</button>'
-        : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent Palier ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
+        : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent T-Rex Fit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
     const inp = $('#li'), btn = view.querySelector('form .btn');
     inp.focus(); inp.oninput = () => err('');
     $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
@@ -810,7 +846,7 @@
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = async () => {
       let s = null; try { s = Calc.sanitize(JSON.parse(await i.files[0].text())); } catch { /* fichier illisible */ }
-      if (!s) return toast('Ce fichier n’est pas une sauvegarde Palier.', 4000);
+      if (!s) return toast('Ce fichier n’est pas une sauvegarde T-Rex Fit.', 4000);
       const go = () => { const old = state; state = s; if (save()) { draft = null; step = 0; tab = 'jour'; day = today(); render(); toast('Données restaurées'); } else state = old; };
       state ? ask('Remplacer les données de ce téléphone par celles de la sauvegarde ?', 'Remplacer', go) : go();
     };

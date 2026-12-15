@@ -335,7 +335,7 @@ const Calc = (() => {
       const f = cleanItems(e.f, 100);
       if (f.length) Object.assign(c, { f }, foodTotal(f));
       const x = cleanEx(e.x);
-      if (x.length) c.x = x;
+      if (x.length) { c.x = x; const t = typeof e.xt === 'string' ? e.xt.trim().slice(0, 40) : ''; if (t) c.xt = t; }
       if (Object.keys(c).length) entries[d] = c;
     }
     const { goal, sex, activity, level, age, height, target } = p;
