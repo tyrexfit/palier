@@ -1,0 +1,127 @@
+/* ---------- Compte et sauvegarde en ligne ---------- */
+const sync = { st: 'busy', at: null }; let syncing = null, again = false, syncT;
+const SYNC_TXT = {
+  ok: () => `À jour${sync.at ? `, à ${sync.at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}`,
+  busy: () => 'Envoi en cours…', off: () => 'Pas de réseau : tes données attendent sur ce téléphone.',
+  out: () => 'Session expirée : reconnecte-toi.', err: () => 'Problème passager, nouvel essai bientôt.'
+};
+function syncShow(st) { sync.st = st; if (st === 'ok') sync.at = new Date(); const el = $('#syncst'); if (el) el.textContent = SYNC_TXT[st](); return st; }
+function queueSync(ms = 1500) { clearTimeout(syncT); syncT = setTimeout(runSync, ms); }
+function adopt(s) { // données venues du compte : pas de nouvel envoi
+  state = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* plein */ }
+  if (!draft && !login && !food && document.activeElement?.tagName !== 'INPUT') render(false);
+}
+function runSync() {
+  if (syncing) { again = true; return syncing; }
+  return syncing = doSync().then(() => pullSteps().catch(() => {})).then(() => pushStats().catch(() => {})).finally(() => { syncing = null; if (again) { again = false; queueSync(300); } });
+}
+async function doSync() {
+  const s = Cloud.session(); if (!s) return;
+  const done = (rev, mark) => { const cur = Cloud.meta().dirty; Cloud.setMeta({ uid: s.uid, rev, dirty: cur && cur !== mark ? cur : 0 }); return syncShow('ok'); };
+  syncShow('busy');
+  try {
+    for (let i = 0; i < 3; i++) {
+      const m = Cloud.meta(), r = await Cloud.pull();
+      if (!state) { const rem = r && Calc.sanitize(r.data); if (rem) { adopt(rem); Cloud.setMeta({ uid: s.uid, rev: r.rev, dirty: 0 }); } return syncShow('ok'); }
+      if (!r) { if (await Cloud.insert(state)) return done(1, m.dirty); continue; }
+      if (m.uid === s.uid && r.rev === m.rev) {
+        if (!m.dirty) return syncShow('ok');
+        if (await Cloud.update(state, r.rev)) return done(r.rev + 1, m.dirty); continue;
+      }
+      const rem = Calc.sanitize(r.data); // la copie en ligne a changé sur un autre appareil
+      if (!rem || m.dirty) {
+        const next = rem ? Calc.merge(state, rem) : state; if (rem) adopt(next);
+        if (await Cloud.update(next, r.rev)) return done(r.rev + 1, m.dirty); continue;
+      }
+      adopt(rem); Cloud.setMeta({ uid: s.uid, rev: r.rev, dirty: 0 }); return syncShow('ok');
+    }
+    syncShow('err'); queueSync(30000);
+  } catch (e) {
+    syncShow(e.kind === 'offline' ? 'off' : e.kind === 'signedout' ? 'out' : 'err');
+    if (e.kind === 'signedout' && tab === 'profil' && state && !draft && !login && !food) render(false);
+    else if (e.kind !== 'offline' && e.kind !== 'signedout') queueSync(30000);
+  }
+}
+function account() {
+  const s = Cloud.session();
+  if (s) return `<h2>Ton compte</h2><section class="card"><dl><dt>E-mail</dt><dd class="small mail">${esc(s.email || '')}</dd><dt>Sauvegarde</dt><dd id="syncst" class="small">${SYNC_TXT[sync.st]()}</dd></dl></section>
+    <button class="btn ghost" id="lout" style="margin-top:12px">Me déconnecter</button><button class="btn link danger" id="ldel" style="background:none">Supprimer mon compte</button>`;
+  const was = Cloud.meta().uid;
+  return `<h2>Sauvegarde automatique</h2><section class="card"><p>${was ? 'Ta session a expiré. Reconnecte-toi pour reprendre la sauvegarde : rien n’est perdu.' : 'Crée un compte avec ton e-mail : tes données seront copiées en ligne, et tu les retrouveras si tu changes de téléphone.'}</p><button class="btn" id="lin" style="margin-top:12px">${was ? 'Me reconnecter' : 'Activer avec mon e-mail'}</button></section>`;
+}
+function bindAccount() {
+  if ($('#lin')) $('#lin').onclick = () => { login = { step: 'email' }; render(); };
+  if ($('#lout')) $('#lout').onclick = () => ask('Te déconnecter ? Tes données restent sur ce téléphone, mais elles ne seront plus sauvegardées en ligne.', 'Me déconnecter', async () => { await runSync(); Cloud.signOut(); render(false); toast('Déconnecté'); });
+  if ($('#ldel')) $('#ldel').onclick = () => ask('Supprimer ton compte et ta copie en ligne ? Tes données restent sur ce téléphone. C’est définitif.', 'Supprimer', async () => {
+    try { await Cloud.deleteAccount(); toast('Compte supprimé. Tes données restent sur ce téléphone.', 3500); }
+    catch (e) { toast(e.kind === 'offline' ? 'Pas de connexion internet.' : 'Suppression impossible pour l’instant. Réessaie plus tard.', 3500); }
+    render(false);
+  });
+  if (Cloud.session() && sync.st !== 'busy') queueSync(0);
+}
+function loginView() {
+  const L = login, code = L.step === 'code';
+  const err = m => { $('#lerr').textContent = m; };
+  const why = e => e.kind === 'offline' ? 'Pas de connexion internet. Réessaie quand tu as du réseau.' : e.kind === 'rate' ? 'Trop de demandes d’affilée. Attends une minute et réessaie.' : null;
+  view.innerHTML = `<div class="row day" style="margin-bottom:16px"><button id="lb" aria-label="Retour">‹</button><h1 style="text-align:left">${code ? 'Entre ton code' : 'Sauvegarde automatique'}</h1></div>
+    ${code ? `<p>Un code à 8 chiffres a été envoyé à <b>${esc(L.email)}</b>. Il peut mettre une minute à arriver : regarde aussi dans les spams.</p>`
+      : '<p>Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.</p>'}
+    <form novalidate class="card" style="margin-top:16px"><label for="li" class="small mut">${code ? 'Code reçu par e-mail' : 'Ton e-mail'}</label>
+      <div class="field mail${code ? ' code' : ''}">${code ? '<input id="li" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678">'
+        : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" value="${esc(L.email || '')}">`}</div>
+      <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? 'Valider' : 'Recevoir un code'}</button></form>
+    ${code ? '<button class="btn link" id="lr" style="background:none">Renvoyer le code</button><button class="btn link" id="lm" style="background:none">Changer d’e-mail</button>'
+      : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent TyFit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
+  const inp = $('#li'), btn = view.querySelector('form .btn');
+  inp.focus(); inp.oninput = () => err('');
+  $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
+  const send = async email => {
+    btn.disabled = true;
+    try { await Cloud.sendCode(email); login = { step: 'code', email, sent: Date.now() }; render(); toast('Code envoyé'); }
+    catch (e) { btn.disabled = false; err(why(e) || 'L’envoi a échoué. Vérifie ton adresse et réessaie.'); }
+  };
+  view.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    if (!code) {
+      const email = inp.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Cette adresse e-mail n’a pas l’air valide.');
+      return send(email);
+    }
+    const c = inp.value.replace(/\D/g, '');
+    if (c.length < 6) return err('Entre les chiffres reçus par e-mail.');
+    btn.disabled = true;
+    try { await Cloud.verify(L.email, c); }
+    catch (x) { btn.disabled = false; return err(why(x) || 'Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code.'); }
+    login = null;
+    Cloud.setMeta({ uid: Cloud.session().uid, dirty: state ? Date.now() : 0 }); // tout est fusionné, rien n'est écrasé
+    const had = !!state;
+    await runSync();
+    if (!had && state) { draft = null; step = 0; tab = 'jour'; day = today(); }
+    render(); toast(!had && state ? 'Données récupérées' : had ? 'Sauvegarde automatique activée' : 'Connecté. Remplis ton profil, il sera sauvegardé.', 3500);
+  };
+  if (code) {
+    $('#lm').onclick = () => { login = { step: 'email', email: L.email }; render(); };
+    $('#lr').onclick = () => { const w = Math.ceil((L.sent + 60e3 - Date.now()) / 1000); if (w > 0) return err(`Attends encore ${w} s avant de redemander un code.`); send(L.email); };
+  }
+}
+
+async function backup() {
+  const data = { ...state, backupAt: today() }, name = `palier-${today()}.json`;
+  const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; return toast('Le partage a échoué, réessaie.'); }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+  state.backupAt = today(); if (save()) { toast('Sauvegarde créée'); if (tab === 'profil') render(false); }
+}
+function restore() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => {
+    let s = null; try { s = Calc.sanitize(JSON.parse(await i.files[0].text())); } catch { /* fichier illisible */ }
+    if (!s) return toast('Ce fichier n’est pas une sauvegarde TyFit.', 4000);
+    const go = () => { const old = state; state = s; if (save()) { draft = null; step = 0; tab = 'jour'; day = today(); render(); toast('Données restaurées'); } else state = old; };
+    state ? ask('Remplacer les données de ce téléphone par celles de la sauvegarde ?', 'Remplacer', go) : go();
+  };
+  i.click();
+}

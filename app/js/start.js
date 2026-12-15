@@ -1,0 +1,22 @@
+/* Démarrage : écouteurs globaux, mise à jour de l'app, puis premier affichage. Chargé en dernier. */
+document.addEventListener('visibilitychange', () => { // passage à minuit, app restée ouverte
+  if (document.hidden || seen === today()) return;
+  if (food) return; // ne pas perdre une saisie en cours
+  if (day === seen) day = today(); seen = today(); if (state && !draft && !login) render();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.session()) queueSync(0); });
+addEventListener('online', () => { if (Cloud.session()) queueSync(0); });
+let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (state && !draft && !login && !food && document.activeElement.tagName !== 'INPUT') render(false); } });
+if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque retour dans l'app, appliquée dès qu'on n'est pas en train d'écrire
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  let fresh = false;
+  const reload = () => { if (!fresh) return; const a = document.activeElement; if (a?.matches('input,textarea') || $('#dlg').open) return setTimeout(reload, 3000); location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; reload(); } });
+}
+{ // lien d'invitation : …#ami=CODE
+  const m = location.hash.match(/^#ami=([A-HJ-NP-Z2-9]{8})$/i);
+  if (m) { try { localStorage.setItem(INV, m[1].toUpperCase()); } catch {} history.replaceState(null, '', location.pathname + location.search); }
+}
+noelApply();
+load(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);

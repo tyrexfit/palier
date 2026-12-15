@@ -1,0 +1,72 @@
+/* ---------- Tour guidé : Ty, le petit T-rex, présente l'app ----------
+   Un voile sombre avec un trou autour de l'élément montré, et Ty qui parle dans une bulle. */
+const TOUR = 'palier.tour', HINT = 'palier.installhint';
+// Le tour ne se lance que dans l'app installée ; dans le navigateur, Ty propose de l'installer.
+const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
+  ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'
+  : 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖' }];
+const TOUR_STEPS = [
+  { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter TyFit. Ça prend une minute.' },
+  { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
+  { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
+  { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },
+  { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
+  { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids, tes mensurations et tes séances de sport, avec tes charges de la dernière fois à côté.' },
+  { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
+  { tab: 'bilan', bv: 'trophees', t: '.badges', say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un. Touche un badge pour savoir comment le gagner.' },
+  { tab: 'bilan', bv: 'conseils', t: '.tipc', say: 'Et ici, mes conseils faits pour toi : calories, protéines, rythme… avec les sources scientifiques.' },
+  { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
+  { tab: 'profil', t: '.switch', up: true, say: 'Sur iPhone, active les pas automatiques : tes pas arrivent tout seuls depuis l’app Santé.' },
+  { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
+];
+let touring = false;
+function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
+  if (touring || !state || draft || login) return;
+  touring = true; let i = 0;
+  const box = document.createElement('div');
+  box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Visite guidée');
+  box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say">${rex()}<p class="bubble" aria-live="polite"></p></div>
+    <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
+  document.body.append(box); document.body.classList.add('touring');
+  const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
+  let el = null;
+  const place = () => {
+    if (!el) { hole.className = 'hole none'; talk.classList.remove('top'); return; }
+    const r = el.getBoundingClientRect(), p = 8, tall = r.height > innerHeight * .45;
+    // élément très haut (grille de badges) : on éclaire seulement la partie visible au-dessus de la bulle
+    const bottom = tall ? Math.min(r.bottom + p, innerHeight - talk.offsetHeight - 28) : r.bottom + p;
+    hole.className = 'hole';
+    Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: Math.max(0, bottom - r.top + p) + 'px' });
+    talk.classList.toggle('top', !tall && r.top + r.height / 2 > innerHeight * .55);
+  };
+  const show = () => {
+    const s = STEPS[i];
+    if (tab !== s.tab || food || gym || fview || aview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = null; fview = aview = false; scanStop?.(); }
+    if (s.tab === 'mesures') mview = 'poids';
+    if (s.tab === 'bilan') bview = s.bv || 'semaine';
+    render(false);
+    el = s.t ? document.querySelector(s.t) : null; if (el && s.up) el = el.closest('section') || el;
+    if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre
+    else if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
+    place();
+    bubble.textContent = noel && STEPS === TOUR_STEPS && i === 0 ? `Ho ho ho ! ${s.say}` : s.say;
+    box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    next.textContent = s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va');
+    box.querySelector('#tskip').hidden = !!s.end;
+    talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
+    next.focus({ preventScroll: true });
+  };
+  const done = () => {
+    try { localStorage.setItem(FLAG, '1'); } catch { /* stockage plein */ }
+    removeEventListener('resize', place); removeEventListener('scroll', place);
+    box.remove(); document.body.classList.remove('touring'); touring = false;
+    tab = 'jour'; day = today(); render();
+  };
+  next.onclick = () => { if (++i >= STEPS.length) done(); else show(); };
+  box.querySelector('#tskip').onclick = done;
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') done(); else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? box.querySelector('#tskip:not([hidden])') || next : next).focus(); } });
+  addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
+  show();
+}
