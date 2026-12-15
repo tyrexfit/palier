@@ -222,7 +222,7 @@ body.touring{overflow:hidden}
 .sum .lab{font-weight:600}.sum .val{margin-top:4px}.sum .val b{font-size:1.25rem;font-weight:700}.sum .val span{color:var(--mut)}
 .sum .big2 b{font-size:1.625rem;letter-spacing:-.02em}.sum .row{align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 .sum .meter{height:8px;border-radius:4px;margin-top:12px;background:var(--line)}.sum .meter i{border-radius:4px}.sum .meter.over i{background:var(--bad)}
-.mac3{padding-top:44px}.mac3 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mac3 .val b{font-size:1.125rem}.mac3 .val span{font-size:.875rem}
+.mac3{padding-top:44px;margin-bottom:12px}.mac3 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mac3 .val b{font-size:1.125rem}.mac3 .val span{font-size:.875rem}
 .swap{position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink)}
 .swap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:var(--bg);border-radius:50%;padding:7px;box-sizing:content-box}
 .swap[aria-pressed=true] svg{background:var(--wash);color:var(--acc)}
