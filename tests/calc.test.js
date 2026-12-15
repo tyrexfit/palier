@@ -255,3 +255,17 @@ test('glucides et lipides des aliments', () => {
   const e = C.sanitize(s).entries[T];
   assert.equal(e.c, 38); assert.equal(e.k, 310); // le tour de cou n'est pas écrasé par les glucides
 });
+test('activité : quotidien et sports', () => {
+  const p = { sex: 'h', age: 21, height: 177, activity: 'actif' };
+  assert.equal(C.pal(p, 102), 1.7); // ancien profil : inchangé
+  assert.equal(C.pal({ ...p, daily: 'assis', sports: [] }, 102), 1.4);
+  const m = C.pal({ ...p, daily: 'assis', sports: [{ s: 'muscu', n: 4, d: 60 }] }, 102);
+  assert.ok(m > 1.48 && m < 1.52, m); // 3,5 MET nets x 102 kg x 4 h / 7 j au-dessus de 1,4
+  assert.equal(C.pal({ ...p, daily: 'physique', sports: [{ s: 'course', n: 14, d: 300 }] }, 102), 2.4); // plafond
+  assert.deepEqual(C.cleanSports([{ s: 'course', n: 3, d: 45, x: 1 }, { s: 'course', n: 2, d: 30 }, { s: 'golf', n: 1, d: 60 }, { s: 'velo', n: 0, d: 60 }, null]), [{ s: 'course', n: 3, d: 45 }]);
+  assert.equal(C.actOf({ ...p, daily: 'assis', sports: [] }, 102), 'faible');
+  const s = state(0.5); Object.assign(s.profile, { daily: 'debout', sports: [{ s: 'foot', n: 2, d: 90 }, { s: 'x' }] });
+  assert.deepEqual(C.sanitize(s).profile.sports, [{ s: 'foot', n: 2, d: 90 }]);
+  assert.equal(C.sanitize(s).profile.daily, 'debout');
+  const o = state(0.5); delete o.profile.daily; assert.equal('daily' in C.sanitize(o).profile, false);
+});

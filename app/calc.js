@@ -40,8 +40,27 @@ const Calc = (() => {
   }
 
   const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
+  /* Activité en deux parties : le quotidien (niveau d'activité physique hors sport, FAO/OMS/UNU 2004 : sédentaire 1,40-1,69)
+     plus le sport, en MET (Compendium of Physical Activities, Herrmann et al., 2024). Dépense du sport au-dessus du repos :
+     (MET - 1) x kg x heures, répartie sur la semaine. Les anciens profils gardent leur niveau d'activité unique. */
+  const DAILY = { assis: 1.4, debout: 1.55, physique: 1.75 };
+  const SPORT_MET = { muscu: 4.5, course: 9, velo: 7, natation: 7, foot: 7, collectif: 6.5, combat: 7.5, raquette: 6.5, fitness: 7, autre: 6 };
+  const bmr = (p, w) => 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161);
+  function cleanSports(a) {
+    if (!Array.isArray(a)) return [];
+    const seen = new Set();
+    return a.filter(x => x && Object.hasOwn(SPORT_MET, x.s) && !seen.has(x.s) && seen.add(x.s) && Number.isInteger(x.n) && x.n >= 1 && x.n <= 14 && Number.isInteger(x.d) && x.d >= 10 && x.d <= 300)
+      .slice(0, 10).map(({ s, n, d }) => ({ s, n, d }));
+  }
+  function pal(p, w) {
+    if (!Object.hasOwn(DAILY, p.daily)) return ACTIVITY[p.activity];
+    const sport = cleanSports(p.sports).reduce((a, x) => a + (SPORT_MET[x.s] - 1) * w * x.n * x.d / 60, 0) / 7;
+    return Math.min(2.4, DAILY[p.daily] + sport / bmr(p, w));
+  }
+  // Ancienne case d'activité la plus proche (gardée pour la compatibilité des sauvegardes).
+  const actOf = (p, w) => { const v = pal(p, w); return Object.entries(ACTIVITY).reduce((b, x) => Math.abs(x[1] - v) < Math.abs(b[1] - v) ? x : b)[0]; };
   // Mifflin-St Jeor x activité
-  const expend = (p, w) => (10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161)) * ACTIVITY[p.activity];
+  const expend = (p, w) => bmr(p, w) * pal(p, w);
   const leanMin = (p, w) => Math.ceil(w * (1 - p.bf / 100) / (1 - (p.sex === 'h' ? 0.08 : 0.16)) * 10) / 10;
 
   /* Fourchette de poids conseillée. Avec la masse grasse : à masse maigre constante. Sinon : d'après la taille. */
@@ -396,7 +415,7 @@ const Calc = (() => {
       if (Object.keys(c).length) entries[d] = c;
     }
     const { goal, sex, activity, level, age, height, target } = p;
-    const base = { goal, sex, activity, level, age, height, bf: num(p.bf, 4, 60) ? p.bf : null };
+    const base = { goal, sex, activity, level, age, height, bf: num(p.bf, 4, 60) ? p.bf : null, ...(Object.hasOwn(DAILY, p.daily) ? { daily: p.daily, sports: cleanSports(p.sports) } : {}) };
     // Les premières versions avaient une date à la place du rythme : on reprend le rythme du plan.
     const pace = num(p.pace, 0.05, 5) ? p.pace : Math.max(0.05, Math.round(Math.abs(t.rate) * 20) / 20);
     return {
@@ -409,6 +428,6 @@ const Calc = (() => {
     };
   }
 
-  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

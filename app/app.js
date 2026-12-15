@@ -130,15 +130,35 @@
     show();
   }
 
+  /* Étape « Ton activité » : liste des sports choisis, avec fois par semaine et durée ; niveau en musculation seulement si muscu. */
+  function sportStep() {
+    const list = () => {
+      $('#spl').innerHTML = draft.sports.map(x => `<div class="card sprow" data-row="${x.s}"><b>${SPORTS[x.s]}</b><div class="pair"><div><label for="n-${x.s}">Fois par semaine</label><div class="field"><input id="n-${x.s}" data-k="n" inputmode="numeric" autocomplete="off" maxlength="2" value="${Number.isFinite(x.n) ? x.n : ''}"><span>×</span></div></div><div><label for="d-${x.s}">Durée</label><div class="field"><input id="d-${x.s}" data-k="d" inputmode="numeric" autocomplete="off" maxlength="3" value="${Number.isFinite(x.d) ? x.d : ''}"><span>min</span></div></div></div></div>`).join('');
+      $('#spl').querySelectorAll('input').forEach(i => i.oninput = () => { const x = draft.sports.find(y => y.s === i.closest('[data-row]').dataset.row); x[i.dataset.k] = parse(i.value); $('#e-sports').textContent = ''; });
+      const muscu = draft.sports.some(x => x.s === 'muscu');
+      if (!muscu) $('#lvl').innerHTML = '';
+      else if (!$('#lvl').innerHTML) { $('#lvl').innerHTML = opts('mlevel', LEVELS, 'Ton niveau en musculation'); }
+    };
+    view.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+      const k = b.dataset.sp, on = draft.sports.some(x => x.s === k);
+      draft.sports = on ? draft.sports.filter(x => x.s !== k) : [...draft.sports, { s: k, n: k === 'muscu' ? 4 : 2, d: 60 }];
+      b.setAttribute('aria-pressed', !on); $('#e-sports').textContent = ''; list();
+      if (!on) $(`#n-${k}`)?.focus();
+    });
+    list();
+  }
+
   /* ---------- Questionnaire ---------- */
   const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'], prise: ['Prendre du poids', 'Construire du muscle sans trop de gras'], recomp: ['Recomposition', 'Garder un poids stable, plus de muscle et moins de gras'] };
-  const ACTS = { faible: ['Peu actif', 'Assis la journée, peu de sport'], moyen: ['Assez actif', '2 à 4 séances par semaine'], actif: ['Très actif', '4 à 6 séances et tu bouges beaucoup'], tres: ['Extrêmement actif', 'Métier physique et sport presque chaque jour'] };
-  const LEVELS = { debutant: ['Débutant'], intermediaire: ['Intermédiaire'], avance: ['Avancé'] };
+  const LEVELS = { debutant: ['Débutant', 'Moins d’1 an de pratique régulière'], intermediaire: ['Intermédiaire', '1 à 3 ans'], avance: ['Avancé', 'Plus de 3 ans'], nsp: ['Je ne sais pas', 'On part sur débutant'] };
+  const DAILY = { assis: ['Surtout assis', 'Bureau, études, voiture'], debout: ['Souvent debout', 'Vente, service, cours, tu marches pas mal'], physique: ['Métier physique', 'Chantier, manutention, livraison à pied'] };
+  const SPORTS = { muscu: 'Musculation', course: 'Course à pied', velo: 'Vélo', natation: 'Natation', foot: 'Foot', collectif: 'Basket, hand, volley', combat: 'Sports de combat', raquette: 'Tennis, padel, badminton', fitness: 'Fitness, cardio, HIIT', autre: 'Autre sport' };
+  const ACT_DAILY = { faible: 'assis', moyen: 'assis', actif: 'debout', tres: 'physique' }; // anciens profils
   const opts = (name, map, title, cls = '') => `<fieldset><legend>${title}</legend><div class="opts ${cls}">${Object.entries(map).map(([v, [a, b]]) =>
     `<label class="opt"><input type="radio" name="${name}" value="${v}" ${draft[name] === v ? 'checked' : ''}><span>${a}${b ? `<small>${b}</small>` : ''}</span></label>`).join('')}</div><p class="err" id="e-${name}"></p></fieldset>`;
   const num = (name, label, unit, mode = 'numeric') => `<div class="q"><label for="f-${name}">${label}</label><div class="field"><input id="f-${name}" name="${name}" inputmode="${mode}" autocomplete="off" value="${Number.isFinite(draft[name]) ? String(draft[name]).replace('.', ',') : ''}" aria-describedby="e-${name}"><span>${unit}</span></div><p class="err" id="e-${name}"></p></div>`;
 
-  const sig = d => [d.goal, d.weight, d.bf, d.sex, d.age, d.height, d.activity, d.level].join();
+  const sig = d => [d.goal, d.weight, d.bf, d.sex, d.age, d.height, d.daily, JSON.stringify(d.sports || []), d.level].join();
   const span = w => w < 9 ? `${w} semaine${w > 1 ? 's' : ''}` : `${nf(Math.round(w / 4.345))} mois`;
   const ADVICE = {
     sec: 'Une perte n’est pas conseillée à ton poids. La recomposition te correspond mieux.',
@@ -152,7 +172,8 @@
 
   function quiz() {
     const edit = !!state, recomp = draft.goal === 'recomp';
-    const seq = recomp ? ['goal', 'toi', 'plan'] : ['goal', 'toi', 'cible', 'plan'];
+    const seq = recomp ? ['goal', 'toi', 'sport', 'plan'] : ['goal', 'toi', 'sport', 'cible', 'plan'];
+    if (!draft.sports) { draft.daily ||= ACT_DAILY[draft.activity]; draft.sports = []; draft.mlevel = edit ? draft.level : undefined; } // anciens profils
     const s = seq[step];
     const bar = `<div class="steps" role="img" aria-label="Étape ${step + 1} sur ${seq.length}">${seq.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>`;
     if (s === 'cible') { // conseils recalculés seulement si le profil a changé
@@ -168,7 +189,12 @@
       <div class="q"><label for="f-bf">Masse grasse, à peu près</label><div class="field"><input id="f-bf" name="bf" inputmode="decimal" autocomplete="off" value="${draft.bf ? String(draft.bf).replace('.', ',') : ''}" ${draft.bf === null ? 'disabled' : ''} aria-describedby="e-bf"><span>%</span></div>
       <label class="check"><input type="checkbox" id="nobf" ${draft.bf === null ? 'checked' : ''}>Je ne sais pas</label><p class="err" id="e-bf"></p>
       <details id="test"><summary>M’estimer avec un mètre</summary><div class="card"><p class="small mut">Choisis d’abord ton sexe et entre ta taille en cm.</p><div id="tf"></div><p id="tr" aria-live="polite" style="margin-top:12px"></p><button type="button" class="btn ghost" id="tu" hidden></button></div></details></div>
-      ${opts('activity', ACTS, 'Activité')}${opts('level', LEVELS, 'Niveau en musculation', 'three')}`;
+      `;
+    if (s === 'sport') body = `<h1>Ton activité</h1><p class="mut">Pour estimer ce que tu dépenses chaque jour.</p>
+      ${opts('daily', DAILY, 'Au quotidien')}
+      <fieldset><legend>Tes sports <span class="mut small" style="font-weight:400">facultatif</span></legend><p class="small mut" style="margin:-4px 0 10px">Touche ceux que tu pratiques chaque semaine.</p>
+      <div class="chips" id="spc" style="margin:0">${Object.entries(SPORTS).map(([k, l]) => `<button type="button" data-sp="${k}" aria-pressed="${draft.sports.some(x => x.s === k)}">${l}</button>`).join('')}</div>
+      <div id="spl"></div><p class="err" id="e-sports"></p></fieldset><div id="lvl"></div>`;
     if (s === 'cible') {
       const a = Calc.advice(draft, draft.weight), z = Calc.paceZones(draft, draft.weight), pc = v => `calc(15px + ${((v - .05) / (z.end - .05)).toFixed(4)} * (100% - 30px))`;
       body = `<h1>${draft.goal === 'perte' ? 'Combien veux-tu perdre ?' : 'Combien veux-tu prendre ?'}</h1><p class="mut">Ton poids actuel : ${kg(draft.weight)} kg</p>
@@ -216,6 +242,7 @@
       $('#f-height').addEventListener('input', calc);
       $('#tu').onclick = () => { $('#nobf').checked = false; $('#f-bf').disabled = false; $('#f-bf').value = nf(est); $('#e-bf').textContent = ''; $('#test').open = false; $('#f-bf').scrollIntoView({ block: 'center' }); };
     }
+    if (s === 'sport') sportStep();
     if ($('#torecomp')) $('#torecomp').onclick = () => { draft.goal = 'recomp'; render(); };
     const live = () => { // le curseur réagit tout de suite
       const pace = +$('#f-pace').value, d = { ...draft, pace, target: parse($('#f-target').value) }, lv = Calc.paceLevel(d, d.weight), [t, x] = PACE[d.goal][lv];
@@ -233,16 +260,27 @@
       e.preventDefault(); read();
       const errs = {}, all = Calc.validate(draft, draft.weight);
       if (s === 'toi') {
-        ['sex', 'activity', 'level'].forEach(k => { if (!draft[k]) errs[k] = 'Choisis une réponse.'; });
+        ['sex'].forEach(k => { if (!draft[k]) errs[k] = 'Choisis une réponse.'; });
         ['age', 'height', 'weight', 'bf'].forEach(k => { if (all[k]) errs[k] = all[k]; });
+      }
+      if (s === 'sport') {
+        if (!draft.daily) errs.daily = 'Choisis une réponse.';
+        const bad = draft.sports.find(x => !(Number.isInteger(x.n) && x.n >= 1 && x.n <= 14) || !(Number.isInteger(x.d) && x.d >= 10 && x.d <= 300));
+        if (bad) errs.sports = `${SPORTS[bad.s]} : entre de 1 à 14 fois par semaine, et de 10 à 300 minutes.`;
+        else if (draft.sports.reduce((a, x) => a + x.n * x.d, 0) > 30 * 60) errs.sports = 'Plus de 30 heures de sport par semaine : vérifie tes chiffres.';
+        const muscu = draft.sports.some(x => x.s === 'muscu');
+        if (muscu && !draft.mlevel) errs.mlevel = 'Choisis une réponse.';
+        draft.level = muscu && LEVELS[draft.mlevel] && draft.mlevel !== 'nsp' ? draft.mlevel : 'debutant';
+        draft.activity = Calc.actOf(draft, draft.weight);
       }
       if (s === 'cible') Object.assign(errs, all);
       view.querySelectorAll('.err').forEach(x => x.textContent = errs[x.id.slice(2)] || '');
       const first = Object.keys(errs).map(k => view.querySelector(`[name="${k}"]`)).filter(Boolean).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)[0];
-      if (first) { first.focus(); first.closest('.q,fieldset').scrollIntoView({ block: 'center' }); return; }
+      const stop = first || (Object.keys(errs).length ? view.querySelector('#spl input') || view.querySelector('#spc button') : null);
+      if (stop) { stop.focus(); stop.closest('.q,fieldset').scrollIntoView({ block: 'center' }); return; }
       if (s !== 'plan') { step++; return render(); }
-      const { goal, sex, age, height, activity, level, bf, target, pace, plan } = draft;
-      const profile = { goal, sex, age, height, activity, level, bf, ...(recomp ? {} : { target, pace }) };
+      const { goal, sex, age, height, activity, level, bf, target, pace, plan, daily, sports } = draft;
+      const profile = { goal, sex, age, height, activity, level, bf, daily, sports: Calc.cleanSports(sports), ...(recomp ? {} : { target, pace }) };
       const old = state;
       state = { app: 'palier', v: 1, backupAt: null, ...(state || { entries: { [today()]: { w: Calc.r1(draft.weight) } } }), profile, plan, planDate: today() };
       const tv = Object.fromEntries(HOW[sex].map(([k]) => [k, draft.tours?.[k]]).filter(x => Number.isFinite(x[1])));
@@ -844,7 +882,7 @@
       ${account()}
       <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
       <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
-    $('#edit').onclick = () => { draft = { ...p, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
+    $('#edit').onclick = () => { draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
     $('#fopen').onclick = () => { fview = true; render(); };
     if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
     $('#apas').onchange = e => {
