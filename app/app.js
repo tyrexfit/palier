@@ -45,13 +45,19 @@
     document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, mesures, bilan: semaine, profil })[tab]();
     if (top) scrollTo(0, 0);
-    if (on && tab === 'jour' && !touring && !localStorage.getItem(TOUR)) setTimeout(tourStart, 400);
+    if (on && tab === 'jour' && !touring && !localStorage.getItem(APP ? TOUR : HINT)) setTimeout(() => APP ? tourStart() : tourStart(HINT_STEPS, HINT), 400);
   }
   $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; gym = null; fview = false; aview = false; scanStop?.(); render(); } };
 
   /* ---------- Tour guidé : Ty, le petit T-rex, présente l'app ----------
      Un voile sombre avec un trou autour de l'élément montré, et Ty qui parle dans une bulle. */
-  const TOUR = 'palier.tour';
+  const TOUR = 'palier.tour', HINT = 'palier.installhint';
+  // Le tour ne se lance que dans l'app installée ; dans le navigateur, Ty propose de l'installer.
+  const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
+    ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'
+    : 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖' }];
   const TOUR_STEPS = [
     { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter TyFit. Ça prend une minute.' },
     { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
@@ -60,52 +66,56 @@
     { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
     { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids, tes mensurations et tes séances de sport, avec tes charges de la dernière fois à côté.' },
     { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
-    { tab: 'bilan', t: '.seg', say: 'Tu y trouves aussi tes trophées à débloquer, et mes conseils.' },
+    { tab: 'bilan', bv: 'trophees', t: '.badges', say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un. Touche un badge pour savoir comment le gagner.' },
+    { tab: 'bilan', bv: 'conseils', t: '.tipc', say: 'Et ici, mes conseils faits pour toi : calories, protéines, rythme… avec les sources scientifiques.' },
     { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
     { tab: 'profil', t: '.switch', up: true, say: 'Sur iPhone, active les pas automatiques : tes pas arrivent tout seuls depuis l’app Santé.' },
     { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
   ];
   let touring = false;
-  function tourStart() {
+  function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     if (touring || !state || draft || login) return;
     touring = true; let i = 0;
     const box = document.createElement('div');
     box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Visite guidée');
     box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say"><img class="rex" src="rex.svg" alt="" width="200" height="200"><p class="bubble" aria-live="polite"></p></div>
-      <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${TOUR_STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
+      <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
     document.body.append(box); document.body.classList.add('touring');
     const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
     let el = null;
     const place = () => {
       if (!el) { hole.className = 'hole none'; talk.classList.remove('top'); return; }
-      const r = el.getBoundingClientRect(), p = 8;
+      const r = el.getBoundingClientRect(), p = 8, tall = r.height > innerHeight * .45;
+      // élément très haut (grille de badges) : on éclaire seulement la partie visible au-dessus de la bulle
+      const bottom = tall ? Math.min(r.bottom + p, innerHeight - talk.offsetHeight - 28) : r.bottom + p;
       hole.className = 'hole';
-      Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
-      talk.classList.toggle('top', r.top + r.height / 2 > innerHeight * .55);
+      Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: Math.max(0, bottom - r.top + p) + 'px' });
+      talk.classList.toggle('top', !tall && r.top + r.height / 2 > innerHeight * .55);
     };
     const show = () => {
-      const s = TOUR_STEPS[i];
+      const s = STEPS[i];
       if (tab !== s.tab || food || gym || fview || aview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = null; fview = aview = false; scanStop?.(); }
       if (s.tab === 'mesures') mview = 'poids';
-      if (s.tab === 'bilan') bview = 'semaine';
+      if (s.tab === 'bilan') bview = s.bv || 'semaine';
       render(false);
       el = s.t ? document.querySelector(s.t) : null; if (el && s.up) el = el.closest('section') || el;
-      if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
+      if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre
+      else if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
       place();
       bubble.textContent = s.say;
       box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
-      next.textContent = s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va';
+      next.textContent = s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va');
       box.querySelector('#tskip').hidden = !!s.end;
       talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
       next.focus({ preventScroll: true });
     };
     const done = () => {
-      try { localStorage.setItem(TOUR, '1'); } catch { /* stockage plein */ }
+      try { localStorage.setItem(FLAG, '1'); } catch { /* stockage plein */ }
       removeEventListener('resize', place); removeEventListener('scroll', place);
       box.remove(); document.body.classList.remove('touring'); touring = false;
       tab = 'jour'; day = today(); render();
     };
-    next.onclick = () => { if (++i >= TOUR_STEPS.length) done(); else show(); };
+    next.onclick = () => { if (++i >= STEPS.length) done(); else show(); };
     box.querySelector('#tskip').onclick = done;
     box.addEventListener('keydown', e => { if (e.key === 'Escape') done(); else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? box.querySelector('#tskip:not([hidden])') || next : next).focus(); } });
     addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
@@ -798,13 +808,13 @@
       <h2>Ton plan par jour</h2><section class="card"><dl><dt>Calories</dt><dd>${nf(pl.kcal)} kcal</dd><dt>Protéines</dt><dd>${pl.p} g</dd><dt>Glucides</dt><dd>${pl.c} g</dd><dt>Lipides</dt><dd>${pl.f} g</dd><dt>Pas</dt><dd>${nf(pl.steps)}</dd></dl></section>
       <button class="btn ghost" id="edit" style="margin-top:12px">Modifier mon objectif</button>
       <h2>Défi de pas entre potes</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
-      <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}</section><button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>
+      <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}</section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}
       ${account()}
       <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
       <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
     $('#edit').onclick = () => { draft = { ...p, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
     $('#fopen').onclick = () => { fview = true; render(); };
-    $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
+    if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
     $('#apas').onchange = e => {
       if (e.target.checked) { aview = true; return render(); }
       e.target.checked = true;
