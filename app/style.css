@@ -248,3 +248,5 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .tick{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);color:var(--mut);font-size:1.125rem;font-weight:700}.tick.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .exo .exlast{margin:6px 2px 0;line-height:1.35}.xchart{display:block;width:100%;height:auto;margin-bottom:4px}
 .tpe{margin-top:4px}.tpe .row{gap:4px;align-items:center}.step span{min-width:5.5em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.set2 .field.stf{display:flex;align-items:center;padding:0;gap:0}.stf input{flex:1;padding:0;font-size:1rem}.st{flex:none;width:26px;min-height:44px;font-size:1.125rem;color:var(--mut)}.st:active{color:var(--acc)}
+.exo .exwhy{margin:6px 2px 0;line-height:1.35;color:var(--acc);font-weight:600}.exo .msel{margin:8px 0 2px}

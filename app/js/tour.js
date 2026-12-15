@@ -43,7 +43,7 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
   };
   const show = () => {
     const s = STEPS[i];
-    if (tab !== s.tab || food || gym || fview || aview || pview || cgoal) { tab = s.tab; day = today(); food = gym = xh = gtpl = cgoal = pview = null; fview = aview = false; scanStop?.(); }
+    if (tab !== s.tab || food || gym || fview || aview || pview || cgoal) { tab = s.tab; day = today(); food = gym = xh = gtpl = sview = cgoal = pview = null; fview = aview = false; scanStop?.(); }
     if (s.tab === 'mesures') mview = 'poids';
     render(false);
     el = s.t ? document.querySelector(s.t) : null; if (el && s.up) el = el.closest('section') || el;

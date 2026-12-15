@@ -125,6 +125,25 @@ async function scenario(name, fn) {
     ok(win.eval('state.entries')[T].x[1].s[0][0] === 15 && win.eval('state.entries')[T].x2[0].x[0].s[0][0] === 12, 'la bonne séance modifiée : ' + JSON.stringify(win.eval('state.entries')[T]));
   });
 
+  await scenario('Objectif du jour, − / +, gainage en secondes, historique à part', async () => {
+    const d = seed(); d.entries[ago(2)].x = [{ n: 'Développé couché', s: [[8, 60], [8, 60]] }, { n: 'Gainage', m: 't', s: [[60, 0]] }]; d.entries[ago(2)].xt = 'Push';
+    d.tpl = [{ n: 'Push', ex: [{ n: 'Développé couché', k: 2 }, { n: 'Gainage', k: 1, m: 't' }] }];
+    await open(d);
+    tab('seances'); await until(() => $('#hall'), 'bouton Historique'); ok(!$('[data-d]'), 'pas d’historique affiché en entier');
+    click('#hall'); await until(() => $('[data-d]'), 'historique ouvert'); click('#fb'); await until(() => $('[data-go="0"]'), 'retour');
+    click('[data-go="0"]'); await until(() => $('[data-r="1.0"]'), 'séance lancée');
+    ok($('[data-k="0.0"]').placeholder === '62,5' && $('[data-r="0.0"]').placeholder === '8', 'objectif : 8 × 62,5 kg');
+    ok(/on monte à 62,5 kg/.test(text('#view')) && /Tiens 5 secondes/.test(text('#view')), 'conseils affichés');
+    ok($('[data-r="1.0"]').placeholder === '65', 'gainage : 65 s proposées');
+    click('[data-st="0.0.0.1"]'); await until(() => $('[data-r="0.0"]').value === '9', '+ sur les répétitions');
+    ok($('[data-k="0.0"]').value === '62,5', 'la charge de l’objectif est reprise');
+    click('[data-st="0.0.1.-1"]'); await until(() => $('[data-k="0.0"]').value === '60', '− sur la charge');
+    click('[data-ok="1.0"]'); await until(() => $('[data-r="1.0"]').value === '65', '✓ gainage');
+    submit(); await until(() => $('[data-go="0"]'), 'séance enregistrée');
+    ok(JSON.stringify(win.eval('state.entries')[win.eval('today()')].x) === JSON.stringify([{ n: 'Développé couché', s: [[9, 60]] }, { n: 'Gainage', m: 't', s: [[65, 0]] }]), 'enregistré : ' + JSON.stringify(win.eval('state.entries')[win.eval('today()')].x));
+    click('#xall'); await until(() => $('[data-xn]'), 'mes exercices'); ok(/Record : 1 min 5 s/.test(text('#view')), 'record du gainage en durée : ' + text('#view'));
+  });
+
   await scenario('Mesures, Bilan et Profil s’affichent', async () => {
     await open(seed());
     tab('mesures'); await until(() => $('#svg svg'), 'courbe de poids');

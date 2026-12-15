@@ -249,6 +249,13 @@ test('séances : nettoyage et dernière fois', () => {
   assert.equal(C.lastEx(e2, 'Squat', '2026-12-05'), null);
   assert.deepEqual(C.lastEx(e2, 'Squat', '2026-12-05', 99).s, [[2, 115]]);
   assert.deepEqual(C.setSessions({ w: 90, x: [], xt: 'Push' }, []), { w: 90 });
+  // durée et cardio
+  assert.deepEqual(C.cleanEx([{ n: 'Gainage', m: 't', s: [[90, 0], [4000, 0], [45.4, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2], [0, 3], [700, 1]] }, { n: 'Dips', m: 'zz', s: [[150, 0]] }]),
+    [{ n: 'Gainage', m: 't', s: [[90, 0], [45, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2]] }]);
+  assert.equal(C.lastEx({ '2026-12-01': { x: [{ n: 'Gainage', m: 't', s: [[60, 0]] }] } }, 'gainage', '2026-12-02').m, 't');
+  assert.deepEqual(C.cleanTpl([{ n: 'Core', ex: [{ n: 'Gainage', k: 3, m: 't' }, { n: 'Dips', k: 2, m: 'r' }] }]), [{ n: 'Core', ex: [{ n: 'Gainage', k: 3, m: 't' }, { n: 'Dips', k: 2 }] }]);
+  const st = { app: 'palier', v: 1, profile: { goal: 'perte' }, plan: { p: 100 }, entries: { '2026-12-01': { x: [{ n: 'Gainage', m: 't', s: [[60, 0]] }] }, '2026-12-02': { x: [{ n: 'Gainage', m: 't', s: [[90, 0]] }] } } };
+  assert.equal(C.badges(st, '2026-12-02').find(b => b.k === 'records').n, 0); // pas de record « force » sur une durée
 });
 
 test('plusieurs séances par jour et séances types', () => {
