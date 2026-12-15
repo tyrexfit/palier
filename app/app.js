@@ -17,7 +17,16 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch { toast('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.', 6000); return false; }
     if (Cloud.session()) { Cloud.setMeta({ ...Cloud.meta(), dirty: Date.now() }); queueSync(); }
+    newBadges();
     return true;
+  }
+  function newBadges() { // première fois : on mémorise sans rien annoncer
+    try {
+      const ok = Calc.badges(state, today()).filter(b => b.ok), had = JSON.parse(localStorage.getItem('palier.badges') || 'null');
+      localStorage.setItem('palier.badges', JSON.stringify(ok.map(b => b.id)));
+      const fresh = had ? ok.filter(b => !had.includes(b.id)) : [];
+      if (fresh.length) setTimeout(() => toast(`Nouveau badge : ${fresh[0].icon} ${fresh[0].name}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ''}`, 3500), 1300);
+    } catch { /* stockage plein : pas d'annonce */ }
   }
   const rex = (cls = '', dodo = false) => `<img class="rex ${cls}" src="${dodo ? 'rex-dodo' : 'rex'}.svg" alt="" width="200" height="200">`;
   const num1 = n => nf(n, n % 1 ? 1 : 0);
@@ -646,9 +655,16 @@
 
   /* ---------- Bilan ---------- */
   function semaine() {
-    ({ semaine: bilan, conseils })[bview]();
-    view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Affichage">${[['semaine', 'Ma semaine'], ['conseils', 'Conseils']].map(([v, l]) => `<button data-bv="${v}" aria-pressed="${bview === v}">${l}</button>`).join('')}</div>`);
+    ({ semaine: bilan, trophees, conseils })[bview]();
+    view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Affichage">${[['semaine', 'Ma semaine'], ['trophees', 'Trophées'], ['conseils', 'Conseils']].map(([v, l]) => `<button data-bv="${v}" aria-pressed="${bview === v}">${l}</button>`).join('')}</div>`);
     view.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bview = b.dataset.bv; render(); });
+  }
+  const big = n => nf(n >= 10000 ? Math.round(n / 1000) : n) + (n >= 10000 ? ' k' : '');
+  function trophees() {
+    const L = Calc.badges(state, today()), n = L.filter(b => b.ok).length;
+    view.innerHTML = `<p class="mut">Tes badges</p><div class="hero">${n} <small>sur ${L.length}</small></div><p class="mut small" style="margin-top:4px">Touche un badge pour savoir comment le gagner.</p>
+      <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(b.name)}, ${b.ok ? 'débloqué' : `${b.n} sur ${b.of}`}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${b.name}</b>${b.ok ? '<small>Débloqué</small>' : `<small>${big(b.n)} / ${big(b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
+    view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${b.how}`, 3500); });
   }
   function bilan() {
     const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile;

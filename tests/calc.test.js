@@ -225,3 +225,18 @@ test('séances gardées par sanitize et merge', () => {
   const b = C.sanitize({ ...base, entries: { [C.addDays(T, -2)]: { x: [{ n: 'Dips', s: [[10, 0]] }] } } });
   const m = C.merge(a, b); assert.equal(m.entries[T].x[0].n, 'Squat'); assert.equal(m.entries[C.addDays(T, -2)].x[0].s[0][1], 0);
 });
+
+test('badges et stats des amis', () => {
+  const T = '2026-12-16', P = { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'intermediaire', target: 88, pace: 0.5 }, pl = C.computePlan(P, 95);
+  const en = {};
+  for (let i = 0; i < 9; i++) en[C.addDays(T, -i)] = { w: 95 - (8 - i) * 0.4 + 3, s: i === 2 ? 12000 : 6000, p: pl.p };
+  en[C.addDays(T, -3)].x = [{ n: 'Squat', s: [[5, 80]] }]; en[C.addDays(T, -1)].x = [{ n: 'squat', s: [[5, 85]] }];
+  const st = { entries: en, plan: pl, profile: P };
+  const b = Object.fromEntries(C.badges(st, T).map(x => [x.id, x]));
+  assert.ok(b.pesee1.ok && b.serie7.ok && !b.serie30.ok); assert.equal(b.serie30.n, 9);
+  assert.ok(b.pas10k.ok && b.seance1.ok && b.record1.ok && b.prot7.ok); assert.equal(b.seance10.n, 2);
+  assert.equal(C.monday('2026-12-16'), '2026-12-14'); assert.equal(C.monday('2026-12-14'), '2026-12-14'); assert.equal(C.monday('2026-12-20'), '2026-12-14');
+  const f = C.friendStats(st, T);
+  assert.deepEqual({ ...f, nb: 0 }, { wk: '2026-12-14', steps: 24000, sessions: 1, prot: 3, weigh: 3, streak: 9, nb: 0 });
+  assert.ok(!('w' in f)); assert.equal(C.badges({ ...st, profile: { ...P, goal: 'recomp' } }, T).some(x => x.k === 'kg'), false);
+});

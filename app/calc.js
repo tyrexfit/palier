@@ -318,6 +318,58 @@ const Calc = (() => {
     }
     return null;
   }
+  /* ---------- Badges et stats partagées avec les amis ---------- */
+  const BADGES = [
+    ['pesee1', '⚖️', 'Première pesée', 'Note ton poids une première fois.', 'weigh', 1],
+    ['serie7', '🔥', '7 jours de suite', 'Pèse-toi 7 jours d’affilée.', 'streak', 7],
+    ['serie30', '🌋', '30 jours de suite', 'Pèse-toi 30 jours d’affilée.', 'streak', 30],
+    ['repas7', '🍽️', 'Repas notés 7 jours', 'Note tes repas 7 jours.', 'meals', 7],
+    ['repas30', '🥗', 'Repas notés 30 jours', 'Note tes repas 30 jours.', 'meals', 30],
+    ['prot7', '🥩', 'Protéines tenues 7 fois', 'Atteins ton objectif de protéines 7 jours.', 'prot', 7],
+    ['prot30', '💪', 'Protéines tenues 30 fois', 'Atteins ton objectif de protéines 30 jours.', 'prot', 30],
+    ['pas10k', '👟', '10 000 pas', 'Fais 10 000 pas en une journée.', 'stepsDay', 10000],
+    ['pas70k', '🏃', '70 000 pas en une semaine', 'Cumule 70 000 pas du lundi au dimanche.', 'stepsWeek', 70000],
+    ['dodo7', '😴', '7 bonnes nuits', 'Dors entre 7 et 9 h, 7 nuits.', 'sleep', 7],
+    ['seance1', '🏋️', 'Première séance', 'Note une séance de muscu.', 'sessions', 1],
+    ['seance10', '🦖', '10 séances', 'Note 10 séances.', 'sessions', 10],
+    ['seance50', '👑', '50 séances', 'Note 50 séances.', 'sessions', 50],
+    ['record1', '📈', 'Premier record', 'Bats ta meilleure performance sur un exercice.', 'records', 1],
+    ['record10', '🏆', '10 records', 'Bats 10 fois une meilleure performance.', 'records', 10],
+    ['kg2', '🎯', '2 kg de progrès', 'Avance de 2 kg vers ton objectif (moyenne sur 7 jours).', 'kg', 2],
+    ['kg5', '🥇', '5 kg de progrès', 'Avance de 5 kg vers ton objectif.', 'kg', 5],
+    ['kg10', '🦕', '10 kg de progrès', 'Avance de 10 kg vers ton objectif.', 'kg', 10]
+  ].map(([id, icon, name, how, k, of]) => ({ id, icon, name, how, k, of }));
+  const monday = d => { const w = (new Date(d + 'T12:00').getDay() + 6) % 7; return addDays(d, -w); };
+  const e1rm = ([r, k]) => k * (1 + r / 30); // force estimée (Epley), pour comparer 8 × 60 et 5 × 70
+  function counts(state, t) {
+    const en = state.entries, days = Object.keys(en).filter(d => d <= t).sort(), pl = state.plan;
+    const c = { weigh: 0, streak: 0, streakNow: 0, meals: 0, prot: 0, stepsDay: 0, stepsWeek: 0, sleep: 0, sessions: 0, records: 0, kg: 0 };
+    let run = 0, prev = null; const weeks = {}, best = {};
+    for (const d of days) {
+      const e = en[d];
+      if (Number.isFinite(e.w)) { c.weigh++; run = prev && addDays(prev, 1) === d ? run + 1 : 1; prev = d; c.streak = Math.max(c.streak, run); }
+      if (e.f?.length || Number.isFinite(e.k)) c.meals++;
+      if (e.p >= pl.p) c.prot++;
+      if (e.s > 0) { c.stepsDay = Math.max(c.stepsDay, e.s); const m = monday(d); weeks[m] = (weeks[m] || 0) + e.s; }
+      if (e.z >= 7 && e.z <= 9) c.sleep++;
+      if (e.x?.length) { c.sessions++; for (const o of e.x) { const k = norm(o.n), v = Math.max(...o.s.map(e1rm)); if (best[k] !== undefined && v > best[k] + 1e-9) c.records++; best[k] = Math.max(best[k] ?? 0, v); } }
+    }
+    c.streakNow = prev && (prev === t || prev === addDays(t, -1)) ? run : 0;
+    c.stepsWeek = Math.max(0, ...Object.values(weeks));
+    const ws = days.filter(d => Number.isFinite(en[d].w)), dir = state.profile.goal === 'prise' ? 1 : state.profile.goal === 'perte' ? -1 : 0;
+    if (dir && ws.length >= 3) { const first = mean(ws.slice(0, 3).map(d => en[d].w)), now = avg7(en, t); if (now !== null) c.kg = r1(Math.max(0, (now - first) * dir)); }
+    return c;
+  }
+  function badges(state, t) {
+    const c = counts(state, t), dir = state.profile.goal !== 'recomp';
+    return BADGES.filter(b => dir || b.k !== 'kg').map(b => ({ ...b, n: Math.min(c[b.k], b.of), ok: c[b.k] >= b.of }));
+  }
+  /* Ce que voient les amis : des scores de la semaine, jamais le poids ni les repas. */
+  function friendStats(state, t) {
+    const wk = monday(t), en = state.entries, c = counts(state, t), L = Array.from({ length: 7 }, (_, i) => addDays(wk, i)).filter(d => d <= t).map(d => en[d] || {});
+    return { wk, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.filter(e => e.x?.length).length, prot: L.filter(e => e.p >= state.plan.p).length,
+      weigh: L.filter(e => Number.isFinite(e.w)).length, streak: c.streakNow, nb: badges(state, t).filter(b => b.ok).length };
+  }
   function sanitize(raw) {
     const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     if (!raw || raw.app !== 'palier' || raw.v !== 1) return null;
@@ -352,6 +404,6 @@ const Calc = (() => {
     };
   }
 
-  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx};
+  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
