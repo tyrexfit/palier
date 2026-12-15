@@ -276,3 +276,19 @@ test('badge de Noël', () => {
   assert.equal(b({ '2026-12-25': { s: 9000 }, '2026-12-24': { s: 15000 } }), false);
   assert.equal(b({ '2025-12-25': { s: 12000 } }), true); // une année précédente compte aussi
 });
+test('recettes maison', () => {
+  const r = C.cleanRecipe({ n: '  Pâtes   bolo ', g: 1200, s: 4, items: [{ n: 'Pâtes', g: 400, k: 350, p: 12, c: 70, f: 2, m: 1 }, { n: 'Boeuf haché 5%', g: 500, k: 125, p: 21, c: 0, f: 5 }, { n: 'Sauce tomate', g: 300, k: 40, p: 1.5 }] });
+  assert.deepEqual(Object.keys(r), ['n', 'g', 's', 'items']); assert.equal(r.n, 'Pâtes bolo'); assert.equal(r.items[0].m, undefined);
+  const f = C.recipeFood(r); // 1400 + 625 + 120 = 2145 kcal pour 1 200 g
+  assert.equal(f.k, 179); assert.equal(f.p, 13.2); // total des protéines arrondi au gramme : 158 g assert.equal(f.g, 300); assert.equal(f.c, undefined); // sauce sans glucides connus
+  assert.equal(C.recipeFood({ ...r, items: r.items.slice(0, 2) }).c, 23.3);
+  assert.equal(C.recipeFood({ ...r, s: undefined }).g, null);
+  assert.equal(C.recipeFood({ ...r, g: 100 }), null); // 2 145 kcal dans 100 g : impossible
+  assert.equal(C.cleanRecipe({ n: 'Vide', g: 500, items: [] }), null);
+  assert.equal(C.cleanRecipe({ n: 'Sans poids', items: r.items }), null);
+  assert.equal(C.cleanRecipe({ ...r, s: 0 }).s, undefined);
+  const st = { v: 1, app: 'palier', profile: { goal: 'recomp', sex: 'h', age: 30, height: 180, activity: 'moyen', level: 'debutant' }, planDate: '2026-12-01', plan: { kcal: 2500, rate: 0, p: 150, f: 70, c: 300, steps: 8000, tdee: 2600 }, entries: {} };
+  const a = C.sanitize({ ...st, recipes: [r, { n: 'x' }] }), b = C.sanitize({ ...st, recipes: [{ ...r, n: 'PÂTES BOLO' }, { ...r, n: 'Chili' }] });
+  assert.equal(a.recipes.length, 1); assert.deepEqual(C.merge(a, b).recipes.map(x => x.n), ['Pâtes bolo', 'Chili']);
+  assert.deepEqual(C.sanitize(st).recipes, []);
+});

@@ -261,6 +261,19 @@ const Calc = (() => {
     const u = i.u === 'ml' ? { u: 'ml' } : {};
     return ok(i.g, 5000) && i.g > 0 && ok(i.k, 905) && ok(i.p, 100) ? { n, g: i.g, k: i.k, p: i.p, ...mac, ...u, ...m } : null;
   }
+  /* Recettes maison : { n, g: poids total une fois cuit, s: portions (facultatif), items: ingrédients pesés crus }.
+     Devient un aliment « pour 100 g » ; g de l'aliment = 1 portion si les portions sont connues. */
+  function cleanRecipe(r) {
+    const n = String(r?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), items = cleanItems(r?.items, 40).filter(i => i.g != null).map(({ m, ...i }) => i);
+    const g = typeof r?.g === 'number' && r.g >= 1 && r.g <= 20000 ? Math.round(r.g) : null;
+    if (!n || !items.length || !g) return null;
+    return { n, g, ...(Number.isInteger(r.s) && r.s >= 1 && r.s <= 50 ? { s: r.s } : {}), items };
+  }
+  function recipeFood(r) {
+    const T = foodTotal(r.items), per = v => r1(v * 100 / r.g);
+    if (T.k * 100 / r.g > 905 || T.p * 100 / r.g > 100) return null; // poids cuit trop petit pour ces ingrédients
+    return { n: r.n, k: Math.round(T.k * 100 / r.g), p: per(T.p), ...(T.nc ? {} : { c: per(T.c), f: per(T.f) }), g: r.s ? Math.round(r.g / r.s) : null, rec: true };
+  }
   /* Objectifs du jour : 'top' très bien, 'ok' bien, 'bad' à améliorer, 'wip' journée en cours, null rien de noté.
      Sommeil : 7 à 9 h conseillées chez l'adulte, 6 h ou 10 h encore acceptables (National Sleep Foundation, 2015). */
   function goalStatus(kind, v, goal, isToday) {
@@ -324,6 +337,7 @@ const Calc = (() => {
     return sanitize({ ...a, entries,
       recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g + (x.u || ''), 40),
       meals: uniq([...a.meals, ...b.meals], x => x.n, 50),
+      recipes: uniq([...a.recipes, ...b.recipes], x => x.n.toLowerCase(), 50),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
 
@@ -424,12 +438,13 @@ const Calc = (() => {
       app: 'palier', v: 1, entries, planDate: raw.planDate,
       recents: cleanItems(raw.recents, 40),
       meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), ...([0, 1, 2, 3].includes(m?.m) ? { m: m.m } : {}), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
+      recipes: (Array.isArray(raw.recipes) ? raw.recipes : []).slice(0, 50).map(cleanRecipe).filter(Boolean),
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

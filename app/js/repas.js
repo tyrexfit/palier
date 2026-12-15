@@ -58,14 +58,15 @@ function putFoods(d, items) {
 function foodView() {
   const head = t => `<div class="row day" style="margin-bottom:16px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">${t}</h1></div>`;
   const m0 = food.m, withM = x => m0 === undefined ? x : { ...x, m: m0 };
-  const leave = f => { offCtl?.abort(); scanStop?.(); food = f && { m: m0, ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
+  const rd = food.rd; // recette en cours : la recherche ajoute à la recette, pas à la journée
+  const leave = f => { offCtl?.abort(); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
   const list = Calc.dayFoods(state.entries[day]);
   const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
-  ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan })[food.v]();
+  ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan, recipe: fRecipe })[food.v]();
 
   function fSearch() {
-    const meals = state.meals || [], rec = state.recents || [];
-    view.innerHTML = `${head(`Ajouter ${TO[m0] ?? ''}`)}<form novalidate role="search"><div class="q" style="margin:0"><div class="field"><input id="fq" type="search" enterkeyhint="search" autocomplete="off" aria-label="Nom de l’aliment" placeholder="Riz, poulet, skyr…" value="${esc(food.q)}"></div></div><button type="button" class="scanb" id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg>Scanner</button></form><div id="res"></div>`;
+    const meals = rd ? [] : state.meals || [], rec = state.recents || [], recs = rd ? [] : (state.recipes || []).map((r, i) => ({ ...Calc.recipeFood(r), i })).filter(x => x.n);
+    view.innerHTML = `${head(rd ? 'Ajouter un ingrédient' : `Ajouter ${TO[m0] ?? ''}`)}<form novalidate role="search"><div class="q" style="margin:0"><div class="field"><input id="fq" type="search" enterkeyhint="search" autocomplete="off" aria-label="Nom de l’aliment" placeholder="Riz, poulet, skyr…" value="${esc(food.q)}"></div></div><button type="button" class="scanb" id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg>Scanner</button></form><div id="res"></div>`;
     const q = $('#fq'), res = $('#res');
     $('#fb').onclick = () => leave(null);
     $('#scan').onclick = () => leave({ v: 'scan', q: food.q });
@@ -82,21 +83,26 @@ function foodView() {
       }
       index ||= Calc.foodIndex(CIQUAL);
       if (!s) {
+        if (recs.length) h += `<h2>Mes recettes</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="Modifier la recette ${esc(f.n)}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>Mes favoris</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="Ajouter ${esc(m.n)}">+</button></div>`; }).join('')}</section>`;
         if (rec.length) h += `<h2>Récents</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="Ajouter ${esc(f.n)}, ${qty(f)}">+</button></div>`).join('')}</section>`;
         if (rec.length < 5) { basics = STARTERS.filter(n => !rec.some(r => r.n === n)).map(n => index.find(f => f.n === n)).filter(Boolean); h += `<h2>Courants</h2><section class="card list">${basics.map((f, i) => pickRow(f, `data-b="${i}"`)).join('')}</section>`; }
       } else {
-        const mine = Calc.searchFoods(Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), s, 3).map(f => rec.find(r => r.n === f.n));
+        const own = [...recs, ...rec.filter(r => !recs.some(x => x.n === r.n))];
+        const mine = Calc.searchFoods(Calc.foodIndex(own.map(f => [f.n, f.k, f.p]), []), s, 4).map(f => own.find(r => r.n === f.n));
         hits = [...mine, ...Calc.searchFoods(index, s).filter(f => !mine.some(m => m.n === f.n))];
         if (hits.length) h += `<p class="mut small" style="margin:16px 0 8px">Choisis cru ou cuit, comme tu l’as pesé.</p><section class="card list">${hits.map((f, i) => pickRow(f, `data-h="${i}"`)).join('')}</section>`;
         h += `<div id="off"><button class="btn ghost" id="go" style="margin-top:16px">Chercher « ${esc(s.slice(0, 30))} » dans les marques</button></div>`;
       }
-      h += '<button class="btn link" id="own" style="background:none">Créer un aliment</button>';
+      h += `<div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap"><button class="btn link" id="own" style="background:none;width:auto">Créer un aliment</button>${rd ? '' : '<button class="btn link" id="newrec" style="background:none;width:auto">Créer une recette</button>'}</div>`;
       if (s) h += '<p class="mut small" style="margin-top:8px">Aliments simples : table Ciqual de l’Anses. Marques : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, remplie par des bénévoles. Seul le mot cherché est envoyé.</p>';
       res.innerHTML = h;
       res.querySelectorAll('[data-h]').forEach(b => b.onclick = () => pick(hits[b.dataset.h]));
       res.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(basics[b.dataset.b]));
-      res.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { const x = rec[b.dataset.ra]; if (putFoods(day, [...list, withM({ ...x })])) { toast('Ajouté'); leave(null); } });
+      res.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { const x = rec[b.dataset.ra]; if (rd) { rd.items.push({ ...x }); toast('Ajouté à la recette'); return leave(null); } if (putFoods(day, [...list, withM({ ...x })])) { toast('Ajouté'); leave(null); } });
+      res.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { const f = recs[b.dataset.rc]; pick({ ...f, serv: f.g }); });
+      res.querySelectorAll('[data-re]').forEach(b => b.onclick = () => { const r = state.recipes[recs[b.dataset.re].i]; leave({ v: 'recipe', rd: { ...r, items: r.items.map(x => ({ ...x })), at: recs[b.dataset.re].i } }); });
+      if ($('#newrec')) $('#newrec').onclick = () => leave({ v: 'recipe', rd: { n: s, g: NaN, items: [] } });
       res.querySelectorAll('[data-r]').forEach(b => b.onclick = () => pick(rec[b.dataset.r]));
       res.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => leave({ v: 'show', m: +b.dataset.ml }));
       res.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => addMeal(meals[b.dataset.ma]));
@@ -213,12 +219,49 @@ function foodView() {
         : !free && g.p + (g.c || 0) + (g.f || 0) > 105 ? ['#xp', `Protéines, glucides et lipides dépassent 100 g pour 100 ${unit}.`]
         : !x ? ['#xp', 'Entre un nombre de protéines valide.'] : !free && g.p * 4 > g.k * 1.25 + 12 ? ['#xp', 'Trop de protéines pour ces calories : 1 g de protéines apporte 4 kcal.'] : null;
       if (bad) { $('#xe').textContent = bad[1]; return $(bad[0]).focus(); }
+      if (rd) { // ingrédient de la recette : pas de repas, pas d'ajout à la journée
+        state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p, ...(x.c != null ? { c: x.c } : {}), ...(x.f != null ? { f: x.f } : {}), ...(x.u ? { u: x.u } : {}) }, ...(state.recents || []).filter(r => r.n !== x.n)].slice(0, 40);
+        rd.items.push(x); toast('Ajouté à la recette'); return leave(null);
+      }
       if (slot !== undefined) x.m = slot;
       const next = edit ? list.map((y, i) => i === food.i ? x : y) : [...list, x], old = state.recents;
       if (!free) state.recents = [{ n: x.n, g: x.g, k: x.k, p: x.p, ...(x.c != null ? { c: x.c } : {}), ...(x.f != null ? { f: x.f } : {}), ...(x.u ? { u: x.u } : {}) }, ...(old || []).filter(r => r.n !== x.n)].slice(0, 40);
       if (putFoods(day, next)) { toast(edit ? 'Modifié' : 'Ajouté'); leave(null); } else state.recents = old;
     };
     if ($('#xd')) $('#xd').onclick = () => { if (putFoods(day, list.filter((_, i) => i !== food.i))) { toast('Retiré'); leave(null); } };
+  }
+  /* Recette maison : ingrédients pesés crus, puis poids total une fois cuit ; portions facultatives. */
+  function fRecipe() {
+    const r = rd, old = r.at === undefined ? null : state.recipes[r.at], raw = r.items.reduce((a, x) => a + x.g, 0), T = Calc.foodTotal(r.items);
+    const val = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
+    view.innerHTML = `${head(old ? 'Modifier la recette' : 'Nouvelle recette')}<form novalidate>
+      <div class="q" style="margin-top:0"><label for="rn">Nom de la recette</label><div class="field"><input id="rn" autocomplete="off" maxlength="60" placeholder="Pâtes bolognaise" value="${esc(r.n || '')}"></div></div>
+      <fieldset><legend>Ingrédients <span class="mut small" style="font-weight:400">pesés crus</span></legend>${r.items.length ? `<section class="card list">${r.items.map((x, i) => `<div class="mrow">${foodRow(x, 'tabindex="-1" disabled')}<button type="button" class="plus" data-rx="${i}" aria-label="Retirer ${esc(x.n)}">×</button></div>`).join('')}</section><p class="small mut" style="margin-top:8px">Total : ${nf(T.k)} kcal · ${nf(raw)} g crus</p>` : '<p class="small mut">Ajoute chaque ingrédient avec son poids, comme pour un repas.</p>'}
+      <button type="button" class="btn ghost" id="radd" style="margin-top:12px">Ajouter un ingrédient</button></fieldset>
+      <div class="pair" style="margin-top:20px"><div><label for="rg">Poids une fois cuit</label><div class="field"><input id="rg" inputmode="decimal" autocomplete="off" placeholder="${raw ? nf(raw) : '–'}" value="${val(r.g)}"><span>g</span></div></div>
+      <div><label for="rs">Portions <span class="mut small" style="font-weight:400">facultatif</span></label><div class="field"><input id="rs" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="–" value="${r.s ?? ''}"><span>×</span></div></div></div>
+      <p class="small mut" style="margin-top:8px">Pèse la casserole pleine moins la casserole vide. Laisse vide si tu ne l’as pas pesé : on prend le poids des ingrédients.</p>
+      <p class="err" id="xe" role="alert"></p><div class="foot"><p id="xt" class="range" style="margin-bottom:12px" aria-live="polite"></p><button class="btn">Enregistrer la recette</button>${old ? '<button type="button" class="btn link danger" id="rdel" style="background:none">Supprimer cette recette</button>' : ''}</div></form>`;
+    const read = () => { r.n = $('#rn').value; const g = $('#rg').value.trim(); r.g = g ? parse(g) : NaN; const s = $('#rs').value.trim(); r.s = s ? parse(s) : undefined; };
+    const cur = () => ({ ...r, g: Number.isFinite(r.g) ? r.g : raw, n: r.n.trim() || 'x' });
+    const live = () => { read(); const c = Calc.cleanRecipe(cur()), f = c && Calc.recipeFood(c); $('#xt').innerHTML = f ? `${nf(f.k)} kcal <span class="mut" style="font-size:1rem;font-weight:400">pour 100 g${f.g ? ` · ${nf(Math.round(f.k * f.g / 100))} kcal la portion de ${nf(f.g)} g` : ''}</span>` : '–'; $('#xe').textContent = ''; };
+    live(); view.querySelector('form').oninput = live;
+    $('#fb').onclick = () => leave({ v: 'search', q: '', out: true });
+    $('#radd').onclick = () => { read(); leave({ v: 'search', q: '' }); };
+    view.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { read(); r.items.splice(+b.dataset.rx, 1); render(false); });
+    view.querySelector('form').onsubmit = e => {
+      e.preventDefault(); read();
+      const n = r.n.trim(), others = (state.recipes || []).filter((_, i) => i !== r.at), g = Number.isFinite(r.g) ? r.g : raw;
+      const err = !n ? ['#rn', 'Donne un nom à cette recette.'] : !r.items.length ? ['#radd', 'Ajoute au moins un ingrédient.']
+        : !(g >= 1 && g <= 20000) ? ['#rg', 'Entre un poids cuit de 1 à 20 000 g.'] : r.s !== undefined && !(Number.isInteger(r.s) && r.s >= 1 && r.s <= 50) ? ['#rs', 'Entre de 1 à 50 portions.']
+        : others.some(x => x.n.toLowerCase() === n.toLowerCase()) ? ['#rn', 'Tu as déjà une recette avec ce nom.'] : !old && others.length >= 50 ? ['#rn', 'Tu as atteint 50 recettes. Supprimes-en une d’abord.'] : null;
+      const c = !err && Calc.cleanRecipe({ ...r, n, g });
+      const bad = err || (!c || !Calc.recipeFood(c) ? ['#rg', 'Ce poids cuit est trop petit pour ces ingrédients. Vérifie-le.'] : null);
+      if (bad) { $('#xe').textContent = bad[1]; return $(bad[0]).focus(); }
+      const prev = state.recipes; state.recipes = old ? prev.map((x, i) => i === r.at ? c : x) : [...(prev || []), c];
+      if (save()) { toast(old ? 'Recette modifiée' : 'Recette enregistrée'); leave({ v: 'search', q: '', out: true }); } else state.recipes = prev;
+    };
+    if ($('#rdel')) $('#rdel').onclick = () => ask(`Supprimer la recette « ${old.n} » ? Tes journées déjà notées ne changent pas.`, 'Supprimer', () => { const prev = state.recipes; state.recipes = prev.filter((_, i) => i !== r.at); if (save()) leave({ v: 'search', q: '', out: true }); else state.recipes = prev; });
   }
   function fMeal() {
     view.innerHTML = `${head('Nouveau favori')}<form novalidate><div class="q" style="margin-top:0"><label for="mn">Nom du favori</label><div class="field"><input id="mn" autocomplete="off" maxlength="60" placeholder="Petit-déj"></div></div>

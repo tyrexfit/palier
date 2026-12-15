@@ -157,6 +157,36 @@ async function scenario(name, fn) {
     ok(!$('#act') && localStorage.getItem('palier.actask'), 'Plus tard mémorisé');
   });
 
+  await scenario('Recette maison : créer, ajouter une portion, supprimer', async () => {
+    await open(seed());
+    tab('repas'); click('[data-add="2"]'); await until(() => $('#newrec'), 'bouton recette');
+    click('#newrec'); await until(() => $('#rn'), 'éditeur de recette');
+    submit(); await W(30); ok(/nom/.test(text('#xe')), 'nom demandé');
+    type('#rn', 'Pâtes bolo');
+    const add = async (q, g) => {
+      click('#radd'); await until(() => $('#fq'), 'recherche ingrédient');
+      ok(!$('#newrec') && /ingrédient/.test(text('h1')), 'recherche en mode recette');
+      type('#fq', q); await until(() => $('[data-h]'), 'résultats ' + q); click('[data-h="0"]');
+      await until(() => $('#xg'), 'fiche ingrédient'); type('#xg', g); submit();
+      await until(() => $('#rn'), 'retour à la recette');
+    };
+    await add('pâtes cuites', '400'); await add('boeuf haché', '500');
+    ok($$('[data-rx]').length === 2 && $('#rn').value === 'Pâtes bolo', 'deux ingrédients, nom gardé');
+    ok(!store().entries[TODAY]?.f, 'rien ajouté à la journée');
+    type('#rg', '1200'); type('#rs', '4'); ok(/portion de 300 g/.test(text('#xt')), 'aperçu par portion');
+    submit(); await until(() => $('[data-rc]'), 'Mes recettes');
+    const r = store().recipes[0]; ok(r.n === 'Pâtes bolo' && r.g === 1200 && r.s === 4 && r.items.length === 2, 'recette enregistrée');
+    type('#fq', 'bolo'); await until(() => /Pâtes bolo/.test(text('#res')), 'recette trouvée par la recherche');
+    type('#fq', ''); await until(() => $('[data-rc]'), 'liste');
+    click('[data-rc="0"]'); await until(() => $('#xg'), 'fiche portion');
+    ok($('#xg').value === '300', '1 portion proposée'); submit();
+    await until(() => $('.card.sum'), 'retour Repas');
+    const f = store().entries[TODAY].f; ok(f.length === 1 && f[0].n === 'Pâtes bolo' && f[0].g === 300 && f[0].m === 2, 'portion notée au dîner');
+    click('[data-add="2"]'); await until(() => $('[data-re]'), 'liste'); click('[data-re="0"]');
+    await until(() => $('#rdel'), 'modifier la recette'); click('#rdel'); click('#dlgYes');
+    await until(() => !store().recipes.length, 'recette supprimée');
+  });
+
   document.getElementById('out').textContent = JSON.stringify(results);
   document.title = 'fini';
 })();
