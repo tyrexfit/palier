@@ -361,19 +361,21 @@ const Calc = (() => {
     ['record10', '🏆', '10 records', 'Bats 10 fois une meilleure performance.', 'records', 10],
     ['kg2', '🎯', '2 kg de progrès', 'Avance de 2 kg vers ton objectif (moyenne sur 7 jours).', 'kg', 2],
     ['kg5', '🥇', '5 kg de progrès', 'Avance de 5 kg vers ton objectif.', 'kg', 5],
-    ['kg10', '🦕', '10 kg de progrès', 'Avance de 10 kg vers ton objectif.', 'kg', 10]
+    ['kg10', '🦕', '10 kg de progrès', 'Avance de 10 kg vers ton objectif.', 'kg', 10],
+    ['noel', '🎄', 'Pas de Noël', 'Fais 10 000 pas un 25 décembre.', 'xmas', 1]
   ].map(([id, icon, name, how, k, of]) => ({ id, icon, name, how, k, of }));
   const monday = d => { const w = (new Date(d + 'T12:00').getDay() + 6) % 7; return addDays(d, -w); };
   const e1rm = ([r, k]) => k * (1 + r / 30); // force estimée (Epley), pour comparer 8 × 60 et 5 × 70
   function counts(state, t) {
     const en = state.entries, days = Object.keys(en).filter(d => d <= t).sort(), pl = state.plan;
-    const c = { weigh: 0, streak: 0, streakNow: 0, meals: 0, prot: 0, stepsDay: 0, stepsWeek: 0, sleep: 0, sessions: 0, records: 0, kg: 0 };
+    const c = { weigh: 0, streak: 0, streakNow: 0, meals: 0, prot: 0, stepsDay: 0, stepsWeek: 0, sleep: 0, sessions: 0, records: 0, kg: 0, xmas: 0 };
     let run = 0, prev = null; const weeks = {}, best = {};
     for (const d of days) {
       const e = en[d];
       if (Number.isFinite(e.w)) { c.weigh++; run = prev && addDays(prev, 1) === d ? run + 1 : 1; prev = d; c.streak = Math.max(c.streak, run); }
       if (e.f?.length || Number.isFinite(e.k)) c.meals++;
       if (e.p >= pl.p) c.prot++;
+      if (e.s >= 10000 && d.endsWith('-12-25')) c.xmas = 1;
       if (e.s > 0) { c.stepsDay = Math.max(c.stepsDay, e.s); const m = monday(d); weeks[m] = (weeks[m] || 0) + e.s; }
       if (e.z >= 7 && e.z <= 9) c.sleep++;
       if (e.x?.length) { c.sessions++; for (const o of e.x) { const k = norm(o.n), v = Math.max(...o.s.map(e1rm)); if (best[k] !== undefined && v > best[k] + 1e-9) c.records++; best[k] = Math.max(best[k] ?? 0, v); } }

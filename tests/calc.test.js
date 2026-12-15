@@ -269,3 +269,10 @@ test('activité : quotidien et sports', () => {
   assert.equal(C.sanitize(s).profile.daily, 'debout');
   const o = state(0.5); delete o.profile.daily; assert.equal('daily' in C.sanitize(o).profile, false);
 });
+test('badge de Noël', () => {
+  const P = { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'intermediaire', target: 88, pace: 0.5 }, pl = C.computePlan(P, 95);
+  const b = en => C.badges({ entries: en, plan: pl, profile: P }, '2026-12-31').find(x => x.id === 'noel').ok;
+  assert.equal(b({ '2026-12-25': { s: 10400 } }), true);
+  assert.equal(b({ '2026-12-25': { s: 9000 }, '2026-12-24': { s: 15000 } }), false);
+  assert.equal(b({ '2025-12-25': { s: 12000 } }), true); // une année précédente compte aussi
+});

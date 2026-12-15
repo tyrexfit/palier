@@ -36,7 +36,35 @@
       if (fresh.length) setTimeout(() => toast(`Nouveau badge : ${fresh[0].icon} ${fresh[0].name}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ''}`, 3500), 1300);
     } catch { /* stockage plein : pas d'annonce */ }
   }
-  const rex = (cls = '', dodo = false) => `<img class="rex ${cls}" src="${dodo ? 'rex-dodo' : 'rex'}.svg" alt="" width="200" height="200">`;
+  /* ---------- Thème de Noël : du 1er décembre au 6 janvier, ou toujours / jamais (Profil → Réglages) ---------- */
+  const NOEL = 'palier.noel';
+  let noel = false, snowStop = null;
+  function noelApply() {
+    const v = localStorage.getItem(NOEL) || 'auto', d = new Date();
+    noel = v === 'oui' || (v === 'auto' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)));
+    document.documentElement.classList.toggle('noel', noel);
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+    snowStop?.(); snowStop = noel && !matchMedia('(prefers-reduced-motion: reduce)').matches ? snow() : null;
+  }
+  // Quelques flocons derrière le contenu ; en pause quand l'app est cachée.
+  function snow() {
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+    let W, H, raf = 0; const dpr = Math.min(2, devicePixelRatio || 1);
+    const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size();
+    const F = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, v: .25 + Math.random() * .5, a: Math.random() * 6.3 }));
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const draw = () => {
+      cx.clearRect(0, 0, W, H); cx.fillStyle = dark.matches ? 'rgba(255,255,255,.75)' : 'rgba(150,172,196,.55)';
+      for (const f of F) { f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * .3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+      raf = requestAnimationFrame(draw);
+    };
+    const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); };
+    addEventListener('resize', size); document.addEventListener('visibilitychange', vis); vis();
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); document.removeEventListener('visibilitychange', vis); cv.remove(); };
+  }
+  const rexSrc = (dodo = false) => `${dodo ? 'rex-dodo' : 'rex'}${noel ? '-noel' : ''}.svg`;
+  const rex = (cls = '', dodo = false) => `<img class="rex ${cls}" src="${rexSrc(dodo)}" alt="" width="200" height="200">`;
   const num1 = n => nf(n, n % 1 ? 1 : 0);
   let tt;
   function toast(m, ms = 2400) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
@@ -86,7 +114,7 @@
     touring = true; let i = 0;
     const box = document.createElement('div');
     box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Visite guidée');
-    box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say"><img class="rex" src="rex.svg" alt="" width="200" height="200"><p class="bubble" aria-live="polite"></p></div>
+    box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say">${rex()}<p class="bubble" aria-live="polite"></p></div>
       <div class="row between"><button class="link" id="tskip">Passer</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">Suivant</button></div></div>`;
     document.body.append(box); document.body.classList.add('touring');
     const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
@@ -110,7 +138,7 @@
       if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre
       else if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
       place();
-      bubble.textContent = s.say;
+      bubble.textContent = noel && STEPS === TOUR_STEPS && i === 0 ? `Ho ho ho ! ${s.say}` : s.say;
       box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
       next.textContent = s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va');
       box.querySelector('#tskip').hidden = !!s.end;
@@ -855,6 +883,7 @@
     view.innerHTML = `<div class="row between"><h1>Conseils pour toi</h1>${rex('mini')}</div>
       <div class="seg" style="margin-top:12px" role="group" aria-label="Objectif">${[['perte', 'Perte'], ['prise', 'Prise'], ['recomp', 'Recompo']].map(([v, l]) => `<button data-g="${v}" aria-pressed="${g === v}">${l}</button>`).join('')}</div>
       ${g === me.goal ? '' : '<p class="mut small" style="margin:0 4px 12px">Chiffres calculés pour toi, à titre d’exemple. Ton plan ne change pas.</p>'}
+      ${noel ? card('Repas de fêtes', '', 'Un gros repas ne fait pas grossir en une soirée. Le poids qui monte le lendemain, c’est surtout de l’eau et du sel : il redescend en quelques jours. Profite, puis reprends ton plan normal dès le repas suivant, sans sauter de repas pour compenser.') : ''}
       ${card('Protéines par jour', `${lo} à ${hi} g`, `${prot} Ton objectif : ${pl.p} g.`, ...(g === 'perte' ? ['morton', 'helms'] : ['morton', 'iraki']))}
       ${card('Protéines par repas', `${Math.round(ref * .4 / 5) * 5} à ${Math.round(ref * .55 / 5) * 5} g`, 'Sur 3 à 6 repas. Le total de la journée compte plus que l’heure exacte.', 'iraki')}
       ${card('Où les trouver', '', `Protéines pour 100 g, en valeurs arrondies :<table><tbody>${[['Blanc de poulet cuit', 31], ['Thon en boîte, égoutté', 25], ['Œufs entiers (2 environ)', 12], ['Yaourt grec', 10], ['Lentilles cuites', 9]].map(([a, b]) => `<tr><td>${a}</td><td>${b} g</td></tr>`).join('')}</tbody></table>`.replace('arrondies :<', 'arrondies. L’étiquette fait foi.<'), 'usda')}
@@ -877,13 +906,14 @@
     view.innerHTML = `<h1>${GOALS[p.goal][0]}</h1><p class="mut">${p.goal === 'recomp' ? 'Poids stable' : `${kg(p.target)} kg, à ${nf(p.pace, 2)} kg par semaine`}</p>
       <h2>Ton plan par jour</h2><section class="card"><dl><dt>Calories</dt><dd>${nf(pl.kcal)} kcal</dd><dt>Protéines</dt><dd>${pl.p} g</dd><dt>Glucides</dt><dd>${pl.c} g</dd><dt>Lipides</dt><dd>${pl.f} g</dd><dt>Pas</dt><dd>${nf(pl.steps)}</dd></dl></section>
       <button class="btn ghost" id="edit" style="margin-top:12px">Modifier mon objectif</button>
-      <h2>Défi de pas entre potes</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
-      <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}</section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}
+      <h2>${noel ? 'Défi des fêtes' : 'Défi de pas entre potes'}</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
+      <h2>Réglages</h2><section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}<div class="noelset"><b>Thème de Noël</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="Thème de Noël">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${l}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">Auto : du 1er décembre au 6 janvier.</p></div></section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}
       ${account()}
       <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
       <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
     $('#edit').onclick = () => { draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
     $('#fopen').onclick = () => { fview = true; render(); };
+    view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
     if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };
     $('#apas').onchange = e => {
       if (e.target.checked) { aview = true; return render(); }
@@ -970,7 +1000,7 @@
     await Cloud.friendStats(st); localStorage.setItem(FSENT, j);
   }
   async function amis() {
-    const head = `<div class="row day" style="margin-bottom:12px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">Défi de pas</h1></div>`;
+    const head = `<div class="row day" style="margin-bottom:12px"><button id="fb" aria-label="Retour">‹</button><h1 style="text-align:left">${noel ? 'Défi des fêtes' : 'Défi de pas'}</h1></div>`;
     const back = () => { fview = false; render(); };
     const s = Cloud.session();
     if (!s) {
@@ -1191,5 +1221,6 @@
     const m = location.hash.match(/^#ami=([A-HJ-NP-Z2-9]{8})$/i);
     if (m) { try { localStorage.setItem(INV, m[1].toUpperCase()); } catch {} history.replaceState(null, '', location.pathname + location.search); }
   }
+  noelApply();
   load(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
 })();

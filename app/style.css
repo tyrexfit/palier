@@ -230,3 +230,11 @@ body.touring{overflow:hidden}
 /* Questionnaire : sports */
 .sprow{margin-top:10px;padding:12px 14px}.sprow .pair{margin-top:8px}.sprow label{font-size:.875rem;color:var(--mut)}
 #spc button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+
+/* Thème de Noël (classe sur <html>) : crème et rouge houx en clair, bleu nuit en sombre ; le vert reste l'accent. */
+:root.noel{--bg:#f6f1e6;--line:#e2dccf;--holly:#c22f38}
+@media(prefers-color-scheme:dark){:root.noel{--bg:#0d1424;--card:#161f35;--line:#26314d;--mut:#a3adc4;--holly:#ef6670}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.noel main{position:relative;z-index:1}.noel nav{z-index:2}
+.noel h2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--holly);margin:0 8px 2px 0;vertical-align:middle}
+.noelset{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
