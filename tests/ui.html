@@ -109,15 +109,16 @@ async function scenario(name, fn) {
     click('[data-m=taille]'); await until(() => /masse grasse|Masse grasse/.test(text('#view')), 'mensurations');
     ok(!$('[data-m=seance]'), 'plus de séances dans Mesures');
     tab('seances'); await until(() => $('#gnew'), 'onglet Séances');
-    ok($$('#tabs button').map(b => b.dataset.tab).join() === 'jour,repas,seances,mesures,bilan,profil', 'ordre des onglets');
+    ok($$('#tabs button').map(b => b.dataset.tab).join() === 'jour,repas,seances,mesures,profil', 'ordre des onglets');
     ok(/M3 6c/.test($('#mslope').getAttribute('d')), 'courbe qui descend pour une perte');
-    tab('bilan'); await until(() => $('.verdict'), 'bilan');
+    ok(!$('#tabs [data-tab=bilan]'), 'plus d’onglet Bilan');
+    tab('profil'); await until(() => $('#pbil'), 'ligne bilan'); click('#pbil'); await until(() => $('.verdict') && $('#pb'), 'bilan dans Profil');
     ok(/rythme/.test(text('.verdict h1')) && /poids des deux dernières semaines/.test(text('.verdict')), 'bilan jugé sur le poids seul : ' + text('.verdict'));
-    ok(!$('[data-bv=trophees]'), 'plus de trophées dans Bilan');
-    tab('profil'); await until(() => $('#ptro'), 'trophées dans Profil'); click('#ptro'); await until(() => $$('.badge').length > 15, 'badges');
+    click('#pb'); await until(() => $('#ptro'), 'trophées dans Profil'); click('#ptro'); await until(() => $$('.badge').length > 15, 'badges');
     ok($$('.badge').length === win.eval('Calc').badges(win.eval('Calc').sanitize(store()), TODAY).length, `tous les badges (${$$('.badge').length})`);
     click('#pb'); await until(() => $('#ptro'), 'retour Profil');
-    tab('bilan'); click('[data-bv=conseils]'); await until(() => $$('.tipc').length >= 8, 'conseils');
+    click('#pcon'); await until(() => $$('.tipc').length >= 8 && $('#pb'), 'conseils dans Profil');
+    click('#pb'); await until(() => $('#pcon'), 'retour Profil');
     tab('profil'); await until(() => $('#edit') && $('#preg') && $('#pacc'), 'profil');
     ok(!$('#apas') && !$('#exp'), 'réglages et sauvegarde rangés à part');
     click('#preg'); await until(() => $('#apas') && $('[data-noel]'), 'page Réglages');
@@ -131,7 +132,7 @@ async function scenario(name, fn) {
     tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel]'), 'réglage');
     click('[data-noel=oui]'); await W(30);
     ok(doc.documentElement.classList.contains('noel'), 'classe noel');
-    tab('bilan'); await until(() => $('.verdict img'), 'Ty');
+    tab('profil'); await until(() => $('#pbil'), 'profil'); click('#pbil'); await until(() => $('.verdict img'), 'Ty');
     ok(/noel/.test($('.verdict img').getAttribute('src')), 'Ty en bonnet');
     tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel=non]'), 'réglage');
     click('[data-noel=non]'); await W(30);
@@ -243,12 +244,23 @@ async function scenario(name, fn) {
     ok(!!store()?.profile, 'profil déjà enregistré'); click('#llater');
     await until(() => $('.weigh'), 'Jour sans compte'); ok(!$('#tabs').hidden && !$('#savec'), 'pas de carte le premier jour');
     const d = seed(); d.profile.daily = 'assis'; d.plan.cv = win.eval('Calc').CALC_VERSION;
-    await open(d);
+    await open(d); await until(() => $('#bilc'), 'carte du bilan d’abord'); click('#bilN'); await W(30);
+    ok(!$('#bilc'), 'bilan vu'); tab('profil'); tab('jour');
     await until(() => $('#savec'), 'carte après 3 jours'); ok(/21 pesées/.test(text('#savec')), 'nombre de pesées');
     click('#saveN'); await W(30); ok(!$('#savec') && !!win.localStorage.getItem('palier.saveask'), 'carte fermée et retenue');
     tab('profil'); tab('jour'); await until(() => $('.weigh'), 'Jour'); ok(!$('#savec'), 'ne revient pas');
     win.localStorage.removeItem('palier.saveask'); tab('profil'); tab('jour'); await until(() => $('#saveY'), 'carte'); click('#saveY');
     await until(() => $('#lok') && $('#llater'), 'écran de sauvegarde');
+  });
+
+  await scenario('Bilan de la semaine : carte sur Jour puis page dans Profil', async () => {
+    const d = seed(); d.profile.daily = 'assis'; d.plan.cv = win.eval('Calc').CALC_VERSION;
+    await open(d); await until(() => $('#bilc'), 'carte du bilan');
+    ok(/rythme/.test(text('#bilc')), 'verdict : ' + text('#bilc'));
+    click('#bilY'); await until(() => $('.verdict') && $('#pb'), 'page Bilan dans Profil');
+    ok($('#tabs [aria-current]')?.dataset.tab === 'profil', 'onglet Profil actif');
+    click('#pb'); await until(() => $('#pbil'), 'retour Profil');
+    tab('jour'); await until(() => $('.weigh'), 'Jour'); ok(!$('#bilc'), 'carte vue, elle ne revient pas cette semaine');
   });
 
   document.getElementById('out').textContent = JSON.stringify(results);

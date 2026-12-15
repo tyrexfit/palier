@@ -15,11 +15,10 @@ const TOUR_STEPS = [
   { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
   { tab: 'seances', say: 'Tes séances de sport : exercices, séries et charges. La fois suivante, je te remontre ce que tu as fait pour que tu saches quoi battre.' },
   { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids et tes mensurations, pour voir le chemin parcouru.' },
-  { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
-  { tab: 'bilan', bv: 'conseils', t: '.tipc', say: 'Et ici, mes conseils faits pour toi : calories, protéines, rythme… avec les sources scientifiques.' },
+  { tab: 'profil', t: '#pbil', up: true, say: 'Chaque semaine, je fais ton bilan et j’ajuste tes calories si besoin. Le lundi, il s’affiche aussi sur Jour.' },
   { tab: 'profil', t: '#ptro', up: true, say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un.' },
   { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
-  { tab: 'profil', t: '#prow', say: 'Dans Réglages, active les pas automatiques sur iPhone : tes pas arrivent tout seuls depuis l’app Santé. Ton compte et ta sauvegarde sont juste en dessous.' },
+  { tab: 'profil', t: '#prow', say: 'Dans Réglages, active les pas automatiques sur iPhone : tes pas arrivent tout seuls depuis l’app Santé. Ton compte, ta sauvegarde et mes conseils sont juste en dessous.' },
   { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
 ];
 let touring = false;
@@ -46,7 +45,6 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     const s = STEPS[i];
     if (tab !== s.tab || food || gym || fview || aview || pview || cgoal) { tab = s.tab; day = today(); food = gym = cgoal = pview = null; fview = aview = false; scanStop?.(); }
     if (s.tab === 'mesures') mview = 'poids';
-    if (s.tab === 'bilan') bview = s.bv || 'semaine';
     render(false);
     el = s.t ? document.querySelector(s.t) : null; if (el && s.up) el = el.closest('section') || el;
     if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre

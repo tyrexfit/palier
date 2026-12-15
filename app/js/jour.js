@@ -16,7 +16,16 @@ function updateCard() { // plan calculé avec d'anciens réglages : on propose, 
   $('#updN').onclick = () => apply({ ...state.plan, cv: Calc.CALC_VERSION }, state.planDate);
 }
 /* Profils d'avant les deux questions d'activité : on propose d'y répondre, le nouveau plan s'affiche avant d'être appliqué. */
-const ACTASK = 'palier.actask', SAVEASK = 'palier.saveask';
+const ACTASK = 'palier.actask', SAVEASK = 'palier.saveask', BILSEEN = 'palier.bilan';
+/* Bilan de la semaine : carte sur Jour jusqu'à ce qu'on l'ait vue, une fois par semaine (à partir du lundi). */
+const weekKey = () => { const t = today(); return Calc.addDays(t, -((new Date(t + 'T12:00').getDay() + 6) % 7)); };
+const bilanDue = () => { if (localStorage.getItem(BILSEEN) === weekKey()) return null; const b = Calc.weekly(state, today()); return ['ok', 'ajuster', 'plancher'].includes(b.status) ? b : null; };
+function bilanCard(b) {
+  const V = verdictOf(b), seen = () => { try { localStorage.setItem(BILSEEN, weekKey()); } catch { /* stockage plein */ } };
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>Ton bilan de la semaine</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? `Je te propose de passer à ${nf(b.newKcal)} kcal par jour.` : V[1]}</p><button class="btn" id="bilY">${b.status === 'ajuster' ? 'Voir l’ajustement' : 'Voir le détail'}</button><button class="btn ghost" id="bilN">OK</button></section>`);
+  $('#bilY').onclick = () => { seen(); tab = 'profil'; pview = 'bilan'; render(); };
+  $('#bilN').onclick = () => { seen(); $('#bilc').remove(); };
+}
 const saveDue = () => {
   if (Cloud.session() || Cloud.meta().uid || localStorage.getItem(SAVEASK)) return 0;
   const ds = Object.keys(state.entries).sort(), n = ds.filter(d => state.entries[d].w != null).length;
@@ -97,7 +106,7 @@ function jour() {
     <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}${projText(day)}</p>
     <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
-  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard(); else if (day === today() && saveDue()) saveCard(saveDue());
+  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard(); else if (day === today() && bilanDue()) bilanCard(bilanDue()); else if (day === today() && saveDue()) saveCard(saveDue());
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true;
   const label = () => {

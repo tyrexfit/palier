@@ -9,7 +9,7 @@ const dt = (s, o = { day: 'numeric', month: 'long' }) => new Date(s + 'T12:00').
 const dLong = s => dt(s, { day: 'numeric', month: 'long', year: 'numeric' });
 const parse = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); return /^\d+(\.\d*)?$/.test(t) ? +t : NaN; };
 
-let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', bview = 'semaine', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, pview = null, info = false, fwhen = 'semaine', draft = null, step = 0, login = null;
+let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, pview = null, info = false, fwhen = 'semaine', draft = null, step = 0, login = null;
 
 function load() {
   try { state = Calc.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { state = null; }
@@ -72,7 +72,7 @@ function render(top = true) {
   const on = !!state && !draft && !login && !info;
   $('#tabs').hidden = !on;
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, bilan: semaine, profil })[tab]();
+  if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, profil })[tab]();
   // Icône Mesures : la courbe descend pour une perte de poids, monte pour une prise ou un maintien
   if (state) $('#mslope').setAttribute('d', state.profile.goal === 'perte' ? 'M3 6c4 0 5 6 9 7s5 4 9 4' : 'M3 17c4 0 5-6 9-7s5-4 9-4');
   if (top) scrollTo(0, 0);

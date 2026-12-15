@@ -1,10 +1,4 @@
 /* ---------- Bilan ---------- */
-function semaine() {
-  if (bview !== 'conseils') bview = 'semaine';
-  ({ semaine: bilan, conseils })[bview]();
-  view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Affichage">${[['semaine', 'Ma semaine'], ['conseils', 'Conseils']].map(([v, l]) => `<button data-bv="${v}" aria-pressed="${bview === v}">${l}</button>`).join('')}</div>`);
-  view.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bview = b.dataset.bv; render(); });
-}
 const big = n => nf(n >= 10000 ? Math.round(n / 1000) : n) + (n >= 10000 ? ' k' : '');
 /* Trophées : page à part dans Profil */
 function trophees() {
@@ -14,9 +8,10 @@ function trophees() {
   view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${b.how}`, 3500); });
   $('#pb').onclick = () => { pview = null; render(); };
 }
-function bilan() {
-  const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile;
-  const V = {
+/* Verdict de la semaine [titre, texte] : page Bilan (Profil) et carte du lundi sur Jour */
+function verdictOf(b) {
+  const p = state.plan, pt = state.profile;
+  return {
     pesees: ['Pas encore assez de pesées', `${b.nW} sur les 7 derniers jours, il en faut au moins 4. Pèse-toi le matin à jeun.`],
     precedente: ['Première semaine en cours', 'Il faut deux semaines de pesées pour comparer. Continue comme ça.'],
     recent: ['On laisse le plan agir', `Ton plan est récent. Un ajustement sera possible à partir du ${dt(Calc.addDays(state.planDate, 14))}.`],
@@ -26,6 +21,9 @@ function bilan() {
     plancher: ['Tu es au minimum de calories', 'Je ne descends pas plus bas. Marche davantage ou choisis un rythme plus doux dans le profil.'],
     ajuster: [b.delta > 0 ? 'On remonte un peu les calories' : 'On baisse un peu les calories', b.weightOnly ? `Sur deux semaines, ton poids évolue de ${signed(b.trend, 2)} kg par semaine, pour ${signed(p.rate, 2)} prévu${p.rate ? 's' : ''}. Jugé sur ton poids seul, faute de repas notés : si tu manges déjà ${b.delta > 0 ? 'plus' : 'moins'} que ton objectif, garde ton plan.` : `Ton poids évolue de ${signed(b.change ?? 0, 2)} kg par semaine, pour ${signed(p.rate, 2)} prévu${p.rate ? 's' : ''}.`]
   }[b.reason || b.status];
+}
+function bilan() {
+  const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile, V = verdictOf(b);
   const day7 = (n, txt) => `${n ? txt : '–'}<small>${n} jour${n > 1 ? 's' : ''} noté${n > 1 ? 's' : ''} sur 7</small>`;
   view.innerHTML = `<p class="mut">Du ${dt(b.from)} au ${dt(b.end)}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? `<button class="btn" id="adj">Passer à ${nf(b.newKcal)} kcal (${signed(b.delta, 0)})</button>` : ''}</section>
     <section class="card"><dl><dt>Poids moyen</dt><dd>${day7(b.nW, kg(b.avg ?? 0) + ' kg')}</dd>
