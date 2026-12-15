@@ -69,11 +69,12 @@ function loginView() {
     <form novalidate class="card" style="margin-top:16px"><label for="li" class="small mut">${code ? 'Code reçu par e-mail' : 'Ton e-mail'}</label>
       <div class="field mail${code ? ' code' : ''}">${code ? '<input id="li" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678">'
         : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" value="${esc(L.email || '')}">`}</div>
+      ${code || localStorage.getItem(CONSENT) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="lok"><span>J’accepte que mes données, dont mon poids, mes mesures et mes repas, soient gardées en ligne pour ma sauvegarde. ${infoLink('En savoir plus')}</span></label>`}
       <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? 'Valider' : 'Recevoir un code'}</button></form>
     ${code ? '<button class="btn link" id="lr" style="background:none">Renvoyer le code</button><button class="btn link" id="lm" style="background:none">Changer d’e-mail</button>'
       : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent TyFit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
   const inp = $('#li'), btn = view.querySelector('form .btn');
-  inp.focus(); inp.oninput = () => err('');
+  inp.focus(); inp.oninput = () => err(''); bindInfo(); if ($('#lok')) $('#lok').onchange = () => err('');
   $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
   const send = async email => {
     btn.disabled = true;
@@ -85,6 +86,8 @@ function loginView() {
     if (!code) {
       const email = inp.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Cette adresse e-mail n’a pas l’air valide.');
+      if ($('#lok') && !$('#lok').checked) return err('Coche la case pour accepter la sauvegarde en ligne.');
+      if ($('#lok')) try { localStorage.setItem(CONSENT, today()); } catch { /* stockage plein */ }
       return send(email);
     }
     const c = inp.value.replace(/\D/g, '');
@@ -124,4 +127,30 @@ function restore() {
     state ? ask('Remplacer les données de ce téléphone par celles de la sauvegarde ?', 'Remplacer', go) : go();
   };
   i.click();
+}
+
+/* ---------- Vie privée et infos ---------- */
+const CONTACT = 'tyrexfitnes@gmail.com', CONSENT = 'palier.consent';
+const infoLink = (t = 'Vie privée et infos') => `<button type="button" class="link small infol" style="padding:0">${t}</button>`;
+const bindInfo = () => view.querySelectorAll('.infol').forEach(b => b.onclick = e => { e.preventDefault(); info = true; render(); });
+function infoView() {
+  const sec = (t, h) => `<h2>${t}</h2><section class="card info">${h}</section>`;
+  view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="ib" aria-label="Retour">‹</button><h1 style="text-align:left">Vie privée et infos</h1></div>
+    ${sec('Ce que TyFit garde', `<p><b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.</p>
+      <p><b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.</p>
+      <p>Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.</p>
+      <p>Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.</p>`)}
+    ${sec('Ce qui est partagé', `<p><b>Défi entre potes</b> : seulement ton prénom et tes pas, et seulement avec les amis que tu as ajoutés.</p>
+      <p><b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.</p>
+      <p>Pas de publicité, pas de pisteur, rien n’est revendu.</p>`)}
+    ${sec('Tes droits', `<p><b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».</p>
+      <p><b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.</p>
+      <p>Une question ou une demande : <a href="mailto:${CONTACT}">${CONTACT}</a>. Tu peux aussi saisir la CNIL.</p>`)}
+    ${sec('Ta santé', `<p>TyFit donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.</p>
+      <p>Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.</p>`)}
+    ${sec('Sources', `<p>Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.</p>
+      <p>Lecture des codes-barres : ZXing (licence Apache 2.0).</p>`)}
+    ${sec('Qui publie TyFit', `<p>TyFit est un projet personnel, gratuit et sans but commercial. Contact : <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+      <p>Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).</p>`)}`;
+  $('#ib').onclick = () => { info = false; render(); };
 }

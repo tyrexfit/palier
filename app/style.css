@@ -240,3 +240,5 @@ body.touring{overflow:hidden}
 .noelset{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .keys i.p{height:0;background:none;border-top:2px dotted var(--acc)}
 #prow .frow b{font-size:1.375rem;color:var(--mut);font-weight:400}
+.card.info p+p{margin-top:10px}.card.info a{color:var(--acc)}
+form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;cursor:pointer}form .check input{flex:none;margin-top:1px}

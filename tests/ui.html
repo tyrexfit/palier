@@ -209,6 +209,22 @@ async function scenario(name, fn) {
     await until(() => !store().recipes.length, 'recette supprimée');
   });
 
+  await scenario('Vie privée : page lisible, accord demandé avant le compte', async () => {
+    await open(null);
+    await until(() => $('.infol'), 'lien dans le questionnaire'); click('.infol');
+    await until(() => $('#ib'), 'page Vie privée'); ok(/Suède/.test(text('#view')) && /Ciqual/.test(text('#view')) && /18 ans/.test(text('#view')) && $('#tabs').hidden, 'contenu et onglets cachés');
+    click('#ib'); await until(() => $('#login0'), 'retour au questionnaire');
+    await open(seed());
+    tab('profil'); await until(() => $('#pinf'), 'ligne Profil'); click('#pinf'); await until(() => $('#ib'), 'page depuis Profil');
+    click('#ib'); await until(() => $('#pacc'), 'retour Profil');
+    let sent = 0; win.eval('Cloud').sendCode = async () => { sent++; };
+    click('#pacc'); await until(() => $('#lin'), 'compte'); click('#lin'); await until(() => $('#lok'), 'case d’accord');
+    type('#li', 'test@exemple.fr'); $('#view form').requestSubmit(); await W(30);
+    ok(!sent && /Coche la case/.test(text('#lerr')), 'pas d’envoi sans accord');
+    click('#lok'); $('#view form').requestSubmit(); await until(() => sent === 1, 'code envoyé après accord');
+    ok(!!win.localStorage.getItem('palier.consent'), 'accord retenu');
+  });
+
   document.getElementById('out').textContent = JSON.stringify(results);
   document.title = 'fini';
 })();

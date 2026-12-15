@@ -83,7 +83,7 @@ function quiz() {
       <p class="mut small" style="margin-top:16px">C’est une estimation : le bilan la corrige selon ton poids réel. Enceinte, suivi médical ou antécédent de trouble alimentaire : vois d’abord un professionnel de santé.</p>`;
     next = edit ? 'Appliquer ce plan' : 'Commencer';
   }
-  view.innerHTML = `${bar}<form novalidate>${body}<div class="foot"><button class="btn">${next}</button>${back}</div>${!edit && !step ? '<button type="button" class="link" id="login0" style="width:100%;margin-top:8px">J’ai déjà un compte</button><button type="button" class="link" id="restore" style="width:100%">J’ai un fichier de sauvegarde</button>' : ''}</form>`;
+  view.innerHTML = `${bar}<form novalidate>${body}<div class="foot"><button class="btn">${next}</button>${back}</div>${!edit && !step ? '<button type="button" class="link" id="login0" style="width:100%;margin-top:8px">J’ai déjà un compte</button><button type="button" class="link" id="restore" style="width:100%">J’ai un fichier de sauvegarde</button><p style="text-align:center;margin-top:4px">' + infoLink() + '</p>' : ''}</form>`;
   const f = view.querySelector('form');
   const read = () => {
     new FormData(f).forEach((v, k) => { draft[k] = k === 'pace' ? +v : ['age', 'height', 'weight', 'target', 'bf'].includes(k) ? parse(v) : v; });
@@ -122,6 +122,7 @@ function quiz() {
   if (s === 'cible') live();
   if ($('#back')) $('#back').onclick = () => { if (step) { read(); step--; } else draft = null; render(); };
   if ($('#restore')) $('#restore').onclick = restore;
+  bindInfo();
   if ($('#login0')) $('#login0').onclick = () => { login = { step: 'email' }; render(); };
   f.oninput = e => { const x = view.querySelector('#e-' + e.target.name); if (x) x.textContent = ''; if (s === 'cible') live(); };
   f.onsubmit = e => {

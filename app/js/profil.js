@@ -21,11 +21,13 @@ function profil() {
     <section class="card list" id="prow" style="margin-top:24px">
       <button class="frow" id="preg"><span>Réglages<small>Pas automatiques${localStorage.getItem(APAS) ? ' activés' : ''}, thème de Noël${APP ? ', tour guidé' : ''}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pacc"><span>Compte et sauvegarde<small>${saveTxt}</small></span><b aria-hidden="true">›</b></button>
+      <button class="frow" id="pinf"><span>Vie privée et infos<small>Tes données, tes droits, les sources</small></span><b aria-hidden="true">›</b></button>
     </section>`;
   $('#edit').onclick = () => startEdit();
   $('#fopen').onclick = () => { fview = true; render(); };
   $('#preg').onclick = () => { pview = 'reglages'; render(); };
   $('#pacc').onclick = () => { pview = 'compte'; render(); };
+  $('#pinf').onclick = () => { info = true; render(); };
 }
 function reglages() {
   view.innerHTML = `${subHead('Réglages')}<section class="card"><label class="switch"><span><b>Pas automatiques</b><small>Sur iPhone : un Raccourci envoie tes pas de l’app Santé.</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? '<button class="link small" id="aset" style="padding:0">Revoir le mode d’emploi</button>' : ''}<div class="noelset"><b>Thème de Noël</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="Thème de Noël">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${l}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">Auto : du 1er décembre au 6 janvier.</p></section>${APP ? '<button class="btn ghost" id="tourb" style="margin-top:12px">Revoir le tour guidé</button>' : ''}`;
