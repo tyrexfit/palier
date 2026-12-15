@@ -55,7 +55,7 @@
     const F = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, v: .25 + Math.random() * .5, a: Math.random() * 6.3 }));
     const dark = matchMedia('(prefers-color-scheme: dark)');
     const draw = () => {
-      cx.clearRect(0, 0, W, H); cx.fillStyle = dark.matches ? 'rgba(255,255,255,.75)' : 'rgba(150,172,196,.55)';
+      cx.clearRect(0, 0, W, H); cx.fillStyle = dark.matches ? 'rgba(236,226,200,.55)' : 'rgba(168,130,58,.28)';
       for (const f of F) { f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * .3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
       raf = requestAnimationFrame(draw);
     };
