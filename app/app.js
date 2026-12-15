@@ -825,6 +825,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.session()) queueSync(0); });
   addEventListener('online', () => { if (Cloud.session()) queueSync(0); });
   let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (state && !draft && !login && !food && document.activeElement.tagName !== 'INPUT') render(false); } });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque retour dans l'app, appliquée dès qu'on n'est pas en train d'écrire
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+    let fresh = false;
+    const reload = () => { if (!fresh) return; const a = document.activeElement; if (a?.matches('input,textarea') || $('#dlg').open) return setTimeout(reload, 3000); location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; reload(); } });
+  }
   load(); render(); if (Cloud.session()) queueSync(0);
 })();
