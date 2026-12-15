@@ -367,7 +367,7 @@ const Calc = (() => {
   /* Ce que voient les amis : des scores de la semaine, jamais le poids ni les repas. */
   function friendStats(state, t) {
     const wk = monday(t), en = state.entries, c = counts(state, t), L = Array.from({ length: 7 }, (_, i) => addDays(wk, i)).filter(d => d <= t).map(d => en[d] || {});
-    return { wk, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.filter(e => e.x?.length).length, prot: L.filter(e => e.p >= state.plan.p).length,
+    return { wk, day: t, today: en[t]?.s || 0, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.filter(e => e.x?.length).length, prot: L.filter(e => e.p >= state.plan.p).length,
       weigh: L.filter(e => Number.isFinite(e.w)).length, streak: c.streakNow, nb: badges(state, t).filter(b => b.ok).length };
   }
   function sanitize(raw) {

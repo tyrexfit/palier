@@ -237,6 +237,6 @@ test('badges et stats des amis', () => {
   assert.ok(b.pas10k.ok && b.seance1.ok && b.record1.ok && b.prot7.ok); assert.equal(b.seance10.n, 2);
   assert.equal(C.monday('2026-12-16'), '2026-12-14'); assert.equal(C.monday('2026-12-14'), '2026-12-14'); assert.equal(C.monday('2026-12-20'), '2026-12-14');
   const f = C.friendStats(st, T);
-  assert.deepEqual({ ...f, nb: 0 }, { wk: '2026-12-14', steps: 24000, sessions: 1, prot: 3, weigh: 3, streak: 9, nb: 0 });
+  assert.deepEqual({ ...f, nb: 0 }, { wk: '2026-12-14', day: T, today: 6000, steps: 24000, sessions: 1, prot: 3, weigh: 3, streak: 9, nb: 0 });
   assert.ok(!('w' in f)); assert.equal(C.badges({ ...st, profile: { ...P, goal: 'recomp' } }, T).some(x => x.k === 'kg'), false);
 });

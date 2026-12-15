@@ -181,3 +181,9 @@ form[role=search]{display:flex;gap:8px;align-items:stretch}form[role=search] .q{
 .badge.ok .medal{filter:none;opacity:1;background:var(--wash);box-shadow:inset 0 0 0 2.5px var(--acc)}
 .badge.ok small{color:var(--acc);font-weight:600}
 .bar{display:block;width:70%;height:3px;border-radius:2px;background:var(--wash);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mut)}
+
+/* Défi de pas */
+.rank .frow{gap:12px}.rank .pos{flex:none;width:1.75em;text-align:center;font-size:1.25rem}.rank .who{flex:1;min-width:0;font-weight:600}.rank .who small{display:inline;color:var(--acc);font-weight:600}
+.rank .meter{display:block;margin-top:6px}.rank .you{background:linear-gradient(90deg,transparent,var(--wash) 30%,transparent)}
+.rank b small{display:inline;font-weight:400;color:var(--mut)}
+.code{font-size:2rem;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}

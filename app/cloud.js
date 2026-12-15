@@ -59,6 +59,17 @@ const Cloud = (() => {
       const rows = await call(`/rest/v1/palier_data?rev=eq.${rev}`, { method: 'PATCH', token: await token(), body: { data, rev: rev + 1, updated_at: new Date().toISOString() }, prefer: 'return=representation' });
       return Array.isArray(rows) && rows.length > 0;
     },
+    /* Amis : mon profil et ceux de mes amis (la règle du serveur ne renvoie rien d'autre). */
+    async friends() { return await call('/rest/v1/palier_friend_profile?select=user_id,name,code,stats', { token: await token() }) || []; },
+    async friendCreate(name, code, stats) {
+      try { await call('/rest/v1/palier_friend_profile', { method: 'POST', token: await token(), body: { name, code, stats }, prefer: 'return=minimal' }); return true; }
+      catch (e) { if (e.status === 409) return false; throw e; }
+    },
+    async friendStats(stats) { const s = session(); await call(`/rest/v1/palier_friend_profile?user_id=eq.${s.uid}`, { method: 'PATCH', token: await token(), body: { stats, updated_at: new Date().toISOString() }, prefer: 'return=minimal' }); },
+    async friendName(name) { const s = session(); await call(`/rest/v1/palier_friend_profile?user_id=eq.${s.uid}`, { method: 'PATCH', token: await token(), body: { name }, prefer: 'return=minimal' }); },
+    addFriend: async code => call('/rest/v1/rpc/add_friend', { method: 'POST', token: await token(), body: { friend_code: code } }),
+    removeFriend: async uid => call('/rest/v1/rpc/remove_friend', { method: 'POST', token: await token(), body: { friend: uid } }),
+    leaveFriends: async () => call('/rest/v1/rpc/leave_friends', { method: 'POST', token: await token(), body: {} }),
     async deleteAccount() { await call('/rest/v1/rpc/delete_me', { method: 'POST', token: await token(), body: {} }); write(AUTH, null); write(META, null); }
   };
 })();
