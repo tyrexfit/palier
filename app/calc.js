@@ -465,6 +465,7 @@ const Calc = (() => {
       recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g + (x.u || ''), 40),
       meals: uniq([...a.meals, ...b.meals], x => x.n, 50),
       recipes: uniq([...a.recipes, ...b.recipes], x => x.n.toLowerCase(), 50),
+      ...(a.exo || b.exo ? { exo: uniq([...a.exo || [], ...b.exo || []], x => norm(x.n), 200) } : {}),
       ...(a.tpl || b.tpl ? { tpl: uniq([...a.tpl || [], ...b.tpl || []], x => x.n.toLowerCase(), 30) } : {}),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
@@ -473,6 +474,16 @@ const Calc = (() => {
      Mode absent = répétitions : [répétitions, kg] (0 kg = poids du corps) ; 't' = durée : [secondes, kg] ; 'c' = cardio : [minutes, km] (0 km = pas noté). */
   const EX_LIM = { r: [[1, 100], [0, 500]], t: [[1, 3600], [0, 500]], c: [[1, 600], [0, 300]] };
   const exMode = m => m === 't' || m === 'c' ? m : 'r';
+  /* Muscles : p = travaillés surtout, s = travaillés aussi (une série compte 1 pour p, ½ pour s). */
+  const MUSCLES = ['pec', 'dos', 'epa', 'bic', 'tri', 'avb', 'qua', 'isc', 'fes', 'mol', 'abs'];
+  // Exercices créés ou précisés par l'utilisateur : [{ n, m, p: [muscles], s: [muscles] }].
+  function cleanExo(L) {
+    const mus = v => [...new Set((Array.isArray(v) ? v : []).filter(k => MUSCLES.includes(k)))];
+    const seen = new Set();
+    return (Array.isArray(L) ? L : []).map(o => { const n = String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), m = exMode(o?.m), p = m === 'c' ? [] : mus(o?.p);
+      return { n, ...(m === 'r' ? {} : { m }), p, s: m === 'c' ? [] : mus(o?.s).filter(k => !p.includes(k)) }; })
+      .filter(o => { const k = norm(o.n); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 200);
+  }
   function cleanEx(L) {
     const ok = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     return (Array.isArray(L) ? L : []).slice(0, 30).map(o => { const m = exMode(o?.m), [A, B] = EX_LIM[m];
@@ -585,6 +596,7 @@ const Calc = (() => {
       recents: cleanItems(raw.recents, 40),
       meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), ...([0, 1, 2, 3].includes(m?.m) ? { m: m.m } : {}), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
       recipes: (Array.isArray(raw.recipes) ? raw.recipes : []).slice(0, 50).map(cleanRecipe).filter(Boolean),
+      ...(Array.isArray(raw.exo) && raw.exo.length ? { exo: cleanExo(raw.exo) } : {}),
       ...(Array.isArray(raw.tpl) ? { tpl: cleanTpl(raw.tpl) } : {}), // absent tant que les séances types n'ont jamais été créées
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
@@ -592,6 +604,6 @@ const Calc = (() => {
     };
   }
 
-  return { e1rm, exMode, EX_LIM, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

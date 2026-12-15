@@ -106,8 +106,14 @@ async function scenario(name, fn) {
   await scenario('Séances types et deux séances le même jour', async () => {
     await open(seed());
     tab('seances'); await until(() => $('#tnew'), 'onglet Séances'); click('#tnew'); await until(() => $('#tn'), 'nouvelle séance type');
-    type('#tn', 'Push'); type('[data-tn="0"]', 'Dips'); click('[data-kp="0"]'); await until(() => /4 séries/.test(text('#view')), '4 séries');
-    click('#tadd'); await until(() => $('[data-tn="1"]'), 'deuxième exercice'); type('[data-tn="1"]', 'Pompes'); click('[data-up="1"]'); await until(() => $('[data-tn="0"]').value === 'Pompes', 'ordre changé');
+    type('#tn', 'Push'); click('#tadd'); await until(() => $('#pq'), 'liste d’exercices');
+    type('#pq', 'dips'); await until(() => $('[data-pk="0"]')?.textContent.startsWith('Dips'), 'recherche'); click('[data-pk="0"]');
+    type('#pq', 'pompes'); await until(() => $('[data-pk="0"]')?.textContent.startsWith('Pompes'), 'recherche 2'); click('[data-pk="0"]');
+    ok(/Ajouter 2 exercices/.test($('#pok').textContent), 'deux choisis'); click('#pok'); await until(() => $('[data-ti="1"]'), 'deux exercices ajoutés');
+    ok(!$('[data-tm]') && !$('[data-tn]') && /Dos · aussi Biceps/.test(text('[data-ti="0"]')) === false && /Pecs, Triceps · aussi Épaules/.test(text('[data-ti="0"]')), 'nom fixe et muscles affichés : ' + text('[data-ti="0"]'));
+    ok($('#tn').value === 'Push', 'le nom est gardé');
+    click('[data-kp="0"]'); await until(() => /4 séries/.test(text('#view')), '4 séries'); click('[data-kp="1"]'); await until(() => !/3 séries/.test(text('#view')), '4 séries partout');
+    click('[data-up="1"]'); await until(() => $('[data-ti="0"] .exn2 b').textContent === 'Pompes', 'ordre changé');
     submit(); await until(() => $('[data-go="0"]'), 'séance type créée');
     ok(JSON.stringify(win.eval('state.tpl')) === JSON.stringify([{ n: 'Push', ex: [{ n: 'Pompes', k: 4 }, { n: 'Dips', k: 4 }] }]), 'séance type gardée : ' + JSON.stringify(win.eval('state.tpl')));
     click('[data-go="0"]'); await until(() => $('[data-r="1.3"]'), 'séance lancée avec 4 séries de dips');
@@ -142,6 +148,22 @@ async function scenario(name, fn) {
     submit(); await until(() => $('[data-go="0"]'), 'séance enregistrée');
     ok(JSON.stringify(win.eval('state.entries')[win.eval('today()')].x) === JSON.stringify([{ n: 'Développé couché', s: [[9, 60]] }, { n: 'Gainage', m: 't', s: [[65, 0]] }]), 'enregistré : ' + JSON.stringify(win.eval('state.entries')[win.eval('today()')].x));
     click('#xall'); await until(() => $('[data-xn]'), 'mes exercices'); ok(/Record : 1 min 5 s/.test(text('#view')), 'record du gainage en durée : ' + text('#view'));
+    click([...$$('[data-xn]')].find(b => b.textContent.startsWith('Développé couché'))); await until(() => $('#xmus'), 'fiche du développé couché'); ok(/Pecs · aussi Triceps, Épaules/.test(text('#view')), 'muscles affichés');
+    click('#fb'); await until(() => $('#fb') && !$('#xmus'), 'retour'); click('#fb'); await until(() => $('#gfree'), 'Séances');
+    click('#gfree'); await until(() => $('#pq'), 'séance libre : liste d’exercices');
+    click('[data-pg="dos"]'); await until(() => $('[data-pg="dos"]').getAttribute('aria-pressed') === 'true', 'groupe Dos'); ok(/Tractions/.test(text('#pl')) && /Le travaillent aussi/.test(text('#view')), 'exercices du dos');
+    click('#pmk'); await until(() => $('#mn'), 'créer un exercice'); submit(); await until(() => /Donne un nom/.test(text('#me')), 'nom demandé');
+    type('#mn', 'Développé couché'); submit(); await until(() => /existe déjà/.test(text('#me')), 'doublon refusé');
+    type('#mn', 'Pompes diamant'); submit(); await until(() => /au moins un muscle/.test(text('#me')), 'muscle demandé');
+    click('[data-mp="tri"]'); await until(() => $('[data-mp="tri"]').getAttribute('aria-pressed') === 'true', 'triceps'); click('[data-ms="pec"]'); await until(() => $('[data-ms="pec"]')?.getAttribute('aria-pressed') === 'true', 'pecs aussi');
+    submit(); await until(() => $('#pok') && !$('.pkfoot').hidden, 'retour à la liste, exercice choisi');
+    ok(JSON.stringify(win.eval('state.exo')) === JSON.stringify([{ n: 'Pompes diamant', p: ['tri'], s: ['pec'] }]), 'exercice gardé : ' + JSON.stringify(win.eval('state.exo')));
+    click('#pok'); await until(() => $('[data-j="0"] .exn2 b')?.textContent === 'Pompes diamant', 'ajouté à la séance');
+    ok(/Triceps · aussi Pecs/.test(text('[data-j="0"]')) && !$('[data-md]') && !$('[data-n]'), 'muscles sous le nom, pas de choix de type');
+    win.eval("gym.ex.push({ n: 'Pompes archer', old: null, s: [[NaN, NaN]] }); render(false)"); await until(() => $('[data-mk="1"]'), 'exercice inconnu : Préciser');
+    click('[data-mk="1"]'); await until(() => $('[data-mm="t"]'), 'type proposé (jamais fait)'); click('[data-mm="t"]'); await until(() => /secondes/.test(text('#view')), 'exemple du type');
+    click('[data-mp="abs"]'); await until(() => $('[data-mp="abs"]').getAttribute('aria-pressed') === 'true', 'abdos'); submit();
+    await until(() => $('[data-j="1"]') && /Abdos/.test(text('[data-j="1"]')), 'retour à la séance'); ok(win.eval('gym.ex[1].m') === 't' && /Sec/.test(text('[data-j="1"]')), 'le type choisi s’applique');
   });
 
   await scenario('Mesures, Bilan et Profil s’affichent', async () => {

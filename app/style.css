@@ -250,3 +250,8 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .tpe{margin-top:4px}.tpe .row{gap:4px;align-items:center}.step span{min-width:5.5em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .set2 .field.stf{display:flex;align-items:center;padding:0;gap:0}.stf input{flex:1;padding:0;font-size:1rem}.st{flex:none;width:26px;min-height:44px;font-size:1.125rem;color:var(--mut)}.st:active{color:var(--acc)}
 .exo .exwhy{margin:6px 2px 0;line-height:1.35;color:var(--acc);font-weight:600}.exo .msel{margin:8px 0 2px}
+.chips.pkg{flex-wrap:nowrap;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}.chips.pkg::-webkit-scrollbar{display:none}.chips.pkg button{flex:none}
+.pkr b{min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--mut);font-size:1rem}.pkr[aria-pressed=true] b{background:var(--acc);color:var(--on)}.pkr:disabled{opacity:.5}
+.pkfoot{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));margin-top:16px;padding-top:8px}.pkfoot .btn{box-shadow:0 6px 20px rgb(0 0 0/.25)}
+.exmus{gap:12px;margin:-4px 0 12px}.exmus p{margin:0}
+.exh{gap:8px;align-items:flex-start;margin-bottom:6px}.exn2{flex:1;min-width:0;padding:6px 2px 0}.exn2 b{display:block;font-size:1.0625rem;line-height:1.3}.exn2 small{display:block;color:var(--mut);font-size:.8125rem;margin-top:2px;line-height:1.35}.exn2 .link{font-size:inherit;min-height:0;padding:0}

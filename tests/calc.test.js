@@ -249,6 +249,12 @@ test('séances : nettoyage et dernière fois', () => {
   assert.equal(C.lastEx(e2, 'Squat', '2026-12-05'), null);
   assert.deepEqual(C.lastEx(e2, 'Squat', '2026-12-05', 99).s, [[2, 115]]);
   assert.deepEqual(C.setSessions({ w: 90, x: [], xt: 'Push' }, []), { w: 90 });
+  // exercices perso et leurs muscles
+  assert.deepEqual(C.cleanExo([{ n: ' Pompes  diamant ', p: ['tri', 'zz', 'tri'], s: ['pec', 'tri'] }, { n: 'pompes diamant', p: ['pec'] }, { n: 'Footing', m: 'c', p: ['qua'] }, { n: '' }]),
+    [{ n: 'Pompes diamant', p: ['tri'], s: ['pec'] }, { n: 'Footing', m: 'c', p: [], s: [] }]);
+  const S = exo => C.sanitize({ app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), entries: { [T]: { w: 94 } }, exo });
+  assert.deepEqual(C.merge(S([{ n: 'A', p: ['pec'] }]), S([{ n: 'a', p: ['dos'] }, { n: 'B' }])).exo?.map(o => o.n + o.p), ['Apec', 'B']);
+  assert.equal(S([]).exo, undefined);
   // durée et cardio
   assert.deepEqual(C.cleanEx([{ n: 'Gainage', m: 't', s: [[90, 0], [4000, 0], [45.4, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2], [0, 3], [700, 1]] }, { n: 'Dips', m: 'zz', s: [[150, 0]] }]),
     [{ n: 'Gainage', m: 't', s: [[90, 0], [45, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2]] }]);
@@ -352,4 +358,20 @@ test('recettes maison', () => {
   const a = C.sanitize({ ...st, recipes: [r, { n: 'x' }] }), b = C.sanitize({ ...st, recipes: [{ ...r, n: 'PÂTES BOLO' }, { ...r, n: 'Chili' }] });
   assert.equal(a.recipes.length, 1); assert.deepEqual(C.merge(a, b).recipes.map(x => x.n), ['Pâtes bolo', 'Chili']);
   assert.deepEqual(C.sanitize(st).recipes, []);
+});
+
+test('liste d’exercices : noms uniques, muscles connus', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../app/js/seances.js'), 'utf8');
+  const L = new Function(src.match(/const EXO_LIST = `[^`]+`[^\n]+/)[0] + '; return EXO_LIST;')();
+  assert.ok(L.length >= 90);
+  const seen = new Map();
+  for (const o of L) {
+    assert.ok(['r', 't', 'c'].includes(o.m), o.fr);
+    assert.ok(o.m === 'c' ? !o.p.length && !o.s.length : o.p.length > 0, 'muscles de ' + o.fr);
+    for (const k of [...o.p, ...o.s]) assert.ok(C.MUSCLES.includes(k), o.fr + ' : ' + k);
+    assert.ok(!o.s.some(k => o.p.includes(k)), o.fr);
+    for (const n of new Set([C.norm(o.fr), C.norm(o.en)])) { assert.ok(!seen.has(n), 'doublon : ' + n + ' / ' + seen.get(n)); seen.set(n, o.fr); }
+  }
+  // les noms proposés avant la liste restent reconnus
+  for (const n of ['Développé couché', 'Développé incliné haltères', 'Tirage vertical', 'Curl biceps', 'Extension triceps poulie', 'Mollets debout', 'Gainage', 'Course', 'Rameur', 'Marche inclinée', 'Plank', 'Running', 'Rowing machine']) assert.ok(seen.has(C.norm(n)), n);
 });
