@@ -19,5 +19,8 @@ if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque r
   if (m) { try { localStorage.setItem(INV, m[1].toUpperCase()); } catch {} history.replaceState(null, '', location.pathname + location.search); }
 }
 noelApply();
-load(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
-setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
+langLoad().then(() => { // la langue d'abord, pour que le premier écran soit dans la bonne langue
+  tStatic();
+  load(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
+  setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
+});

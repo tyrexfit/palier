@@ -31,7 +31,7 @@ function seed(extra = {}) {
   return { v: 1, app: 'palier', profile: { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'debutant', target: 85, pace: 0.5, daily: 'assis', sports: [{ s: 'muscu', n: 3, d: 60 }] },
     entries, planDate: ago(21), plan: { kcal: 2300, rate: -0.5, p: 160, f: 70, c: 250, steps: 8000, tdee: 2800, cv: 0, weeks: 20 }, ...extra };
 }
-async function open(data, flags = { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non' }) {
+async function open(data, flags = { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non', 'palier.lang': 'fr', 'palier.units': 'metric' }) {
   localStorage.clear(); sessionStorage.clear();
   if (data) localStorage.setItem('palier.v1', JSON.stringify(data));
   for (const [k, v] of Object.entries(flags)) localStorage.setItem(k, v);
@@ -51,7 +51,7 @@ async function scenario(name, fn) {
 
 (async () => {
   await scenario('questionnaire complet jusqu’au plan', async () => {
-    await open(null, { 'palier.installhint': '1', 'palier.noel': 'non' });
+    await open(null, { 'palier.installhint': '1', 'palier.noel': 'non', 'palier.lang': 'fr', 'palier.units': 'metric' });
     ok(/objectif/.test(text('h1')), 'titre objectif');
     click('[name=goal][value=perte]'); submit();
     await until(() => $('#f-age'), 'étape toi');
@@ -140,7 +140,7 @@ async function scenario(name, fn) {
   });
 
   await scenario('Navigateur : Ty propose d’installer l’app', async () => {
-    await open(seed(), { 'palier.noel': 'non' });
+    await open(seed(), { 'palier.noel': 'non', 'palier.lang': 'fr', 'palier.units': 'metric' });
     await until(() => $('#tour .bubble')?.textContent, 'bulle de Ty', 3000);
     ok(/Installe/.test(text('#tour .bubble')), 'message d’installation');
     click('#tnext'); await W(50);
@@ -233,7 +233,7 @@ async function scenario(name, fn) {
   });
 
   await scenario('Sauvegarde proposée, jamais imposée', async () => {
-    await open(null, { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non' });
+    await open(null, { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non', 'palier.lang': 'fr', 'palier.units': 'metric' });
     click('[name=goal][value=perte]'); submit();
     await until(() => $('#f-age'), 'étape toi');
     click('[name=sex][value=h]'); type('#f-age', '21'); type('#f-height', '177'); type('#f-weight', '102'); click('#nobf'); submit();

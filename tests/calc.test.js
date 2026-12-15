@@ -134,6 +134,18 @@ test('table d’aliments : valeurs plausibles, courants présents', () => {
   assert.deepEqual(C.portions('Oeuf dur')[1], ['2 œufs', 110]); assert.deepEqual(C.portions('Inconnu'), []);
   for (const [n, k, p] of F) assert.ok(k >= 0 && k <= 900 && p >= 0 && p <= 100 && p * 4 <= k * 1.25 + 12, `${n} ${k} ${p}`);
 });
+const FE = require('../app/foods-en.js'), IXE = C.foodIndex(FE, Object.keys(C.COMMON_EN)), firstE = q => C.searchFoods(IXE, q)[0]?.n;
+test('table anglaise (USDA) : valeurs plausibles, courants présents, portions', () => {
+  const names = new Set(FE.map(f => f[0]));
+  assert.ok(FE.length > 7000);
+  for (const n of Object.keys(C.COMMON_EN)) assert.ok(names.has(n), n);
+  for (const [n, k, p] of FE) assert.ok(k >= 0 && k <= 902 && p >= 0 && p <= 100, `${n} ${k} ${p}`);
+  for (const n of Object.keys(C.COMMON_EN)) for (const [l, g] of C.portions(n)) assert.ok(/^(\d|1\/)/.test(l) && g >= 5 && g <= 300, `${n} : ${l} ${g}`);
+});
+test('recherche en anglais : le bon aliment en premier', () => {
+  for (const [q, n] of [['rice', 'Rice, white'], ['chicken breast', 'Chicken, broilers or fryers, breast, meat only, cooked'], ['eggs', 'Egg, whole'], ['banana', 'Bananas, raw'], ['ground beef', 'Beef, ground, 90%'], ['oats', 'Oats'], ['greek yogurt', 'Yogurt, Greek'], ['olive oil', 'Oil, olive']])
+    assert.ok(firstE(q)?.startsWith(n), `${q} → ${firstE(q)}`);
+});
 test('recherche : le bon aliment en premier', () => {
   for (const [q, n] of [['riz', 'Riz blanc, cuit'], ['pâtes', 'Pâtes'], ['poulet', 'Poulet, filet sans peau grillé'], ['œufs', 'Oeuf'], ['steak haché', 'Boeuf, steak haché 5% MG cuit'], ['huile d’olive', 'Huile d'], ['pommes de terre', 'Pomme de terre, bouillie'], ['pomme', 'Pomme'], ['BANANES', 'Banane, chair']])
     assert.ok(first(q)?.startsWith(n), `${q} -> ${first(q)}`);
@@ -223,8 +235,9 @@ test('millilitres : gardés, et boissons reconnues', () => {
 });
 
 test('séances : nettoyage et dernière fois', () => {
-  const x = C.cleanEx([{ n: '  Squat ', s: [[8, 60], [8.4, 62.6], [0, 50], [5, 900], 'x'] }, { n: '', s: [[5, 5]] }, { n: 'Dips', s: [] }]);
-  assert.deepEqual(x, [{ n: 'Squat', s: [[8, 60], [8, 62.5]] }]);
+  const x = C.cleanEx([{ n: '  Squat ', s: [[8, 60], [8.4, 62.604], [0, 50], [5, 900], 'x'] }, { n: '', s: [[5, 5]] }, { n: 'Dips', s: [] }]);
+  assert.deepEqual(x, [{ n: 'Squat', s: [[8, 60], [8, 62.6]] }]);
+  assert.equal(Math.round(C.cleanEx([{ n: 'Squat', s: [[5, 45 / 2.2046226]] }])[0].s[0][1] * 2.2046226 * 10) / 10, 45); // 45 lb
   const en = { '2026-12-01': { x: [{ n: 'Squat', s: [[5, 80]] }] }, '2026-12-03': { x: [{ n: 'squat', s: [[6, 82.5]] }] }, '2026-12-05': { x: [{ n: 'Squat', s: [[1, 100]] }] } };
   assert.deepEqual(C.lastEx(en, 'Squat', '2026-12-05'), { d: '2026-12-03', s: [[6, 82.5]] });
   assert.equal(C.lastEx(en, 'Tractions', '2026-12-05'), null);

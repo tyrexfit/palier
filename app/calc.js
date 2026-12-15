@@ -107,21 +107,21 @@ const Calc = (() => {
     const e = {};
     const within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
     if (!within(p.age, 18, 90)) e.age = 'Entre un âge de 18 à 90 ans.';
-    if (!within(p.height, 130, 220)) e.height = 'Entre une taille de 130 à 220 cm.';
-    if (!within(weight, 35, 300)) e.weight = 'Entre un poids de 35 à 300 kg.';
+    if (!within(p.height, 130, 220)) e.height = ['Entre une taille de {h1} à {h2}.', { h1: 130, h2: 220 }];
+    if (!within(weight, 35, 300)) e.weight = ['Entre un poids de {w1} à {w2}.', { w1: 35, w2: 300 }];
     if (p.bf != null && !within(p.bf, 4, 60)) e.bf = 'Entre un pourcentage de 4 à 60, ou coche « Je ne sais pas ».';
     if (Object.keys(e).length) return e;
     if (p.goal === 'recomp') return e;
-    if (!within(p.target, 35, 300)) e.target = 'Entre un poids de 35 à 300 kg.';
+    if (!within(p.target, 35, 300)) e.target = ['Entre un poids de {w1} à {w2}.', { w1: 35, w2: 300 }];
     else if (p.goal === 'perte' && p.target >= weight) e.target = 'Pour une perte, vise moins que ton poids actuel.';
     else if (p.goal === 'prise' && p.target <= weight) e.target = 'Pour une prise, vise plus que ton poids actuel.';
     else if (p.goal === 'perte' && bmi(p.target, p.height) < 18.5)
-      e.target = `Trop bas pour ta taille. Le minimum accepté est ${fr(Math.ceil(18.5 * (p.height / 100) ** 2 * 10) / 10)} kg.`;
+      e.target = ['Trop bas pour ta taille. Le minimum accepté est {w}.', { w: Math.ceil(18.5 * (p.height / 100) ** 2 * 10) / 10 }];
     else if (p.goal === 'perte' && p.bf && p.target < leanMin(p, weight))
-      e.target = `Trop bas : il te resterait trop peu de masse grasse. Vise au moins ${fr(leanMin(p, weight))} kg.`;
+      e.target = ['Trop bas : il te resterait trop peu de masse grasse. Vise au moins {w}.', { w: Math.round(leanMin(p, weight) * 10) / 10 }];
     const z = paceZones(p, weight);
     if (!within(p.pace, 0.05, 5)) e.pace = 'Choisis un rythme.';
-    else if (p.pace > z.max + 1e-9) e.pace = `Trop rapide pour toi. Reste à ${fr(z.max, 2)} kg par semaine ou moins.`;
+    else if (p.pace > z.max + 1e-9) e.pace = ['Trop rapide pour toi. Reste à {r} par semaine ou moins.', { r: z.max }];
     return e;
   }
 
@@ -272,7 +272,75 @@ const Calc = (() => {
     "Miel": [["1 c. à café",  7], ["1 c. à soupe",  20]],
     "Chocolat noir 70 % de cacao environ, de dégustation, tablette": [["1 carré",  10]]
   };
-  const portions = n => COMMON[n] || [];
+  /* Même chose pour la table anglaise (USDA), avec des portions à l'américaine. */
+  const COMMON_EN = {
+    "Rice, white, long-grain, regular, enriched, cooked": [["1 cup", 158], ["1/2 cup", 79]],
+    "Rice, brown, long-grain, cooked": [["1 cup", 195], ["1/2 cup", 98]],
+    "Pasta, cooked, enriched, without added salt": [["1 cup", 140], ["1 plate", 220]],
+    "Pasta, whole-wheat, cooked": [["1 cup", 140], ["1 plate", 220]],
+    "Oats": [["1/2 cup dry", 40], ["1 cup dry", 80]],
+    "Bread, white, commercially prepared (includes soft bread crumbs)": [["1 slice", 25]],
+    "Bread, whole-wheat, commercially prepared": [["1 slice", 32]],
+    "Tortillas, ready-to-bake or -fry, flour, refrigerated": [["1 tortilla (8 in)", 49]],
+    "Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)": [["1 bagel", 105]],
+    "Apples, raw, with skin": [["1 apple", 180]],
+    "Bananas, raw": [["1 banana", 118]],
+    "Oranges, raw, all commercial varieties": [["1 orange", 140]],
+    "Strawberries, raw": [["1 cup", 150]],
+    "Blueberries, raw": [["1 cup", 148]],
+    "Avocados, raw, all commercial varieties": [["1/2 avocado", 75]],
+    "Potatoes, baked, flesh and skin, without salt": [["1 potato", 170]],
+    "Potatoes, boiled, cooked without skin, flesh, without salt": [["1 potato", 135]],
+    "Sweet potato, cooked, baked in skin, flesh, without salt": [["1 sweet potato", 115]],
+    "Broccoli, cooked, boiled, drained, without salt": [["1 cup", 156]],
+    "Broccoli, raw": [["1 cup", 91]],
+    "Carrots, raw": [["1 carrot", 61]],
+    "Tomatoes, red, ripe, raw, year round average": [["1 tomato", 123]],
+    "Spinach, raw": [["1 cup", 30]],
+    "Lettuce, cos or romaine, raw": [["1 cup", 47]],
+    "Chicken, broilers or fryers, breast, meat only, cooked, roasted": [["1 breast", 140], ["4 oz", 113]],
+    "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw": [["1 breast", 175]],
+    "Chicken, broilers or fryers, thigh, meat only, cooked, roasted": [["1 thigh", 70]],
+    "Turkey, Ground, cooked": [["4 oz", 113]],
+    "Beef, ground, 90% lean meat / 10% fat, patty, cooked, broiled": [["1 patty", 85], ["4 oz", 113]],
+    "Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled": [["1 patty", 85], ["4 oz", 113]],
+    "Beef, ground, 90% lean meat / 10% fat, raw": [["4 oz", 113]],
+    "Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted": [["4 oz", 113]],
+    "Pork, cured, bacon, cooked, microwaved": [["1 slice", 8], ["3 slices", 24]],
+    "Ham, sliced, regular (approximately 11% fat)": [["1 slice", 28]],
+    "Egg, whole, cooked, hard-boiled": [["1 egg", 50], ["2 eggs", 100], ["3 eggs", 150]],
+    "Egg, whole, cooked, fried": [["1 egg", 46], ["2 eggs", 92], ["3 eggs", 138]],
+    "Egg, whole, raw, fresh": [["1 egg", 50], ["2 eggs", 100], ["3 eggs", 150]],
+    "Egg, whole, cooked, scrambled": [["2 eggs", 122], ["3 eggs", 183]],
+    "Egg, white, raw, fresh": [["1 egg white", 33], ["1 cup", 243]],
+    "Fish, salmon, Atlantic, farmed, cooked, dry heat": [["1 fillet", 150], ["4 oz", 113]],
+    "Fish, salmon, Atlantic, farmed, raw": [["1 fillet", 170]],
+    "Fish, tuna, light, canned in water, drained solids": [["1 can", 142]],
+    "Fish, cod, Atlantic, cooked, dry heat": [["1 fillet", 150]],
+    "Crustaceans, shrimp, cooked": [["4 oz", 113]],
+    "Beans, black, mature seeds, cooked, boiled, without salt": [["1 cup", 172], ["1/2 cup", 86]],
+    "Lentils, mature seeds, cooked, boiled, without salt": [["1 cup", 198], ["1/2 cup", 99]],
+    "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids": [["1/2 cup", 82]],
+    "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)": [["1/2 block", 200], ["3 oz", 85]],
+    "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D": [["1 cup", 244]],
+    "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)": [["1 cup", 245]],
+    "Milk, whole, 3.25% milkfat, with added vitamin D": [["1 cup", 244]],
+    "Yogurt, Greek, plain, nonfat": [["1 container", 170], ["1 cup", 245]],
+    "Yogurt, plain, whole milk": [["1 container", 170], ["1 cup", 245]],
+    "Cheese, cottage, lowfat, 2% milkfat": [["1/2 cup", 113], ["1 cup", 226]],
+    "Cheese, cheddar": [["1 slice", 28], ["1 oz", 28]],
+    "Cheese, mozzarella, whole milk": [["1 oz", 28]],
+    "Cheese, parmesan, grated": [["1 tbsp", 5]],
+    "Oil, olive, salad or cooking": [["1 tbsp", 14], ["1 tsp", 5]],
+    "Butter, salted": [["1 tbsp", 14], ["1 pat", 5]],
+    "Peanut butter, smooth style, without salt": [["1 tbsp", 16], ["2 tbsp", 32]],
+    "Nuts, almonds": [["1 handful (1 oz)", 28]],
+    "Peanuts, all types, dry-roasted, without salt": [["1 handful (1 oz)", 28]],
+    "Honey": [["1 tsp", 7], ["1 tbsp", 21]],
+    "Chocolate, dark, 70-85% cacao solids": [["1 square", 10]],
+    "Beverages, Protein powder whey based": [["1 scoop", 30]]
+  };
+  const portions = n => COMMON[n] || COMMON_EN[n] || [];
 
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
@@ -295,10 +363,10 @@ const Calc = (() => {
     return out.sort((a, b) => b[0] - a[0] || a[1].n.length - b[1].n.length).slice(0, limit).map(x => x[1]);
   }
   /* Produit Open Food Facts -> item, ou null si les valeurs manquent ou sont impossibles. */
-  function offItem(h) {
+  function offItem(h, l = 'fr') {
     const x = h?.nutriments || {}, n100 = k => typeof x[k] === 'number' && isFinite(x[k]) ? x[k] : null;
     const kj = n100('energy-kj_100g'), k = n100('energy-kcal_100g') ?? (kj === null ? null : kj / 4.184), p = n100('proteins_100g');
-    const name = String(h?.product_name_fr || h?.product_name || '').trim().slice(0, 90);
+    const name = String(h?.['product_name_' + l] || h?.product_name || '').trim().slice(0, 90);
     if (!name || k === null || p === null || k < 0 || k > 905 || p < 0 || p > 100 || p * 4 > k * 1.2 + 10) return null;
     const c = n100('carbohydrates_100g'), f = n100('fat_100g');
     const est = c === null || f === null ? null : c * 4 + p * 4 + f * 9;
@@ -403,7 +471,7 @@ const Calc = (() => {
   function cleanEx(L) {
     const ok = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     return (Array.isArray(L) ? L : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
-      s: (Array.isArray(o?.s) ? o.s : []).filter(z => Array.isArray(z) && ok(z[0], 1, 100) && ok(z[1], 0, 500)).slice(0, 20).map(([r, k]) => [Math.round(r), Math.round(k * 4) / 4]) }))
+      s: (Array.isArray(o?.s) ? o.s : []).filter(z => Array.isArray(z) && ok(z[0], 1, 100) && ok(z[1], 0, 500)).slice(0, 20).map(([r, k]) => [Math.round(r), Math.round(k * 100) / 100]) }))
       .filter(o => o.n && o.s.length);
   }
   /* Dernière fois qu'un exercice a été fait, avant le jour donné. */
@@ -503,6 +571,6 @@ const Calc = (() => {
     };
   }
 
-  return { portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
