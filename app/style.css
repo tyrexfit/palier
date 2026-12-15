@@ -231,16 +231,11 @@ body.touring{overflow:hidden}
 .sprow{margin-top:10px;padding:12px 14px}.sprow .pair{margin-top:8px}.sprow label{font-size:.875rem;color:var(--mut)}
 #spc button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 
-/* Thème de Noël : rouge houx, vert sapin, or et blanc neige. Barre d'onglets rouge, bandeau rouge et or en haut. */
-:root.noel{--bg:#fcf7ef;--card:#fff;--line:#eee2d0;--acc:#0e6b3a;--on:#fff;--wash:#e3f1e7;--mut:#5e625c;--red:#b5172a;--red2:#8e1020;--gold:#e8b83a}
-@media(prefers-color-scheme:dark){:root.noel{--bg:#0c2117;--card:#14301f;--line:#22472f;--acc:#f0c654;--on:#231803;--wash:#1d3d28;--mut:#a9bcae;--ink:#f6f1e6;--red:#a3192a;--red2:#7c0f1d;--gold:#f0c654}}
+/* Thème de Noël, version sobre : vert sapin profond, blanc cassé, touches dorées. Le vert reste l'accent, sans rouge (réservé à « À améliorer »). */
+:root.noel{--bg:#f6f4ee;--card:#fffefb;--line:#e5e0d4;--acc:#1e5a3e;--on:#fff;--wash:#e7eee8;--mut:#5b645f;--gold:#a8823a}
+@media(prefers-color-scheme:dark){:root.noel{--bg:#0b1511;--card:#13201a;--line:#22322a;--acc:#94cfaa;--on:#0b1511;--wash:#1b2e24;--mut:#a4b1aa;--ink:#eef2ee;--gold:#d2b26b}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.noel main{position:relative;z-index:1}
-.noel body::before{content:"";position:fixed;inset:0 0 auto;height:calc(6px + env(safe-area-inset-top));background:var(--red);border-bottom:3px solid var(--gold);z-index:3}
-.noel h2{color:var(--red)}
-@media(prefers-color-scheme:dark){.noel h2{color:var(--gold)}}
-.noel nav{z-index:2;background:linear-gradient(var(--red),var(--red2));border-top:3px solid var(--gold)}
-.noel nav button{color:rgba(255,255,255,.9)}
-.noel nav [aria-current]{color:#fff;background:rgba(255,255,255,.14)}
-.noel nav [aria-current] svg{stroke:var(--gold)}
+.noel main{position:relative;z-index:1}.noel nav{z-index:2;border-top-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.noel h1::after{content:"";display:block;width:28px;height:2px;border-radius:1px;background:var(--gold);margin-top:8px;opacity:.8}
+.noel .row h1::after,.noel .day h1::after,.noel .verdict h1::after{display:none}
 .noelset{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
