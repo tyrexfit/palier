@@ -70,7 +70,7 @@
     { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter TyFit. Ça prend une minute.' },
     { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
     { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
-    { tab: 'repas', t: '.left', say: 'Ici, tu notes ce que tu manges. Je te dis combien de calories et de protéines il te reste.' },
+    { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },
     { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
     { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids, tes mensurations et tes séances de sport, avec tes charges de la dernière fois à côté.' },
     { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
@@ -444,15 +444,14 @@
     const bar = (v, g) => `<div class="meter"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
     const of = m => all.filter(x => x.it.m === m), rest = all.filter(x => x.it.m === undefined);
     const rows = L => L.map(x => foodRow(x.it, `data-i="${x.i}"`)).join(''), now = (h => h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 3 : 2)(new Date().getHours()), favs = state.meals || [], favOf = m => favs.map((f, j) => ({ f, j })).filter(x => (x.f.m ?? now) === m).slice(0, 6);
-    view.innerHTML = `${dayNav()}<section class="left"><p class="mut">${left >= 0 ? 'Il te reste' : 'Au-dessus de ton objectif'}</p><div class="hero">${nf(Math.abs(left))} <small>kcal</small></div>${bar(tot.k, pl.kcal)}
-        <div class="row between small"><span>${nf(tot.k)} sur ${nf(pl.kcal)} kcal</span></div>${bar(tot.p, pl.p)}<div class="row between small"><span>${nf(tot.p)} sur ${pl.p} g de protéines</span><span class="mut">${pLeft > 0 ? `encore ${nf(pLeft)} g` : 'objectif atteint'}</span></div>
-        <div class="mac2">${[['Glucides', tot.c, pl.c], ['Lipides', tot.f, pl.f]].map(([l, v, g]) => `<div>${bar(v, g)}<p class="small">${l} : ${nf(v)} sur ${g} g</p></div>`).join('')}</div>
-        ${tot.nc ? `<p class="small mut" style="margin-top:6px">${tot.nc} aliment${tot.nc > 1 ? 's' : ''} sans glucides ou lipides connus : modifie-le${tot.nc > 1 ? 's' : ''} pour les ajouter.</p>` : ''}</section>
+    view.innerHTML = `${dayNav()}${sumCards(tot, pl)}`
+      + `
       ${SLOTS.map((n, m) => { const L = of(m), y = prev.filter(x => x.m === m), k = Calc.foodTotal(L.map(x => x.it)).k;
         return `<section class="card slot" data-slot="${m}"><button class="shead" data-add="${m}" aria-label="Ajouter ${TO[m]}"><span><b>${n}</b>${L.length ? `<small>${nf(k)} kcal</small>` : ''}</span><i class="plus" aria-hidden="true">+</i></button>${rows(L)}${
           L.length ? `<button class="link small" data-keep="${m}">Enregistrer en favori</button>` : `${y.length ? `<button class="link small" data-yest="${m}">Comme la veille (${nf(Calc.foodTotal(y).k)} kcal)</button>` : ''}${favOf(m).length ? `<div class="chips favs">${favOf(m).map(({ f, j }) => `<button data-fav="${j}" data-fm="${m}" aria-label="Ajouter le favori ${esc(f.n)}"><span aria-hidden="true">★</span> ${esc(f.n)}</button>`).join('')}</div>` : ''}`}</section>`; }).join('')}
       ${rest.length ? `<section class="card slot"><div class="shead"><span><b>Autres</b></span></div>${rows(rest)}</section>` : ''}
       <button class="btn link" id="tot" style="background:none">Noter juste un total</button>`;
+    $('#mswap').onclick = () => { try { localStorage.getItem(MACMODE) ? localStorage.removeItem(MACMODE) : localStorage.setItem(MACMODE, 'reste'); } catch { /* stockage plein */ } render(false); };
     bindNav();
     const open = f => { food = f; render(); }, list = all.map(x => x.it);
     view.querySelectorAll('[data-add]').forEach(b => b.onclick = () => open({ v: 'search', q: '', m: +b.dataset.add }));
@@ -463,6 +462,20 @@
     $('#tot').onclick = () => { const h = new Date().getHours(); open({ v: 'item', own: true, it: { n: 'Repas', g: null, k: NaN, p: NaN }, m: h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 3 : 2 }); };
   }
   const qty = it => `${num1(it.g)} ${it.u || 'g'}`;
+  /* Haut de Repas : carte Calories, puis carte Glucides / Lipides / Protéines.
+     ⇄ alterne entre « mangé / objectif » et « reste à manger » (choix mémorisé). */
+  const MACMODE = 'palier.macmode';
+  function sumCards(tot, pl) {
+    const rest = localStorage.getItem(MACMODE) === 'reste', left = pl.kcal - tot.k;
+    const bar = (v, g) => `<div class="meter${v > g * 1.05 ? ' over' : ''}"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
+    const col = ([l, v, g]) => { const d = g - v;
+      return `<div><p class="lab">${l}</p><p class="val">${rest ? `<b>${nf(Math.abs(d))} g</b> <span>${d >= 0 ? 'restants' : 'en trop'}</span>` : `<b>${nf(v)} g</b> <span>/ ${nf(g)}</span>`}</p>${bar(v, g)}</div>`; };
+    return `<section class="card sum"><p class="lab">Calories</p><div class="row between"><p class="val big2"><b>${nf(tot.k)} kcal</b> <span>/ ${nf(pl.kcal)}</span></p>
+        <p class="val"><b>${nf(Math.abs(left))}</b> <span>${left >= 0 ? 'restantes' : 'en trop'}</span></p></div>${bar(tot.k, pl.kcal)}</section>
+      <section class="card sum mac3"><button class="swap" id="mswap" aria-pressed="${rest}" aria-label="${rest ? 'Afficher ce que j’ai mangé' : 'Afficher ce qu’il me reste'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg></button>
+        <div class="cols">${[['Glucides', tot.c, pl.c], ['Lipides', tot.f, pl.f], ['Protéines', tot.p, pl.p]].map(col).join('')}</div>
+        ${tot.nc ? `<p class="small mut" style="margin-top:12px">${tot.nc} aliment${tot.nc > 1 ? 's' : ''} sans glucides ou lipides connus : touche-le${tot.nc > 1 ? 's' : ''} pour les ajouter.</p>` : ''}</section>`;
+  }
   /* « P 20 g · G 30 g · L 5 g » : protéines, glucides, lipides (ceux qui sont connus). */
   const pgl = (t, fmt = nf) => [['P', t.p], ['G', t.c], ['L', t.f]].filter(([, v]) => v != null).map(([l, v]) => `${l} ${fmt(v)} g`).join(' · ');
   const foodRow = (it, attr) => { const t = Calc.itemTotal(it); return `<button class="frow" ${attr}><span>${esc(it.n)}<small>${it.g == null ? 'Total noté' : qty(it)} · ${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`; };
