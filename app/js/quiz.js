@@ -156,6 +156,8 @@ function quiz() {
     if (Object.keys(tv).length) state.entries = { ...state.entries, [today()]: { ...state.entries[today()], ...tv } };
     if (!save()) { state = old; return; }
     navigator.storage?.persist?.();
-    draft = null; step = 0; tab = 'jour'; day = today(); render();
+    draft = null; step = 0; tab = 'jour'; day = today();
+    if (!old && !Cloud.session()) login = { step: 'email', first: true }; // premier plan : on propose la sauvegarde, « Plus tard » possible
+    render();
   };
 }

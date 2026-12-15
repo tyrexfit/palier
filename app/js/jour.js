@@ -16,7 +16,17 @@ function updateCard() { // plan calculé avec d'anciens réglages : on propose, 
   $('#updN').onclick = () => apply({ ...state.plan, cv: Calc.CALC_VERSION }, state.planDate);
 }
 /* Profils d'avant les deux questions d'activité : on propose d'y répondre, le nouveau plan s'affiche avant d'être appliqué. */
-const ACTASK = 'palier.actask';
+const ACTASK = 'palier.actask', SAVEASK = 'palier.saveask';
+const saveDue = () => {
+  if (Cloud.session() || Cloud.meta().uid || localStorage.getItem(SAVEASK)) return 0;
+  const ds = Object.keys(state.entries).sort(), n = ds.filter(d => state.entries[d].w != null).length;
+  return ds.length && Calc.diffDays(ds[0], today()) >= 3 && n >= 3 ? n : 0;
+};
+function saveCard(n) {
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="savec" style="margin-bottom:16px"><b>Ne perds pas tes progrès</b><p class="small" style="margin:4px 0 12px">Tu as déjà ${n} pesées. Pour l’instant, elles ne sont que sur ce téléphone : sauvegarde-les en ligne avec ton e-mail, en 1 minute.</p><button class="btn" id="saveY">Sauvegarder</button><button class="btn ghost" id="saveN">Plus tard</button></section>`);
+  $('#saveY').onclick = () => { login = { step: 'email', ask: true }; render(); };
+  $('#saveN').onclick = () => { try { localStorage.setItem(SAVEASK, today()); } catch { /* stockage plein */ } $('#savec').remove(); toast('Tu pourras le faire dans Profil → Compte et sauvegarde.', 3500); };
+}
 function actCard() {
   $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="act" style="margin-bottom:16px"><b>Tes calories peuvent être plus justes</b><p class="small" style="margin:4px 0 12px">Ton activité se décrit maintenant en deux questions : ton quotidien, puis tes sports de la semaine. Ça prend 30 secondes, et tu vois ton nouveau plan avant de l’appliquer.</p><button class="btn" id="actY">Répondre</button><button class="btn ghost" id="actN">Plus tard</button></section>`);
   $('#actY').onclick = () => startEdit(2);
@@ -87,7 +97,7 @@ function jour() {
     <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}${projText(day)}</p>
     <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
-  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard();
+  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard(); else if (day === today() && saveDue()) saveCard(saveDue());
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true;
   const label = () => {

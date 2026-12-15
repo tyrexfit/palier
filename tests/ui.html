@@ -68,6 +68,7 @@ async function scenario(name, fn) {
     await until(() => /plan de départ/.test(text('h1')), 'étape plan');
     ok(/kcal/.test(text('.hero')), 'calories affichées');
     submit();
+    await until(() => $('#llater'), 'sauvegarde proposée'); click('#llater');
     await until(() => /Aujourd/.test(text('h1')), 'écran Jour');
     const s = store();
     ok(s.profile.daily === 'assis' && s.profile.sports[0].s === 'muscu' && s.profile.level === 'intermediaire', 'profil enregistré');
@@ -228,6 +229,26 @@ async function scenario(name, fn) {
     ok(!sent && /Coche la case/.test(text('#lerr')), 'pas d’envoi sans accord');
     click('#lok'); $('#view form').requestSubmit(); await until(() => sent === 1, 'code envoyé après accord');
     ok(!!win.localStorage.getItem('palier.consent'), 'accord retenu');
+  });
+
+  await scenario('Sauvegarde proposée, jamais imposée', async () => {
+    await open(null, { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non' });
+    click('[name=goal][value=perte]'); submit();
+    await until(() => $('#f-age'), 'étape toi');
+    click('[name=sex][value=h]'); type('#f-age', '21'); type('#f-height', '177'); type('#f-weight', '102'); click('#nobf'); submit();
+    await until(() => $('[name=daily]'), 'étape sport'); click('[name=daily][value=assis]'); submit();
+    await until(() => $('#f-target'), 'étape cible'); type('#f-target', '90'); submit();
+    await until(() => /plan de départ/.test(text('h1')), 'plan'); submit();
+    await until(() => /Sauvegarde tes progrès/.test(text('h1')) && $('#llater'), 'sauvegarde proposée après le plan');
+    ok(!!store()?.profile, 'profil déjà enregistré'); click('#llater');
+    await until(() => $('.weigh'), 'Jour sans compte'); ok(!$('#tabs').hidden && !$('#savec'), 'pas de carte le premier jour');
+    const d = seed(); d.profile.daily = 'assis'; d.plan.cv = win.eval('Calc').CALC_VERSION;
+    await open(d);
+    await until(() => $('#savec'), 'carte après 3 jours'); ok(/21 pesées/.test(text('#savec')), 'nombre de pesées');
+    click('#saveN'); await W(30); ok(!$('#savec') && !!win.localStorage.getItem('palier.saveask'), 'carte fermée et retenue');
+    tab('profil'); tab('jour'); await until(() => $('.weigh'), 'Jour'); ok(!$('#savec'), 'ne revient pas');
+    win.localStorage.removeItem('palier.saveask'); tab('profil'); tab('jour'); await until(() => $('#saveY'), 'carte'); click('#saveY');
+    await until(() => $('#lok') && $('#llater'), 'écran de sauvegarde');
   });
 
   document.getElementById('out').textContent = JSON.stringify(results);

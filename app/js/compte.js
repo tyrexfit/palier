@@ -63,19 +63,22 @@ function loginView() {
   const L = login, code = L.step === 'code';
   const err = m => { $('#lerr').textContent = m; };
   const why = e => e.kind === 'offline' ? 'Pas de connexion internet. Réessaie quand tu as du réseau.' : e.kind === 'rate' ? 'Trop de demandes d’affilée. Attends une minute et réessaie.' : null;
-  view.innerHTML = `<div class="row day" style="margin-bottom:16px"><button id="lb" aria-label="Retour">‹</button><h1 style="text-align:left">${code ? 'Entre ton code' : 'Sauvegarde automatique'}</h1></div>
+  view.innerHTML = `<div class="row day" style="margin-bottom:16px"><button id="lb" aria-label="Retour">‹</button><h1 style="text-align:left">${code ? 'Entre ton code' : L.first || L.ask ? 'Sauvegarde tes progrès' : 'Sauvegarde automatique'}</h1></div>
     ${code ? `<p>Un code à 8 chiffres a été envoyé à <b>${esc(L.email)}</b>. Il peut mettre une minute à arriver : regarde aussi dans les spams.</p>`
+      : L.first ? `${rex('hi')}<p><b>Ton plan est prêt !</b> Entre ton e-mail pour sauvegarder tes progrès en ligne : tu les retrouveras même si tu changes de téléphone. Pas de mot de passe, juste un code.</p>`
       : '<p>Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.</p>'}
     <form novalidate class="card" style="margin-top:16px"><label for="li" class="small mut">${code ? 'Code reçu par e-mail' : 'Ton e-mail'}</label>
       <div class="field mail${code ? ' code' : ''}">${code ? '<input id="li" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678">'
         : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" value="${esc(L.email || '')}">`}</div>
       ${code || localStorage.getItem(CONSENT) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="lok"><span>J’accepte que mes données, dont mon poids, mes mesures et mes repas, soient gardées en ligne pour ma sauvegarde. ${infoLink('En savoir plus')}</span></label>`}
       <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? 'Valider' : 'Recevoir un code'}</button></form>
+    ${!code && (L.first || L.ask) ? '<button class="btn ghost" id="llater" style="margin-top:12px">Plus tard</button>' : ''}
     ${code ? '<button class="btn link" id="lr" style="background:none">Renvoyer le code</button><button class="btn link" id="lm" style="background:none">Changer d’e-mail</button>'
       : '<p class="mut small" style="margin-top:16px">Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent TyFit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.</p>'}`;
   const inp = $('#li'), btn = view.querySelector('form .btn');
   inp.focus(); inp.oninput = () => err(''); bindInfo(); if ($('#lok')) $('#lok').onchange = () => err('');
   $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
+  if ($('#llater')) $('#llater').onclick = () => { login = null; render(); toast('Tu pourras le faire dans Profil → Compte et sauvegarde.', 3500); };
   const send = async email => {
     btn.disabled = true;
     try { await Cloud.sendCode(email); login = { step: 'code', email, sent: Date.now() }; render(); toast('Code envoyé'); }
