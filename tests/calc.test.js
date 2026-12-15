@@ -208,3 +208,20 @@ test('millilitres : gardés, et boissons reconnues', () => {
   const s = C.sanitize({ app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), entries: { [T]: { z: 7.5, s: 9000 }, [C.addDays(T, -1)]: { z: 30 } } });
   assert.equal(s.entries[T].z, 7.5); assert.equal(s.entries[C.addDays(T, -1)], undefined);
 });
+
+test('séances : nettoyage et dernière fois', () => {
+  const x = C.cleanEx([{ n: '  Squat ', s: [[8, 60], [8.4, 62.6], [0, 50], [5, 900], 'x'] }, { n: '', s: [[5, 5]] }, { n: 'Dips', s: [] }]);
+  assert.deepEqual(x, [{ n: 'Squat', s: [[8, 60], [8, 62.5]] }]);
+  const en = { '2026-12-01': { x: [{ n: 'Squat', s: [[5, 80]] }] }, '2026-12-03': { x: [{ n: 'squat', s: [[6, 82.5]] }] }, '2026-12-05': { x: [{ n: 'Squat', s: [[1, 100]] }] } };
+  assert.deepEqual(C.lastEx(en, 'Squat', '2026-12-05'), { d: '2026-12-03', s: [[6, 82.5]] });
+  assert.equal(C.lastEx(en, 'Tractions', '2026-12-05'), null);
+});
+
+test('séances gardées par sanitize et merge', () => {
+  const T = C.iso(new Date()), P = { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'intermediaire', target: 88, pace: 0.5 };
+  const base = { app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), recents: [], meals: [] };
+  const a = C.sanitize({ ...base, entries: { [T]: { w: 95, x: [{ n: 'Squat', s: [[5, 100]] }] } } });
+  assert.deepEqual(a.entries[T].x, [{ n: 'Squat', s: [[5, 100]] }]);
+  const b = C.sanitize({ ...base, entries: { [C.addDays(T, -2)]: { x: [{ n: 'Dips', s: [[10, 0]] }] } } });
+  const m = C.merge(a, b); assert.equal(m.entries[T].x[0].n, 'Squat'); assert.equal(m.entries[C.addDays(T, -2)].x[0].s[0][1], 0);
+});

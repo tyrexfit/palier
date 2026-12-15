@@ -303,6 +303,21 @@ const Calc = (() => {
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
 
+  /* Séances : [{ n: exercice, s: [[répétitions, kg], …] }] ; 0 kg = poids du corps. */
+  function cleanEx(L) {
+    const ok = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+    return (Array.isArray(L) ? L : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
+      s: (Array.isArray(o?.s) ? o.s : []).filter(z => Array.isArray(z) && ok(z[0], 1, 100) && ok(z[1], 0, 500)).slice(0, 20).map(([r, k]) => [Math.round(r), Math.round(k * 4) / 4]) }))
+      .filter(o => o.n && o.s.length);
+  }
+  /* Dernière fois qu'un exercice a été fait, avant le jour donné. */
+  function lastEx(entries, name, before) {
+    const k = norm(name.trim()); if (!k) return null;
+    for (const d of Object.keys(entries).filter(d => d < before).sort().reverse()) {
+      const x = (entries[d].x || []).find(o => norm(o.n) === k); if (x) return { d, s: x.s };
+    }
+    return null;
+  }
   function sanitize(raw) {
     const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     if (!raw || raw.app !== 'palier' || raw.v !== 1) return null;
@@ -319,6 +334,8 @@ const Calc = (() => {
       for (const f in lim) if (num(e[f], ...lim[f])) c[f] = e[f];
       const f = cleanItems(e.f, 100);
       if (f.length) Object.assign(c, { f }, foodTotal(f));
+      const x = cleanEx(e.x);
+      if (x.length) c.x = x;
       if (Object.keys(c).length) entries[d] = c;
     }
     const { goal, sex, activity, level, age, height, target } = p;
@@ -328,13 +345,13 @@ const Calc = (() => {
     return {
       app: 'palier', v: 1, entries, planDate: raw.planDate,
       recents: cleanItems(raw.recents, 40),
-      meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
+      meals: (Array.isArray(raw.meals) ? raw.meals : []).slice(0, 50).map(m => ({ n: String(m?.n ?? '').trim().slice(0, 60), ...([0, 1, 2, 3].includes(m?.m) ? { m: m.m } : {}), items: cleanItems(m?.items, 30) })).filter(m => m.n && m.items.length),
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
+  return { goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
