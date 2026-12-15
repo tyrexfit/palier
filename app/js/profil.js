@@ -1,4 +1,10 @@
 /* ---------- Profil ---------- */
+/* Modifier l'objectif : le questionnaire, prérempli. at = 2 ouvre directement « Ton activité ». */
+function startEdit(at = 0) {
+  const p = state.profile;
+  draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) };
+  draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = at; render();
+}
 function profil() {
   if (fview) return amis();
   if (aview) return autoPas();
@@ -11,7 +17,7 @@ function profil() {
     ${account()}
     <h2>Copie de secours</h2><p class="mut small" style="margin-bottom:12px">Un fichier à garder où tu veux, par exemple dans iCloud ou Google Drive.<br>Dernière copie : ${state.backupAt ? dLong(state.backupAt) : 'aucune'}.</p>
     <button class="btn" id="exp">Sauvegarder mes données</button><button class="btn ghost" id="imp">Restaurer une sauvegarde</button><button class="btn link danger" id="del" style="background:none">Tout effacer</button>`;
-  $('#edit').onclick = () => { draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) }; draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = 0; render(); };
+  $('#edit').onclick = () => startEdit();
   $('#fopen').onclick = () => { fview = true; render(); };
   view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
   if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); tourStart(); };

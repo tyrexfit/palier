@@ -139,6 +139,24 @@ async function scenario(name, fn) {
     ok(r.c != null && r.f != null, 'glucides et lipides complétés et enregistrés');
   });
 
+  await scenario('Ancien profil : refaire l’activité depuis Jour', async () => {
+    const d = seed(); delete d.profile.daily; delete d.profile.sports; d.profile.activity = 'tres';
+    await open(d);
+    await until(() => $('#act'), 'carte activité');
+    click('#actY'); await until(() => $('[name=daily]'), 'étape activité');
+    ok($('[name=daily][value=physique]').checked, 'quotidien prérempli depuis l’ancien réglage');
+    click('[name=daily][value=assis]'); click('[data-sp=muscu]'); await until(() => $('#n-muscu'), 'ligne muscu');
+    click('[name=mlevel][value=nsp]'); submit();
+    await until(() => $('#f-target'), 'étape cible'); submit();
+    await until(() => /plan/.test(text('h1')), 'nouveau plan affiché');
+    ok(/Appliquer/.test(text('form .foot .btn')), 'bouton appliquer');
+    submit(); await until(() => /Aujourd/.test(text('h1')), 'retour Jour');
+    const s = store(); ok(s.profile.daily === 'assis' && s.profile.level === 'debutant' && s.plan.kcal < 2600, `profil mis à jour (${s.plan.kcal} kcal)`);
+    ok(!$('#act'), 'carte disparue');
+    await open(d); await until(() => $('#act'), 'carte à nouveau'); click('#actN'); await W(30);
+    ok(!$('#act') && localStorage.getItem('palier.actask'), 'Plus tard mémorisé');
+  });
+
   document.getElementById('out').textContent = JSON.stringify(results);
   document.title = 'fini';
 })();

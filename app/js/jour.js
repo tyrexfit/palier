@@ -15,6 +15,13 @@ function updateCard() { // plan calculé avec d'anciens réglages : on propose, 
   $('#updY').onclick = () => apply(np, today());
   $('#updN').onclick = () => apply({ ...state.plan, cv: Calc.CALC_VERSION }, state.planDate);
 }
+/* Profils d'avant les deux questions d'activité : on propose d'y répondre, le nouveau plan s'affiche avant d'être appliqué. */
+const ACTASK = 'palier.actask';
+function actCard() {
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="act" style="margin-bottom:16px"><b>Tes calories peuvent être plus justes</b><p class="small" style="margin:4px 0 12px">Ton activité se décrit maintenant en deux questions : ton quotidien, puis tes sports de la semaine. Ça prend 30 secondes, et tu vois ton nouveau plan avant de l’appliquer.</p><button class="btn" id="actY">Répondre</button><button class="btn ghost" id="actN">Plus tard</button></section>`);
+  $('#actY').onclick = () => startEdit(2);
+  $('#actN').onclick = () => { try { localStorage.setItem(ACTASK, '1'); } catch { /* stockage plein */ } $('#act').remove(); toast('Tu pourras le faire dans Profil → Modifier mon objectif.', 3500); };
+}
 function trendText(d) {
   const a = Calc.avg7(state.entries, d), b = Calc.avg7(state.entries, Calc.addDays(d, -7));
   if (a === null) { const n = 3 - Calc.values(state.entries, d, 'w').length; return `Encore ${n} pesée${n > 1 ? 's' : ''} pour voir ta moyenne`; }
@@ -74,7 +81,7 @@ function jour() {
     <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}</p>
     <h2>Objectifs du jour</h2><section class="card goals">${goals(e, pl)}</section>
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${ST[k]}</span>`).join('')}</p>`;
-  if (pl.cv !== Calc.CALC_VERSION) updateCard();
+  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard();
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true;
   const label = () => {
