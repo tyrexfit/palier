@@ -1,15 +1,18 @@
 /* ---------- Bilan ---------- */
 function semaine() {
-  ({ semaine: bilan, trophees, conseils })[bview]();
-  view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Affichage">${[['semaine', 'Ma semaine'], ['trophees', 'Trophées'], ['conseils', 'Conseils']].map(([v, l]) => `<button data-bv="${v}" aria-pressed="${bview === v}">${l}</button>`).join('')}</div>`);
+  if (bview !== 'conseils') bview = 'semaine';
+  ({ semaine: bilan, conseils })[bview]();
+  view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Affichage">${[['semaine', 'Ma semaine'], ['conseils', 'Conseils']].map(([v, l]) => `<button data-bv="${v}" aria-pressed="${bview === v}">${l}</button>`).join('')}</div>`);
   view.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bview = b.dataset.bv; render(); });
 }
 const big = n => nf(n >= 10000 ? Math.round(n / 1000) : n) + (n >= 10000 ? ' k' : '');
+/* Trophées : page à part dans Profil */
 function trophees() {
   const L = Calc.badges(state, today()), n = L.filter(b => b.ok).length;
-  view.innerHTML = `<p class="mut">Tes badges</p><div class="hero">${n} <small>sur ${L.length}</small></div><p class="mut small" style="margin-top:4px">Touche un badge pour savoir comment le gagner.</p>
+  view.innerHTML = `${subHead('Trophées')}<p class="mut">Tes badges</p><div class="hero">${n} <small>sur ${L.length}</small></div><p class="mut small" style="margin-top:4px">Touche un badge pour savoir comment le gagner.</p>
     <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(b.name)}, ${b.ok ? 'débloqué' : `${b.n} sur ${b.of}`}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${b.name}</b>${b.ok ? '<small>Débloqué</small>' : `<small>${big(b.n)} / ${big(b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
   view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${b.how}`, 3500); });
+  $('#pb').onclick = () => { pview = null; render(); };
 }
 function bilan() {
   const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile;

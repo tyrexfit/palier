@@ -12,12 +12,15 @@ function profil() {
   if (aview) return autoPas();
   if (pview === 'reglages') return reglages();
   if (pview === 'compte') return compte();
+  if (pview === 'trophees') return trophees();
   const p = state.profile, pl = state.plan, s = Cloud.session();
+  const B = Calc.badges(state, today()), won = B.filter(b => b.ok);
   const saveTxt = s ? 'Sauvegarde en ligne activée' : `Pas de sauvegarde en ligne${state.backupAt ? `, dernière copie le ${dt(state.backupAt)}` : ''}`;
   view.innerHTML = `<h1>${GOALS[p.goal][0]}</h1><p class="mut">${p.goal === 'recomp' ? 'Poids stable' : `${kg(p.target)} kg, à ${nf(p.pace, 2)} kg par semaine`}</p>
     <h2>Ton plan par jour</h2><section class="card"><dl><dt>Calories</dt><dd>${nf(pl.kcal)} kcal</dd><dt>Protéines</dt><dd>${pl.p} g</dd><dt>Glucides</dt><dd>${pl.c} g</dd><dt>Lipides</dt><dd>${pl.f} g</dd><dt>Pas</dt><dd>${nf(pl.steps)}</dd></dl></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">Modifier mon objectif</button>
     <h2>${noel ? 'Défi des fêtes' : 'Défi de pas entre potes'}</h2><section class="card"><p>${localStorage.getItem(FON) ? 'Ton classement de la semaine contre tes amis.' : 'Invite tes amis et comparez vos pas de la semaine et du jour.'}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? 'Voir le classement' : 'Mes amis'}</button></section>
+    <h2>Trophées</h2><section class="card list"><button class="frow" id="ptro"><span>${won.length} sur ${B.length} débloqués<small class="medals">${won.length ? won.slice(-8).map(b => b.icon).join(' ') : 'Pèse-toi, note tes repas, marche : ils arrivent vite.'}</small></span><b aria-hidden="true">›</b></button></section>
     <section class="card list" id="prow" style="margin-top:24px">
       <button class="frow" id="preg"><span>Réglages<small>Pas automatiques${localStorage.getItem(APAS) ? ' activés' : ''}, thème de Noël${APP ? ', tour guidé' : ''}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pacc"><span>Compte et sauvegarde<small>${saveTxt}</small></span><b aria-hidden="true">›</b></button>
@@ -27,6 +30,7 @@ function profil() {
   $('#fopen').onclick = () => { fview = true; render(); };
   $('#preg').onclick = () => { pview = 'reglages'; render(); };
   $('#pacc').onclick = () => { pview = 'compte'; render(); };
+  $('#ptro').onclick = () => { pview = 'trophees'; render(); };
   $('#pinf').onclick = () => { info = true; render(); };
 }
 function reglages() {

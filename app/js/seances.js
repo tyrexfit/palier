@@ -1,4 +1,4 @@
-/* ---------- Séances (onglet Mesures) ----------
+/* ---------- Séances (onglet à part) ----------
    Une séance par jour : entries[d].x = exercices, entries[d].xt = type (Push, Jambes…).
    Ouvrir un type reprend les exercices de la dernière séance de ce type, avec ses séries « avant ». */
 const kgTxt = k => k ? `${num1(k)} kg` : 'PDC';

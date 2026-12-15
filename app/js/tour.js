@@ -13,10 +13,11 @@ const TOUR_STEPS = [
   { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
   { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },
   { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
-  { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids, tes mensurations et tes séances de sport, avec tes charges de la dernière fois à côté.' },
+  { tab: 'seances', say: 'Tes séances de sport : exercices, séries et charges. La fois suivante, je te remontre ce que tu as fait pour que tu saches quoi battre.' },
+  { tab: 'mesures', t: '.seg', say: 'Ta courbe de poids et tes mensurations, pour voir le chemin parcouru.' },
   { tab: 'bilan', t: '.verdict', say: 'Chaque semaine, je regarde comment tu avances et j’ajuste tes calories si besoin.' },
-  { tab: 'bilan', bv: 'trophees', t: '.badges', say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un. Touche un badge pour savoir comment le gagner.' },
   { tab: 'bilan', bv: 'conseils', t: '.tipc', say: 'Et ici, mes conseils faits pour toi : calories, protéines, rythme… avec les sources scientifiques.' },
+  { tab: 'profil', t: '#ptro', up: true, say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un.' },
   { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
   { tab: 'profil', t: '#prow', say: 'Dans Réglages, active les pas automatiques sur iPhone : tes pas arrivent tout seuls depuis l’app Santé. Ton compte et ta sauvegarde sont juste en dessous.' },
   { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }

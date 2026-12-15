@@ -1,9 +1,9 @@
 /* ---------- Courbe ---------- */
 function mesures() {
-  if (mview === 'seance' && gym) return gymView();
-  ({ poids: courbe, taille, seance: seances })[mview]();
-  view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Mesure">${[['poids', 'Poids'], ['taille', 'Mensurations'], ['seance', 'Séances']].map(([v, l]) => `<button data-m="${v}" aria-pressed="${mview === v}">${l}</button>`).join('')}</div>`);
-  view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mview = b.dataset.m; gym = null; render(); });
+  if (!['poids', 'taille'].includes(mview)) mview = 'poids';
+  ({ poids: courbe, taille })[mview]();
+  view.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-top:0" role="group" aria-label="Mesure">${[['poids', 'Poids'], ['taille', 'Mensurations']].map(([v, l]) => `<button data-m="${v}" aria-pressed="${mview === v}">${l}</button>`).join('')}</div>`);
+  view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mview = b.dataset.m; render(); });
 }
 const WAIST = {
   bas: 'Sous 0,4 : c’est bas. Si tu es fatigué ou que tu perds du poids sans le vouloir, parles-en à un médecin.',

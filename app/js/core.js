@@ -72,7 +72,9 @@ function render(top = true) {
   const on = !!state && !draft && !login && !info;
   $('#tabs').hidden = !on;
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, mesures, bilan: semaine, profil })[tab]();
+  if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, bilan: semaine, profil })[tab]();
+  // Icône Mesures : la courbe descend pour une perte de poids, monte pour une prise ou un maintien
+  if (state) $('#mslope').setAttribute('d', state.profile.goal === 'perte' ? 'M3 6c4 0 5 6 9 7s5 4 9 4' : 'M3 17c4 0 5-6 9-7s5-4 9-4');
   if (top) scrollTo(0, 0);
   if (on && tab === 'jour' && !touring && !localStorage.getItem(APP ? TOUR : HINT)) setTimeout(() => APP ? tourStart() : tourStart(HINT_STEPS, HINT), 400);
 }

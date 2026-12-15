@@ -86,7 +86,7 @@ fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}legend,.q>label{font-wei
 .err{color:var(--err);font-size:.875rem;margin-top:6px}
 .foot{margin-top:32px}
 
-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;max-width:120px;min-height:52px;font-size:.75rem;font-weight:600;color:var(--mut);border-radius:12px}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current]{color:var(--acc)}
@@ -242,3 +242,4 @@ body.touring{overflow:hidden}
 #prow .frow b{font-size:1.375rem;color:var(--mut);font-weight:400}
 .card.info p+p{margin-top:10px}.card.info a{color:var(--acc)}
 form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.4;cursor:pointer}form .check input{flex:none;margin-top:1px}
+.frow small.medals{font-size:1rem;letter-spacing:2px}
