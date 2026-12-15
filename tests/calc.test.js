@@ -130,6 +130,8 @@ const F = require('../app/foods.js'), IX = C.foodIndex(F), first = q => C.search
 test('table d’aliments : valeurs plausibles, courants présents', () => {
   const names = new Set(F.map(f => f[0]));
   for (const n of Object.keys(C.COMMON)) assert.ok(names.has(n), n);
+  for (const n of Object.keys(C.COMMON)) for (const [l, g] of C.portions(n)) assert.ok(typeof l === 'string' && /^(\d|1\/)/.test(l) && g >= 5 && g <= 300, `${n} : ${l} ${g}`);
+  assert.deepEqual(C.portions('Oeuf dur')[1], ['2 œufs', 110]); assert.deepEqual(C.portions('Inconnu'), []);
   for (const [n, k, p] of F) assert.ok(k >= 0 && k <= 900 && p >= 0 && p <= 100 && p * 4 <= k * 1.25 + 12, `${n} ${k} ${p}`);
 });
 test('recherche : le bon aliment en premier', () => {

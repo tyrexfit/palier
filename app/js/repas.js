@@ -61,7 +61,8 @@ function foodView() {
   const rd = food.rd; // recette en cours : la recherche ajoute à la recette, pas à la journée
   const leave = f => { offCtl?.abort(); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
   const list = Calc.dayFoods(state.entries[day]);
-  const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
+  // Quantité proposée : celle de la dernière fois, sinon la première portion toute prête, sinon 100 g (250 ml pour une boisson)
+  const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (state.recents || []).find(r => r.n === f.n)?.g ?? Calc.portions(f.n)[0]?.[1] ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
   ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan, recipe: fRecipe })[food.v]();
 
   function fSearch() {
@@ -184,8 +185,8 @@ function foodView() {
     if (putFoods(day, [...list, ...m.items.map(x => withM({ ...x }))])) { toast(`${m.n} ajouté`); leave(null); }
   }
   function fItem() {
-    const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.COMMON[it.n]; let slot = m0, unit = it.u || 'g';
-    const chips = () => free ? [] : [...(c ? [c] : food.serv ? [['1 portion', food.serv]] : []), ...(unit === 'ml' ? [100, 250, 330, 500] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
+    const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.portions(it.n); let slot = m0, unit = it.u || 'g';
+    const chips = () => free ? [] : [...(food.serv ? [['1 portion', food.serv]] : []), ...c, ...(unit === 'ml' ? [100, 250, 330, 500] : c.length ? [100, 200] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
     const chipHtml = () => chips().map(([l, g]) => `<button type="button" data-g="${g}">${l}${/^\d+ (g|ml)$/.test(l) ? '' : ` ≈ ${g} ${unit}`}</button>`).join('');
     const val = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
     view.innerHTML = `${head(food.own ? (free ? 'Noter un total' : 'Créer un aliment') : esc(it.n))}<form novalidate>

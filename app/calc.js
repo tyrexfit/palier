@@ -203,26 +203,77 @@ const Calc = (() => {
     const t = items.map(itemTotal), s = key => Math.round(t.reduce((a, x) => a + (x[key] || 0), 0));
     return { k: s('k'), p: s('p'), c: s('c'), f: s('f'), nc: t.filter(x => x.c == null || x.f == null).length };
   }
-  /* Versions les plus courantes, en tête des résultats. Le 2e élément est une portion approximative. */
+  /* Aliments courants : remontés en tête de recherche, avec leurs portions toutes prêtes [libellé, grammes]. */
   const COMMON = {
-    "Riz blanc, cuit, sans sel ajouté": 0, "Riz basmati, cuit, sans sel ajouté": 0, "Riz complet, cuit, sans sel ajouté": 0, "Riz blanc, cru": 0,
-    "Pâtes sèches, standard, cuites, sans sel ajouté": 0, "Pâtes sèches, standard, crues": 0, "Pâtes sèches, au blé complet, cuites, sans sel ajouté": 0, "Pâtes fraîches, aux oeufs, cuites, sans sel ajouté": 0,
-    "Semoule ou graine de couscous, cuite, sans sel ajouté": 0, "Quinoa, bouilli/cuit à l'eau, sans sel ajouté": 0, "Flocons d'avoine": 0,
-    "Pain de tradition française (par ex. : baguette, boule…)": 0, "Pain complet ou intégral (à la farine T150)": 0, "Pain de mie complet, préemballé": 0, "Muesli (aliment moyen)": 0,
-    "Pomme, chair et peau, crue": ['1 pomme', 150], "Pomme de terre, bouillie/cuite à l'eau": 0, "Pomme de terre, rôtie/cuite au four": 0, "Patate douce, cuite": 0,
-    "Poulet, filet sans peau grillé/poêlé": 0, "Poulet, filet sans peau cru": 0, "Dinde, escalope grillée/poêlée": 0, "Dinde, escalope crue": 0,
-    "Boeuf, steak haché 5% MG cuit": 0, "Boeuf, steak haché 5% MG cru": 0, "Boeuf, steak haché 15% MG cuit": 0, "Boeuf, steak haché 15% MG cru": 0,
-    "Jambon cuit, supérieur, découenné dégraissé": ['1 tranche', 45],
-    "Oeuf dur": ['1 œuf', 55], "Oeuf au plat, sans matière grasse": ['1 œuf', 55], "Oeuf cru": ['1 œuf', 55], "Omelette nature, faite maison": 0,
-    "Thon, au naturel, appertisé, égoutté": 0, "Saumon, cuit, sans précision (aliment moyen)": 0, "Saumon, élevage, cru": 0, "Saumon fumé": 0, "Cabillaud, cuit, sans précision (aliment moyen)": 0, "Crevette, cuite": 0,
-    "Lentille, bouillie/cuite à l'eau (aliment moyen)": 0, "Pois chiche, appertisé, égoutté": 0, "Haricot rouge, appertisé, égoutté": 0, "Tofu nature, préemballé": 0,
-    "Fromage blanc, nature, 0% MG": 0, "Fromage blanc, nature, 2-3% MG": 0, "Yaourt ou lait fermenté, nature": ['1 pot', 125], "Yaourt à la grecque nature": ['1 pot', 125], "Lait demi-écrémé, UHT": ['1 verre', 200], "Lait écrémé, UHT": ['1 verre', 200],
-    "Emmental ou emmenthal": 0, "Mozzarella au lait de vache": ['1 boule', 125], "Comté": 0, "Parmesan": 0,
-    "Banane, chair sans peau, crue": ['1 banane', 120], "Orange, chair sans peau, sans pépins, crue": ['1 orange', 150],
-    "Brocoli, cuit (aliment moyen)": 0, "Haricot vert, cuit": 0, "Courgette, chair et peau, cuite": 0, "Carotte, crue": 0, "Tomate ronde, crue": 0, "Avocat, chair sans peau, sans noyau, cru": 0,
-    "Huile d'olive vierge extra": ['1 c. à soupe', 14], "Beurre à 80% MG minimum, doux": ['1 noisette', 10], "Beurre de cacahuète ou pâte d'arachide": ['1 c. à soupe', 15],
-    "Amande, avec peau, sans sel ajouté": ['1 poignée', 30], "Miel": ['1 c. à café', 7], "Chocolat noir 70 % de cacao environ, de dégustation, tablette": ['1 carré', 10]
+    "Riz blanc, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
+    "Riz basmati, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
+    "Riz complet, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
+    "Riz blanc, cru": [["1 portion",  70]],
+    "Pâtes sèches, standard, cuites, sans sel ajouté": [["1 assiette",  220]],
+    "Pâtes sèches, standard, crues": [["1 portion",  80]],
+    "Pâtes sèches, au blé complet, cuites, sans sel ajouté": [["1 assiette",  220]],
+    "Pâtes fraîches, aux oeufs, cuites, sans sel ajouté": [["1 assiette",  200]],
+    "Semoule ou graine de couscous, cuite, sans sel ajouté": [["1 assiette",  200]],
+    "Quinoa, bouilli/cuit à l'eau, sans sel ajouté": [["1 assiette",  180]],
+    "Flocons d'avoine": [["1 bol",  50], ["1 c. à soupe",  10]],
+    "Pain de tradition française (par ex. : baguette, boule…)": [["1/4 de baguette",  65], ["1 tranche",  30]],
+    "Pain complet ou intégral (à la farine T150)": [["1 tranche",  35]],
+    "Pain de mie complet, préemballé": [["1 tranche",  25]],
+    "Muesli (aliment moyen)": [["1 bol",  50]],
+    "Pomme, chair et peau, crue": [["1 pomme",  150]],
+    "Pomme de terre, bouillie/cuite à l'eau": [["1 pomme de terre",  150]],
+    "Pomme de terre, rôtie/cuite au four": [["1 pomme de terre",  150]],
+    "Patate douce, cuite": [["1 patate douce",  150]],
+    "Poulet, filet sans peau grillé/poêlé": [["1 filet",  110]],
+    "Poulet, filet sans peau cru": [["1 filet",  150]],
+    "Dinde, escalope grillée/poêlée": [["1 escalope",  110]],
+    "Dinde, escalope crue": [["1 escalope",  130]],
+    "Boeuf, steak haché 5% MG cuit": [["1 steak",  80]],
+    "Boeuf, steak haché 5% MG cru": [["1 steak",  100]],
+    "Boeuf, steak haché 15% MG cuit": [["1 steak",  80]],
+    "Boeuf, steak haché 15% MG cru": [["1 steak",  100]],
+    "Jambon cuit, supérieur, découenné dégraissé": [["1 tranche",  45]],
+    "Oeuf dur": [["1 œuf",  55], ["2 œufs",  110], ["3 œufs",  165]],
+    "Oeuf au plat, sans matière grasse": [["1 œuf",  55], ["2 œufs",  110], ["3 œufs",  165]],
+    "Oeuf cru": [["1 œuf",  55], ["2 œufs",  110], ["3 œufs",  165]],
+    "Omelette nature, faite maison": [["2 œufs",  120], ["3 œufs",  180]],
+    "Thon, au naturel, appertisé, égoutté": [["1 petite boîte",  100]],
+    "Saumon, cuit, sans précision (aliment moyen)": [["1 pavé",  120]],
+    "Saumon, élevage, cru": [["1 pavé",  130]],
+    "Saumon fumé": [["1 tranche",  25]],
+    "Cabillaud, cuit, sans précision (aliment moyen)": [["1 filet",  130]],
+    "Crevette, cuite": [["1 poignée",  50]],
+    "Lentille, bouillie/cuite à l'eau (aliment moyen)": [["1 assiette",  200]],
+    "Pois chiche, appertisé, égoutté": [["1/2 boîte",  130]],
+    "Haricot rouge, appertisé, égoutté": [["1/2 boîte",  130]],
+    "Tofu nature, préemballé": [["1/2 bloc",  100]],
+    "Fromage blanc, nature, 0% MG": [["1 pot",  100], ["1 bol",  200]],
+    "Fromage blanc, nature, 2-3% MG": [["1 pot",  100], ["1 bol",  200]],
+    "Yaourt ou lait fermenté, nature": [["1 pot",  125]],
+    "Yaourt à la grecque nature": [["1 pot",  125]],
+    "Lait demi-écrémé, UHT": [["1 verre",  200], ["1 bol",  250]],
+    "Lait écrémé, UHT": [["1 verre",  200], ["1 bol",  250]],
+    "Emmental ou emmenthal": [["1 portion",  30]],
+    "Mozzarella au lait de vache": [["1 boule",  125]],
+    "Comté": [["1 portion",  30]],
+    "Parmesan": [["1 c. à soupe râpé",  7]],
+    "Banane, chair sans peau, crue": [["1 banane",  120]],
+    "Orange, chair sans peau, sans pépins, crue": [["1 orange",  150]],
+    "Brocoli, cuit (aliment moyen)": [["1 assiette",  150]],
+    "Haricot vert, cuit": [["1 assiette",  150]],
+    "Courgette, chair et peau, cuite": [["1 assiette",  150]],
+    "Carotte, crue": [["1 carotte",  80]],
+    "Tomate ronde, crue": [["1 tomate",  120]],
+    "Avocat, chair sans peau, sans noyau, cru": [["1/2 avocat",  70]],
+    "Huile d'olive vierge extra": [["1 c. à soupe",  14], ["1 c. à café",  5]],
+    "Beurre à 80% MG minimum, doux": [["1 noisette",  10]],
+    "Beurre de cacahuète ou pâte d'arachide": [["1 c. à soupe",  15]],
+    "Amande, avec peau, sans sel ajouté": [["1 poignée",  30]],
+    "Miel": [["1 c. à café",  7], ["1 c. à soupe",  20]],
+    "Chocolat noir 70 % de cacao environ, de dégustation, tablette": [["1 carré",  10]]
   };
+  const portions = n => COMMON[n] || [];
+
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
     const top = new Map(common.map((n, i) => [n, i]));
@@ -452,6 +503,6 @@ const Calc = (() => {
     };
   }
 
-  return { cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

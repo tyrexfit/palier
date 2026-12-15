@@ -94,6 +94,12 @@ async function scenario(name, fn) {
     await until(() => $('.card.sum'), 'retour Repas');
     const f = store().entries[TODAY].f;
     ok(f?.length === 1 && f[0].m === 1 && f[0].g === 120 && /anane/i.test(f[0].n), 'aliment noté au déjeuner');
+    click('[data-add="0"]'); await until(() => $('#fq'), 'recherche');
+    type('#fq', 'oeuf dur'); await until(() => $('[data-h]'), 'résultats œuf'); click('[data-h="0"]'); await until(() => $('#xg'), 'fiche œuf');
+    ok($('#xg').value === '55' && $$('#xc [data-g]').some(b => /^2 œufs/.test(b.textContent)), 'portion d’1 œuf proposée, 2 œufs en choix');
+    click([...$$('#xc [data-g]')].find(b => /^3 œufs/.test(b.textContent))); submit(); await until(() => $('.card.sum'), 'retour Repas');
+    click('[data-add="0"]'); await until(() => $('#fq'), 'recherche'); type('#fq', 'oeuf dur'); await until(() => $('[data-h]'), 'résultats'); click('[data-h="0"]');
+    await until(() => $('#xg'), 'fiche'); ok($('#xg').value === '165', 'dernière quantité reprise : ' + $('#xg').value);
   });
 
   await scenario('Mesures, Bilan et Profil s’affichent', async () => {
