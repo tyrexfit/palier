@@ -271,6 +271,23 @@ const Calc = (() => {
   }
 
   /* Vérifie et nettoie une sauvegarde importée. Renvoie null si elle est inutilisable. */
+  /* Réunit deux sauvegardes (ce téléphone d'abord) : rien n'est perdu, et pour un même jour
+     les valeurs de ce téléphone l'emportent. Profil et plan : ceux de ce téléphone. */
+  function merge(a, b) {
+    if (!a || !b) return a || b;
+    const entries = { ...b.entries };
+    for (const [d, e] of Object.entries(a.entries)) {
+      const x = { ...entries[d], ...e };
+      if (!e.f && entries[d]?.f && (e.k !== undefined || e.p !== undefined)) delete x.f; // un total remplace la liste
+      entries[d] = x;
+    }
+    const uniq = (L, key, n) => { const seen = new Set(); return L.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n); };
+    return sanitize({ ...a, entries,
+      recents: uniq([...a.recents, ...b.recents], x => x.n + '|' + x.g, 40),
+      meals: uniq([...a.meals, ...b.meals], x => x.n, 50),
+      backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
+  }
+
   function sanitize(raw) {
     const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     if (!raw || raw.app !== 'palier' || raw.v !== 1) return null;
@@ -303,6 +320,6 @@ const Calc = (() => {
     };
   }
 
-  return { bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
+  return { merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

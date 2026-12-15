@@ -179,3 +179,14 @@ test('repas : moment conservé, ancien total repris', () => {
   assert.deepEqual(C.dayFoods({ k: 300, p: 20 }), [{ n: 'Déjà noté', g: null, k: 300, p: 20 }]);
   assert.deepEqual(C.dayFoods({ w: 80 }), []); assert.deepEqual(C.dayFoods(undefined), []);
 });
+
+test('fusion de deux sauvegardes : rien ne se perd', () => {
+  const base = d => ({ ...d, app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95) });
+  const a = C.sanitize(base({ entries: { [T]: { w: 94 }, [C.addDays(T, -1)]: { s: 9000 } }, recents: [{ n: 'Oeuf dur', g: 110, k: 134, p: 13.5 }], meals: [] }));
+  const b = C.sanitize(base({ entries: { [T]: { w: 96, t: 90 }, [C.addDays(T, -5)]: { w: 97 } }, recents: [{ n: 'Oeuf dur', g: 110, k: 134, p: 13.5 }, { n: 'Riz', g: 200, k: 130, p: 2.7 }], meals: [{ n: 'Midi', items: [{ n: 'Riz', g: 200, k: 130, p: 2.7 }] }] }));
+  const m = C.merge(a, b);
+  assert.deepEqual(m.entries[T], { w: 94, t: 90 });
+  assert.equal(m.entries[C.addDays(T, -5)].w, 97); assert.equal(m.entries[C.addDays(T, -1)].s, 9000);
+  assert.equal(m.recents.length, 2); assert.equal(m.meals.length, 1);
+  assert.equal(C.merge(a, null), a); assert.deepEqual(C.sanitize(m), m);
+});
