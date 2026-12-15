@@ -476,6 +476,20 @@ const Calc = (() => {
   const exMode = m => m === 't' || m === 'c' ? m : 'r';
   /* Muscles : p = travaillés surtout, s = travaillés aussi (une série compte 1 pour p, ½ pour s). */
   const MUSCLES = ['pec', 'dos', 'epa', 'bic', 'tri', 'avb', 'qua', 'isc', 'fes', 'mol', 'abs'];
+  /* Volume par muscle entre deux dates (incluses) : chaque série compte 1 pour les muscles travaillés surtout, ½ pour les autres.
+     musOf(nom) donne { p, s } ; le cardio ne compte pas ; unknown = exercices dont on ne connaît pas les muscles. */
+  function muscleVolume(entries, from, to, musOf) {
+    const v = {}, unknown = new Set();
+    for (const [d, e] of Object.entries(entries || {})) {
+      if (d < from || d > to) continue;
+      for (const g of daySessions(e)) for (const o of g.x) {
+        if (o.m === 'c') continue;
+        const i = musOf(o.n); if (!i?.p?.length) { unknown.add(norm(o.n)); continue; }
+        const n = o.s.length; for (const k of i.p) v[k] = (v[k] || 0) + n; for (const k of i.s || []) v[k] = (v[k] || 0) + n / 2;
+      }
+    }
+    return { v, unknown: unknown.size };
+  }
   // Exercices créés ou précisés par l'utilisateur : [{ n, m, p: [muscles], s: [muscles] }].
   function cleanExo(L) {
     const mus = v => [...new Set((Array.isArray(v) ? v : []).filter(k => MUSCLES.includes(k)))];
@@ -604,6 +618,6 @@ const Calc = (() => {
     };
   }
 
-  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

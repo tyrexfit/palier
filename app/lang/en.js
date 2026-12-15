@@ -889,5 +889,11 @@
   "Comment tu le notes": "How you log it",
   "Des séries tenues en secondes, avec une charge si tu veux : gainage, chaise…": "Sets held for seconds, with weight if you like: plank, wall sit…",
   "Des minutes et une distance : course, vélo, rameur…": "Minutes and distance: running, bike, rowing machine…",
-  "Des séries de répétitions, avec ou sans charge : développé, tractions, pompes…": "Sets of reps, with or without weight: presses, pull-ups, push-ups…"
+  "Des séries de répétitions, avec ou sans charge : développé, tractions, pompes…": "Sets of reps, with or without weight: presses, pull-ups, push-ups…",
+  "Volume des 7 derniers jours": "Volume, last 7 days",
+  "Aucune série de musculation ces 7 derniers jours.": "No strength sets in the last 7 days.",
+  "Pas travaillés : {m}": "Not trained: {m}",
+  "Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 10 à 20 séries par muscle et par semaine pour progresser.": "A set counts fully for the main muscles and half for the others. Rule of thumb: 10 to 20 sets per muscle per week to progress.",
+  "{n} exercice sans muscles précisés n’est pas compté.": "{n} exercise without muscles set isn’t counted.",
+  "{n} exercices sans muscles précisés ne sont pas comptés.": "{n} exercises without muscles set aren’t counted."
 };

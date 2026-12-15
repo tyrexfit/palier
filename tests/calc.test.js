@@ -255,6 +255,10 @@ test('séances : nettoyage et dernière fois', () => {
   const S = exo => C.sanitize({ app: 'palier', v: 1, planDate: T, profile: P, plan: C.computePlan(P, 95), entries: { [T]: { w: 94 } }, exo });
   assert.deepEqual(C.merge(S([{ n: 'A', p: ['pec'] }]), S([{ n: 'a', p: ['dos'] }, { n: 'B' }])).exo?.map(o => o.n + o.p), ['Apec', 'B']);
   assert.equal(S([]).exo, undefined);
+  // volume par muscle
+  const VE = { '2026-12-01': { x: [{ n: 'Squat', s: [[5, 100], [5, 100]] }] }, '2026-12-08': { x: [{ n: 'Développé couché', s: [[8, 60], [8, 60], [8, 60]] }, { n: 'Course', m: 'c', s: [[30, 5]] }, { n: 'Truc', s: [[10, 0]] }], x2: [{ t: '', x: [{ n: 'Dips', s: [[10, 0]] }] }] } };
+  const MU = { 'développé couché': { p: ['pec'], s: ['tri', 'epa'] }, dips: { p: ['pec', 'tri'], s: ['epa'] }, squat: { p: ['qua'], s: [] }, course: { p: [], s: [] } };
+  assert.deepEqual(C.muscleVolume(VE, '2026-12-02', '2026-12-08', n => MU[n.toLowerCase()]), { v: { pec: 4, tri: 2.5, epa: 2 }, unknown: 1 });
   // durée et cardio
   assert.deepEqual(C.cleanEx([{ n: 'Gainage', m: 't', s: [[90, 0], [4000, 0], [45.4, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2], [0, 3], [700, 1]] }, { n: 'Dips', m: 'zz', s: [[150, 0]] }]),
     [{ n: 'Gainage', m: 't', s: [[90, 0], [45, 10]] }, { n: 'Course', m: 'c', s: [[30, 5.2]] }]);

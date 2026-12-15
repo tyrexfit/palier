@@ -222,6 +222,7 @@ function seances() {
         : `<p class="mut small">${tx('Crée tes séances types (Push, Jambes…) pour les reprendre en un geste.')}</p>`}
       ${both}
       ${mine.length ? `<h2>${tx('Aujourd’hui')}</h2><section class="card list">${mine.map(g => `<button class="frow" data-d="${g.d}" data-i="${g.i}"><span>${esc(typeOf(g))}<small>${esc(g.x.map(o => o.n).join(', '))}</small></span><b aria-hidden="true">›</b></button>`).join('')}</section>` : ''}
+      ${L.length ? volCard() : ''}
       ${L.length ? `<section class="card list" style="margin-top:24px"><button class="frow" id="hall"><span>${tx('Historique')}<small>${txn(L.length, '{n} séance', '{n} séances')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="xall"><span>${tx('Mes exercices')}<small>${txn(nx, '{n} exercice', '{n} exercices')}</small></span><b aria-hidden="true">›</b></button></section>` : ''}`;
   // La dernière fois qu'on a fait cet exercice, si c'était dans le même mode.
   const prevOf = (n, m, d, i) => { const p = Calc.lastEx(state.entries, n, d, i); return p && modeOf(p) === m ? { old: p.s, od: p.d } : { old: null, od: null }; };
@@ -233,6 +234,18 @@ function seances() {
   if ($('#hall')) { $('#hall').onclick = () => { sview = 'h'; render(); }; $('#xall').onclick = () => { sview = 'x'; render(); }; }
   $('#tnew').onclick = () => { if (T.length >= 30) return toast(tx('30 séances types au maximum.')); gtpl = { j: null, n: '', ex: [] }; render(); };
   $('#gfree').onclick = () => go({ d: t, i: null, t: '', ex: [] });
+}
+/* Volume des 7 derniers jours : séries par muscle, en barres. */
+function volCard() {
+  const t = today(), { v, unknown } = Calc.muscleVolume(state.entries, Calc.addDays(t, -6), t, exoInfo), M = MUS();
+  const on = Calc.MUSCLES.filter(k => v[k]).sort((a, b) => v[b] - v[a]), off = Calc.MUSCLES.filter(k => !v[k]), top = Math.max(20, ...on.map(k => v[k]));
+  const n = x => txn(x, '{n} série', '{n} séries', { n: num1(x) });
+  return `<h2>${tx('Volume des 7 derniers jours')}</h2><section class="card vol">
+    ${on.length ? on.map(k => `<div class="vrow"><span>${M[k]}</span><div class="vbar" aria-hidden="true"><i style="width:${Math.max(3, v[k] / top * 100).toFixed(1)}%"></i></div><b>${n(v[k])}</b></div>`).join('')
+      : `<p class="mut small">${tx('Aucune série de musculation ces 7 derniers jours.')}</p>`}
+    ${on.length && off.length ? `<p class="small mut" style="margin-top:10px">${tx('Pas travaillés : {m}', { m: off.map(k => M[k]).join(', ') })}</p>` : ''}
+    ${unknown ? `<p class="small mut" style="margin-top:6px">${txn(unknown, '{n} exercice sans muscles précisés n’est pas compté.', '{n} exercices sans muscles précisés ne sont pas comptés.')}</p>` : ''}
+    <p class="small mut" style="margin-top:10px">${tx('Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 10 à 20 séries par muscle et par semaine pour progresser.')}</p></section>`;
 }
 // Rouvrir une séance enregistrée pour la modifier.
 function openSession(d, i) {
