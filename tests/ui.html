@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Tests des écrans</title>
+<!-- Ouvert par ui.test.mjs dans Chrome sans fenêtre : charge l'app dans un cadre de téléphone, clique, vérifie.
+     Résultat écrit dans #out (JSON) ; ui.test.mjs le lit. Données de test seulement : le stockage de ce serveur local est vidé à chaque scénario. -->
+<body style="margin:0">
+<iframe id="app" style="width:390px;height:844px;border:0"></iframe>
+<pre id="out"></pre>
+<script>
+const F = document.getElementById('app'), results = [];
+const W = ms => new Promise(r => setTimeout(r, ms));
+let win, doc;
+const $ = s => doc.querySelector(s), $$ = s => [...doc.querySelectorAll(s)];
+function ok(cond, what) { if (!cond) throw new Error(what); }
+async function until(fn, what, ms = 4000) { for (let t = 0; t < ms; t += 50) { try { const v = fn(); if (v) return v; } catch {} await W(50); } throw new Error('attente : ' + what); }
+function click(s) { const e = typeof s === 'string' ? $(s) : s; ok(e, 'élément introuvable : ' + s); e.click(); }
+function type(s, v) { const e = $(s); ok(e, 'champ introuvable : ' + s); e.focus(); e.value = v; e.dispatchEvent(new win.Event('input', { bubbles: true })); e.dispatchEvent(new win.Event('change', { bubbles: true })); }
+const submit = () => click('form .foot .btn:not(.ghost):not(.link)');
+const tab = t => click(`#tabs [data-tab=${t}]`);
+const text = s => ($(s)?.textContent || '').replace(/\s+/g, ' ').trim();
+const store = () => JSON.parse(localStorage.getItem('palier.v1'));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TODAY = iso(new Date()), ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+
+/* Un profil avec 3 semaines de pesées, comme un vrai utilisateur. */
+function seed(extra = {}) {
+  const entries = {};
+  for (let i = 21; i >= 1; i--) entries[ago(i)] = { w: +(95 - (21 - i) * 0.1).toFixed(1), s: 8000 };
+  entries[ago(1)].f = [{ n: 'Riz blanc, cuit, sans sel ajouté', g: 200, k: 145, p: 3, c: 31, f: 0.3, m: 1 }];
+  return { v: 1, app: 'palier', profile: { goal: 'perte', sex: 'h', age: 30, height: 180, bf: null, activity: 'moyen', level: 'debutant', target: 85, pace: 0.5, daily: 'assis', sports: [{ s: 'muscu', n: 3, d: 60 }] },
+    entries, planDate: ago(21), plan: { kcal: 2300, rate: -0.5, p: 160, f: 70, c: 250, steps: 8000, tdee: 2800, cv: 0, weeks: 20 }, ...extra };
+}
+async function open(data, flags = { 'palier.installhint': '1', 'palier.tour': '1', 'palier.noel': 'non' }) {
+  localStorage.clear(); sessionStorage.clear();
+  if (data) localStorage.setItem('palier.v1', JSON.stringify(data));
+  for (const [k, v] of Object.entries(flags)) localStorage.setItem(k, v);
+  await new Promise(r => { F.onload = r; F.src = '../app/index.html?t=' + Math.random(); });
+  win = F.contentWindow; doc = F.contentDocument;
+  await until(() => $('#view').children.length, 'premier affichage');
+  win.CP_err = [];
+  win.addEventListener('error', e => win.CP_err.push(e.message));
+  win.addEventListener('unhandledrejection', e => win.CP_err.push(String(e.reason)));
+}
+async function scenario(name, fn) {
+  try { await fn(); results.push({ name, ok: true }); }
+  catch (e) { results.push({ name, ok: false, err: String(e.message || e) }); }
+  const errs = win?.CP_err || [];
+  if (errs.length) results.push({ name: name + ' (erreurs JS)', ok: false, err: errs.join(' | ') });
+}
+
+(async () => {
+  await scenario('questionnaire complet jusqu’au plan', async () => {
+    await open(null, { 'palier.installhint': '1', 'palier.noel': 'non' });
+    ok(/objectif/.test(text('h1')), 'titre objectif');
+    click('[name=goal][value=perte]'); submit();
+    await until(() => $('#f-age'), 'étape toi');
+    click('[name=sex][value=h]'); type('#f-age', '21'); type('#f-height', '177'); type('#f-weight', '102'); click('#nobf'); submit();
+    await until(() => $('[name=daily]'), 'étape activité');
+    submit(); await W(50); ok(text('#e-daily'), 'erreur si quotidien vide');
+    click('[name=daily][value=assis]'); click('[data-sp=muscu]');
+    await until(() => $('#n-muscu'), 'ligne musculation');
+    type('#n-muscu', '4'); type('#d-muscu', '60'); submit(); await W(50);
+    ok(text('#e-mlevel'), 'niveau demandé si musculation');
+    click('[name=mlevel][value=intermediaire]'); submit();
+    await until(() => $('#f-target'), 'étape cible');
+    type('#f-target', '90'); submit();
+    await until(() => /plan de départ/.test(text('h1')), 'étape plan');
+    ok(/kcal/.test(text('.hero')), 'calories affichées');
+    submit();
+    await until(() => /Aujourd/.test(text('h1')), 'écran Jour');
+    const s = store();
+    ok(s.profile.daily === 'assis' && s.profile.sports[0].s === 'muscu' && s.profile.level === 'intermediaire', 'profil enregistré');
+    ok(s.entries[TODAY].w === 102, 'premier poids enregistré');
+  });
+
+  await scenario('Jour : poids et pas', async () => {
+    await open(seed());
+    ok($('#w') && $$('.goal').length === 4, 'règle et 4 objectifs');
+    type('#w', '93,4'); click('#ok'); await W(50);
+    ok(store().entries[TODAY].w === 93.4, 'poids enregistré');
+    type('#i-s', '9 500'); await W(50);
+    ok(store().entries[TODAY].s === 9500, 'pas enregistrés');
+  });
+
+  await scenario('Repas : chercher, ajouter, bouton ⇄', async () => {
+    await open(seed());
+    tab('repas'); await until(() => $$('.card.sum').length === 2, 'cartes du haut');
+    click('#mswap'); await W(30); ok(localStorage.getItem('palier.macmode') === 'reste' && /restant/.test(text('.mac3')), 'mode reste');
+    click('[data-add="1"]'); await until(() => $('#fq'), 'recherche');
+    type('#fq', 'banane'); await until(() => $('[data-h]'), 'résultats banane');
+    click('[data-h="0"]'); await until(() => $('#xg'), 'fiche aliment');
+    type('#xg', '120'); submit();
+    await until(() => $('.card.sum'), 'retour Repas');
+    const f = store().entries[TODAY].f;
+    ok(f?.length === 1 && f[0].m === 1 && f[0].g === 120 && /anane/i.test(f[0].n), 'aliment noté au déjeuner');
+  });
+
+  await scenario('Mesures, Bilan et Profil s’affichent', async () => {
+    await open(seed());
+    tab('mesures'); await until(() => $('#svg svg'), 'courbe de poids');
+    click('[data-m=taille]'); await until(() => /masse grasse|Masse grasse/.test(text('#view')), 'mensurations');
+    click('[data-m=seance]'); await until(() => $('#gnew'), 'séances');
+    tab('bilan'); await until(() => $('.verdict'), 'bilan');
+    click('[data-bv=trophees]'); await until(() => $$('.badge').length > 15, 'badges');
+    ok($$('.badge').length === win.eval('Calc').badges(win.eval('Calc').sanitize(store()), TODAY).length, `tous les badges (${$$('.badge').length})`);
+    click('[data-bv=conseils]'); await until(() => $$('.tipc').length >= 8, 'conseils');
+    tab('profil'); await until(() => $('#edit') && $('#apas'), 'profil');
+  });
+
+  await scenario('Thème de Noël : Toujours puis Jamais', async () => {
+    await open(seed());
+    tab('profil'); await until(() => $('[data-noel]'), 'réglage');
+    click('[data-noel=oui]'); await W(30);
+    ok(doc.documentElement.classList.contains('noel'), 'classe noel');
+    tab('bilan'); await until(() => $('.verdict img'), 'Ty');
+    ok(/noel/.test($('.verdict img').getAttribute('src')), 'Ty en bonnet');
+    tab('profil'); await until(() => $('[data-noel=non]'), 'réglage');
+    click('[data-noel=non]'); await W(30);
+    ok(!doc.documentElement.classList.contains('noel'), 'plus de classe noel');
+  });
+
+  await scenario('Navigateur : Ty propose d’installer l’app', async () => {
+    await open(seed(), { 'palier.noel': 'non' });
+    await until(() => $('#tour .bubble')?.textContent, 'bulle de Ty', 3000);
+    ok(/Installe/.test(text('#tour .bubble')), 'message d’installation');
+    click('#tnext'); await W(50);
+    ok(!$('#tour') && localStorage.getItem('palier.installhint'), 'bulle fermée et mémorisée');
+  });
+
+  document.getElementById('out').textContent = JSON.stringify(results);
+  document.title = 'fini';
+})();
+</script>
+</body>
+</html>
