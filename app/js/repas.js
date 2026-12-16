@@ -189,7 +189,7 @@ function foodView() {
   }
   function fItem() {
     const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.portions(it.n); let slot = m0, unit = it.u || 'g';
-    const chips = () => free ? [] : [...(food.serv ? [[tx('1 portion'), food.serv]] : []), ...c.map(([l, g]) => [tx(l), g]), ...(unit === 'ml' ? [100, 250, 330, 500] : c.length ? [100, 200] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
+    const chips = () => free ? [] : [...(food.serv ? [[tx('1 portion'), food.serv]] : []), ...c.map(([l, g]) => [tx(l), g]), ...(unit === 'ml' ? [100, 250, 330, 500] : Calc.spoony(it.n) ? [10, 20, 50] : c.length ? [100, 200] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
     const chipHtml = () => chips().map(([l, g]) => `<button type="button" data-g="${g}">${l}${/^\d+ (g|ml)$/.test(l) ? '' : ` ≈ ${g} ${unit}`}</button>`).join('');
     const val = v => Number.isFinite(v) ? String(v).replace('.', lang === 'fr' ? ',' : '.') : '';
     view.innerHTML = `${head(food.own ? (free ? tx('Noter un total') : tx('Créer un aliment')) : esc(it.n))}<form novalidate>

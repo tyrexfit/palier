@@ -379,3 +379,17 @@ test('liste d’exercices : noms uniques, muscles connus', () => {
   // les noms proposés avant la liste restent reconnus
   for (const n of ['Développé couché', 'Développé incliné haltères', 'Tirage vertical', 'Curl biceps', 'Extension triceps poulie', 'Mollets debout', 'Gainage', 'Course', 'Rameur', 'Marche inclinée', 'Plank', 'Running', 'Rowing machine']) assert.ok(seen.has(C.norm(n)), n);
 });
+
+test('cuillères pour les huiles, sucres, sauces froides, aussi en marque', () => {
+  const g = (n, l) => C.portions(n).find(p => p[0] === l)?.[1];
+  assert.equal(g("Huile d'olive, Puget", '1 c. à soupe'), 14);
+  assert.equal(g('Huile de colza', '1 c. à café'), 5);
+  assert.equal(C.portions('Sucre blanc')[0][0], '1 c. à café'); // le sucre se compte à la petite cuillère
+  assert.equal(g('Miel', '1 c. à soupe'), 20); // portions déjà prévues : gardées telles quelles
+  assert.equal(g('Nutella, Ferrero', '1 c. à soupe'), 16);
+  assert.equal(g('Ketchup, Heinz', '1 c. à soupe'), 15);
+  assert.equal(C.portions('Beurre à 80% MG minimum, doux')[0][0], '1 noisette'); // la noisette reste la première
+  assert.ok(g('Beurre à 80% MG minimum, doux', '1 c. à café'));
+  for (const n of ['Sauce bolognaise, Panzani', 'Sauce tomate aux olives, préemballée', 'Sauce au poivre, chaude, préemballée', 'Crème dessert au chocolat, rayon frais', 'Sugar-apples, (sweetsop), raw', 'Mustard greens, raw', 'Skyr nature, Danone', 'Sardine à l’huile'])
+    assert.ok(!C.spoony(n), n);
+});

@@ -895,5 +895,8 @@
   "Pas travaillés : {m}": "Not trained: {m}",
   "Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 10 à 20 séries par muscle et par semaine pour progresser.": "A set counts fully for the main muscles and half for the others. Rule of thumb: 10 to 20 sets per muscle per week to progress.",
   "{n} exercice sans muscles précisés n’est pas compté.": "{n} exercise without muscles set isn’t counted.",
-  "{n} exercices sans muscles précisés ne sont pas comptés.": "{n} exercises without muscles set aren’t counted."
+  "{n} exercices sans muscles précisés ne sont pas comptés.": "{n} exercises without muscles set aren’t counted.",
+  "1 c. à soupe": "1 tbsp",
+  "1 c. à café": "1 tsp",
+  "2 c. à soupe": "2 tbsp"
 };

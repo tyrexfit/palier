@@ -340,7 +340,24 @@ const Calc = (() => {
     "Chocolate, dark, 70-85% cacao solids": [["1 square", 10]],
     "Beverages, Protein powder whey based": [["1 scoop", 30]]
   };
-  const portions = n => COMMON[n] || COMMON_EN[n] || [];
+  /* Cuillères pour tout ce qui se dose à la cuillère : huiles, beurres, sucres, sauces froides, poudres, graines.
+     Marche aussi pour les produits de marque (« Huile d'olive, Puget »), d'après le début du nom.
+     [règle, g pour 1 c. à soupe, g pour 1 c. à café, la petite cuillère d'abord ?] ; la première règle qui colle gagne. */
+  const HOT = 'tomate|poivre vert|bolognaise|carbonara|béchamel|fromage|champignon|crème|chaude|basquaise|vin |madère|chasseur|indienne|tandoori|légumes|viande|armoricaine|veneur|bourguignonne|oseille|échalote|au beurre|roquefort|pasta|spaghetti|alfredo|marinara|cheese|gravy|mix';
+  const SPOON = [
+    [/^(huile|oil\b)/iu, 14, 5],
+    [/^(beurre d[e'’] ?(cacahu|amande|arachide|cajou|noisette)|pâte à tartiner|nutella|purée d[e'’] ?(amande|arachide|cajou|noisette|sésame)|tahin|peanut butter|almond butter|nut butter)/iu, 16, 6],
+    [/^(beurre|margarine|matière grasse|graisse|saindoux|ghee|butter(?!milk| roll| replacement)|lard\b|shortening)/iu, 15, 5],
+    [/^(sucre|cassonade|sugars?(?=,| |$))/iu, 12, 4, true],
+    [/^(miel|confiture|gelée d|marmelade|sirop d[e'’] ?(érable|agave)|crème de marron|honey(?! roll)|jams|jellies|marmalade|syrups?, (maple|cane|agave|corn))/iu, 20, 7],
+    [new RegExp(`^(mayonnaise|ketchup|catsup|moutarde|mustard(?! greens| spinach)|vinaigrette|vinaigre|vinegar|pesto|tapenade|houmous|hummus|guacamole|salad dressing|soy sauce|crème \\d|crème d'isigny|crème fraîche|crème ou spécialité|crème légère|crème chantilly|sour cream|cream, (fluid|sour)|sauce(?!.*(${HOT})))`, 'iu'), 15, 5],
+    [/^(farine|cacao|chapelure|levure|maïzena|fécule|cocoa,|wheat flour|flour|bread crumbs|leavening|cornstarch)/iu, 8, 3],
+    [/^(chia|graine de (lin|chia|courge|tournesol)|lin,|sésame, graine|seeds, (chia|flaxseed|sesame|sunflower|pumpkin))/iu, 10, 3]
+  ];
+  const spoon = n => { for (const [r, s, c, small] of SPOON) if (r.test(n)) { const L = [['1 c. à soupe', s], ['1 c. à café', c], ['2 c. à soupe', 2 * s]]; return small ? [L[1], L[0], L[2]] : L; } return null; };
+  // Portions toutes prêtes ; les cuillères s'ajoutent si l'aliment n'en a pas déjà.
+  const portions = n => { const a = COMMON[n] || COMMON_EN[n] || [], s = spoon(n); return !s || a.some(([l]) => /c\. à|tbsp|tsp/.test(l)) ? a : [...a, ...s]; };
+  const spoony = n => !!spoon(n);
 
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
@@ -618,6 +635,6 @@ const Calc = (() => {
     };
   }
 
-  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, portions, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
