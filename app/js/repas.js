@@ -23,7 +23,7 @@ async function shrinkPhoto(file, max = 1024) {
 const OFF_FIELDS = () => `product_name,product_name_${lang},brands,nutriments,serving_quantity`;
 function repas() {
   if (food) return foodView();
-  const pl = state.plan, all = Calc.dayFoods(state.entries[day]).map((it, i) => ({ it, i })), tot = Calc.foodTotal(all.map(x => x.it));
+  const pl = Calc.dayPlan(state, day), all = Calc.dayFoods(state.entries[day]).map((it, i) => ({ it, i })), tot = Calc.foodTotal(all.map(x => x.it));
   const left = pl.kcal - tot.k, pLeft = pl.p - tot.p, prev = Calc.dayFoods(state.entries[Calc.addDays(day, -1)]);
   const bar = (v, g) => `<div class="meter"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
   const of = m => all.filter(x => x.it.m === m), rest = all.filter(x => x.it.m === undefined);
@@ -54,7 +54,7 @@ function sumCards(tot, pl) {
   const bar = (v, g) => `<div class="meter${v > g * 1.05 ? ' over' : ''}"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
   const col = ([l, v, g]) => { const d = g - v;
     return `<div><p class="lab">${l}</p><p class="val">${rest ? `<b>${nf(Math.abs(d))} g</b> <span>${d >= 0 ? tx('restants') : tx('en trop')}</span>` : `<b>${nf(v)} g</b> <span>/ ${nf(g)}</span>`}</p>${bar(v, g)}</div>`; };
-  return `<section class="card sum"><p class="lab">${tx('Calories')}</p><div class="row between"><p class="val big2"><b>${nf(tot.k)} kcal</b> <span>/ ${nf(pl.kcal)}</span></p>
+  return `<section class="card sum"><p class="lab">${tx('Calories')}${pl.day ? ` <span class="dtag">${pl.day === 'train' ? tx('Jour de séance') : tx('Jour de repos')}</span>` : ''}</p><div class="row between"><p class="val big2"><b>${nf(tot.k)} kcal</b> <span>/ ${nf(pl.kcal)}</span></p>
       <p class="val"><b>${nf(Math.abs(left))}</b> <span>${left >= 0 ? tx('restantes') : tx('en trop')}</span></p></div>${bar(tot.k, pl.kcal)}</section>
     <section class="card sum mac3"><button class="swap" id="mswap" aria-pressed="${rest}" aria-label="${rest ? tx('Afficher ce que j’ai mangé') : tx('Afficher ce qu’il me reste')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg></button>
       <div class="cols">${[[tx('Glucides'), tot.c, pl.c], [tx('Lipides'), tot.f, pl.f], [tx('Protéines'), tot.p, pl.p]].map(col).join('')}</div>
@@ -103,8 +103,8 @@ function foodView() {
       foodIndex();
       if (!s) {
         if (!rd) h += `<button class="aib" id="ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span><b>${tx('Décrire mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('« 3 œufs, 2 tartines, un café au lait »')}</small></span></button>`
-          + (aiOn && Cloud.session() ? `<label class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}</b><small>${tx('Prends ton assiette, TyFit retrouve les aliments')}</small></span><input type="file" accept="image/*" id="iphf" hidden></label>`
-            : `<button class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Prends ton assiette, TyFit retrouve les aliments')}</small></span></button>`);
+          + (aiOn && Cloud.session() ? `<label class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}</b><small>${tx('Prends ton assiette, Dinokal retrouve les aliments')}</small></span><input type="file" accept="image/*" id="iphf" hidden></label>`
+            : `<button class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Prends ton assiette, Dinokal retrouve les aliments')}</small></span></button>`);
         if (recs.length) h += `<h2>${tx('Mes recettes')}</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="${tx('Modifier la recette {n}', { n: esc(f.n) })}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>${tx('Mes favoris')}</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="${tx('Ajouter {n}', { n: esc(m.n) })}">+</button></div>`; }).join('')}</section>`;
         if (rec.length) h += `<h2>${tx('Récents')}</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="${tx('Ajouter {n}', { n: `${esc(f.n)}, ${qty(f)}` })}">+</button></div>`).join('')}</section>`;
@@ -158,9 +158,9 @@ function foodView() {
      un résultat invraisemblable, et de secours quand la table n'a rien d'approchant (plat maison, poke bowl…). */
   function fWrite() {
     if (!aiOn) {
-      view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card soon"><p class="pbadge">${tx('Bientôt dans TyFit Premium')}</p>
+      view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card soon"><p class="pbadge">${tx('Bientôt dans Dinokal Premium')}</p>
         <p style="margin:12px 0">${tx('Écris ou dicte ton repas comme tu le dirais à un ami :')}</p><p class="soonq">${tx('« 3 œufs brouillés, 2 tartines beurrées et un café au lait »')}</p>
-        <p style="margin:12px 0 0">${tx('TyFit retrouve chaque aliment et sa quantité. Tu vérifies, et c’est noté en quelques secondes.')}</p></section>
+        <p style="margin:12px 0 0">${tx('Dinokal retrouve chaque aliment et sa quantité. Tu vérifies, et c’est noté en quelques secondes.')}</p></section>
         <button class="btn" id="wok" style="margin-top:16px">${tx('Compris')}</button>`;
       $('#fb').onclick = $('#wok').onclick = () => leave({ v: 'search', q: '' });
       return;
@@ -172,7 +172,7 @@ function foodView() {
       <p class="small mut" style="margin:8px 0 16px">${w.img ? tx('Les quantités sont estimées sur la photo : tu les vérifies ensuite.') : tx('Écris-le, ou dicte-le avec le micro du clavier. Les quantités aident : « 150 g de riz ».')}</p>
       ${w.img ? '' : `<label class="btn ghost wpb" style="margin-bottom:12px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg>${tx('Prendre une photo')}<input type="file" accept="image/*" id="wpf" hidden></label>`}
       <button class="btn" id="wgo">${tx('Analyser')}</button></form><div id="wres" aria-live="polite"></div>`
-      : `<p style="margin-bottom:16px">${tx('La saisie rapide a besoin d’un compte TyFit, pour éviter les abus. Il est gratuit et sauvegarde aussi tes données.')}</p><button class="btn" id="lin">${tx('Créer un compte ou me connecter')}</button>`}`;
+      : `<p style="margin-bottom:16px">${tx('La saisie rapide a besoin d’un compte Dinokal, pour éviter les abus. Il est gratuit et sauvegarde aussi tes données.')}</p><button class="btn" id="lin">${tx('Créer un compte ou me connecter')}</button>`}`;
     $('#fb').onclick = () => leave({ v: 'search', q: '' });
     if ($('#lin')) { $('#lin').onclick = () => { login = { step: 'email' }; render(); }; return; }
     const ta = $('#wt'), res = $('#wres'), go = $('#wgo');

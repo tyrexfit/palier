@@ -74,7 +74,7 @@ function loginView() {
       <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? tx('Valider') : tx('Recevoir un code')}</button></form>
     ${!code && (L.first || L.ask) ? `<button class="btn ghost" id="llater" style="margin-top:12px">${tx('Plus tard')}</button>` : ''}
     ${code ? `<button class="btn link" id="lr" style="background:none">${tx('Renvoyer le code')}</button><button class="btn link" id="lm" style="background:none">${tx('Changer d’e-mail')}</button>`
-      : `<p class="mut small" style="margin-top:16px">${tx('Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent TyFit ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.')}</p>`}`;
+      : `<p class="mut small" style="margin-top:16px">${tx('Tes données sont stockées dans l’Union européenne, chez Supabase. Les autres personnes qui utilisent Dinokal ne peuvent pas les voir, mais l’administrateur de l’app pourrait techniquement y accéder. Tu peux supprimer ton compte à tout moment, dans Profil.')}</p>`}`;
   const inp = $('#li'), btn = view.querySelector('form .btn');
   inp.focus(); inp.oninput = () => err(''); bindInfo(); if ($('#lok')) $('#lok').onchange = () => err('');
   $('#lb').onclick = () => { login = code ? { ...L, step: 'email' } : null; render(); };
@@ -129,7 +129,7 @@ function restore() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
   i.onchange = async () => {
     let s = null; try { s = Calc.sanitize(JSON.parse(await i.files[0].text())); } catch { /* fichier illisible */ }
-    if (!s) return toast(tx('Ce fichier n’est pas une sauvegarde TyFit.'), 4000);
+    if (!s) return toast(tx('Ce fichier n’est pas une sauvegarde Dinokal.'), 4000);
     const go = () => { const old = state; state = s; if (save()) { draft = null; step = 0; tab = 'jour'; day = today(); render(); toast(tx('Données restaurées')); } else state = old; };
     state ? ask(tx('Remplacer les données de ce téléphone par celles de la sauvegarde ?'), tx('Remplacer'), go) : go();
   };
@@ -144,23 +144,23 @@ function infoView() {
   // Chaque paragraphe passe par tx() ; {c} = lien de contact. En anglais, la base citée est USDA FoodData Central.
   const sec = (t, ps) => `<h2>${tx(t)}</h2><section class="card info">${ps.map(x => `<p>${tx(x, { c: `<a href="mailto:${CONTACT}">${CONTACT}</a>` })}</p>`).join('')}</section>`;
   view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="ib" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Vie privée et infos')}</h1></div>
-    ${sec('Ce que TyFit garde', ['<b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.',
+    ${sec('Ce que Dinokal garde', ['<b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.',
       '<b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.',
       'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
       'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.'])}
-    ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement ton prénom et tes pas, et seulement avec les amis que tu as ajoutés.',
+    ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement avec les amis que tu as ajoutés, ton prénom, ton dino, tes pas et des totaux de la semaine (séances, pesées, badges, série). Jamais ton poids, tes repas ni tes mesures.',
       '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
-      '<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur TyFit jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. TyFit ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.',
+      '<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.',
       'Pas de publicité, pas de pisteur, rien n’est revendu.'])}
     ${sec('Tes droits', ['<b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».',
       '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',
       'Une question ou une demande : {c}. Tu peux aussi saisir la CNIL.'])}
-    ${sec('Ta santé', ['TyFit donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
+    ${sec('Ta santé', ['Dinokal donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
     ${sec('Sources', [lang === 'fr' ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
       'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
-    ${sec('Qui publie TyFit', ['TyFit est un projet personnel, gratuit et sans but commercial. Contact : {c}.',
+    ${sec('Qui publie Dinokal', ['Dinokal est un projet personnel, gratuit et sans but commercial. Contact : {c}.',
       'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}`;
   $('#ib').onclick = () => { info = false; render(); };
 }

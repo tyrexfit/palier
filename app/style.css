@@ -329,3 +329,10 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 @keyframes tydance{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) translateY(-6px)}75%{transform:rotate(9deg) translateY(-6px)}}
 @keyframes tyfx{0%{opacity:0;transform:scale(.4) translateY(6px)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-16px)}}
 @media (prefers-reduced-motion:reduce){#dreact.in,#dreact.out{animation:none;transform:none}#dreact.out{visibility:hidden}#dreact .dw,.rex.act,.rex.act .dh,.rex .fx>*{animation:none}}
+
+/* Jours d'entraînement */
+.tdays{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.seg.days{margin:8px 0 6px}.seg.days button{min-height:40px;font-size:.875rem;color:var(--mut)}
+.seg.days [aria-pressed=true]{background:var(--acc);color:var(--on)}
+dt small.sr{display:block;font-size:.75rem;color:var(--mut);font-weight:400}
+.dtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--wash);font-size:.75rem;font-weight:600;color:var(--mut)}

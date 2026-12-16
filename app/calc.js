@@ -148,6 +148,24 @@ const Calc = (() => {
     return { kcal, ...macros(kcal, p, weight), steps: p.age >= 60 ? 7000 : 8000, cv: CALC_VERSION, rate, tdee: round(tdee, 10), weeks };
   }
 
+  /* Jours d'entraînement (state.tdays : 0 = lundi … 6 = dimanche). Un jour prévu, ou un jour où une séance est notée.
+     Les jours de séance ont plus de glucides, les jours de repos moins ; protéines et lipides ne bougent pas.
+     L'écart entre les deux vaut 20 % des calories (400 kcal au plus), réparti pour que la moyenne de la semaine
+     reste celle du plan : avec n jours de séance, +écart × (7 − n) / 7 les jours de séance, −écart × n / 7 les autres. */
+  const weekday = d => (new Date(d + 'T12:00').getDay() + 6) % 7;
+  const trainDay = (state, d) => !!state.tdays?.length && (state.tdays.includes(weekday(d)) || daySessions(state.entries?.[d] || {}).length > 0);
+  function dayPlan(state, d) {
+    const pl = state.plan, n = state.tdays?.length || 0;
+    if (!pl || !n || n >= 7) return { ...pl, day: null };
+    const swing = Math.min(400, pl.kcal * 0.2), train = trainDay(state, d);
+    const want = train ? swing * (7 - n) / 7 : -swing * n / 7;
+    // Jamais sous le plancher de calories, jamais des glucides négatifs
+    const low = Math.max(-pl.c, (FLOOR[state.profile?.sex] ?? 0) - pl.kcal) / 4;
+    const dc = Math.max(Math.ceil(low / 5) * 5, round(want / 4, 5));
+    return { ...pl, kcal: pl.kcal + dc * 4, c: pl.c + dc, day: train ? 'train' : 'rest' };
+  }
+  const cleanTdays = v => Array.isArray(v) ? [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort() : null;
+
   /* Bilan des 7 jours terminés hier (aujourd'hui est incomplet). */
   function weekly(state, today) {
     const end = addDays(today, -1), { entries: en, plan, profile: p } = state;
@@ -554,6 +572,7 @@ const Calc = (() => {
       ...(a.exo || b.exo ? { exo: uniq([...a.exo || [], ...b.exo || []], x => norm(x.n), 200) } : {}),
       ...(a.tpl || b.tpl ? { tpl: uniq([...a.tpl || [], ...b.tpl || []], x => x.n.toLowerCase(), 30) } : {}),
       ...(a.dino || b.dino ? { dino: a.dino || b.dino } : {}),
+      ...(a.tdays || b.tdays ? { tdays: a.tdays || b.tdays } : {}),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
 
@@ -771,10 +790,11 @@ const Calc = (() => {
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
       ...(cleanDino(raw.dino) ? { dino: cleanDino(raw.dino) } : {}),
+      ...(cleanTdays(raw.tdays) ? { tdays: cleanTdays(raw.tdays) } : {}),
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

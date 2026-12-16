@@ -251,31 +251,87 @@ function seances() {
 }
 /* Programmes tout prêts (Premium) : chaque séance devient une séance type, avec ses séries et sa fourchette de répétitions.
    Exercices tirés de la liste de l'app ; [nom, séries, mini, maxi] (sans fourchette : durée ou maximum). */
+const PROG_G = [['deb', 'Pour débuter'], ['mus', 'Prendre du muscle'], ['for', 'Gagner en force'], ['mai', 'À la maison'], ['fes', 'Fessiers et jambes']];
 const PROGS = [
-  { n: 'Full body débutant', d: '3 jours par semaine, A et B en alternance', s: [
+  { g: 'deb', n: 'Full body débutant', d: '3 jours par semaine, A et B en alternance', s: [
     ['Full body A', [['Squat', 3, 8, 10], ['Développé couché', 3, 8, 10], ['Rowing barre', 3, 8, 10], ['Élévations latérales', 2, 12, 15], ['Gainage', 3]]],
     ['Full body B', [['Soulevé de terre roumain', 3, 8, 10], ['Développé militaire', 3, 8, 10], ['Tirage vertical', 3, 10, 12], ['Fentes', 2, 8, 12], ['Curl biceps', 2, 10, 12]]]] },
-  { n: 'Haut / Bas', d: '4 jours par semaine', s: [
+  { g: 'mus', n: 'Haut / Bas', d: '4 jours par semaine', s: [
     ['Haut 1', [['Développé couché', 4, 6, 8], ['Rowing barre', 4, 6, 8], ['Développé haltères assis', 3, 8, 10], ['Tirage vertical', 3, 8, 10], ['Curl barre', 2, 10, 12], ['Extension triceps corde', 2, 10, 12]]],
     ['Bas 1', [['Squat', 4, 6, 8], ['Soulevé de terre roumain', 3, 8, 10], ['Presse à cuisses', 3, 10, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 3, 12, 15], ['Relevés de jambes', 3, 10, 15]]],
     ['Haut 2', [['Développé incliné haltères', 4, 8, 10], ['Tractions', 4, 6, 10], ['Développé militaire', 3, 8, 10], ['Rowing haltère', 3, 8, 12], ['Élévations latérales', 3, 12, 15], ['Barre au front', 2, 10, 12]]],
     ['Bas 2', [['Soulevé de terre', 3, 5, 8], ['Fentes bulgares', 3, 8, 10], ['Hip thrust', 3, 8, 12], ['Leg extension', 3, 10, 15], ['Mollets assis', 3, 12, 15], ['Gainage', 3]]]] },
-  { n: 'Push / Pull / Legs', d: '3 jours par semaine, ou 6 en faisant le cycle deux fois', s: [
+  { g: 'mus', n: 'Push / Pull / Legs', d: '3 jours par semaine, ou 6 en faisant le cycle deux fois', s: [
     ['Push', [['Développé couché', 4, 6, 8], ['Développé incliné haltères', 3, 8, 10], ['Développé militaire', 3, 8, 10], ['Élévations latérales', 3, 12, 15], ['Extension triceps corde', 3, 10, 12], ['Dips', 2]]],
     ['Pull', [['Tractions', 4, 6, 10], ['Rowing barre', 3, 8, 10], ['Tirage horizontal', 3, 10, 12], ['Face pull', 3, 12, 15], ['Curl barre', 3, 8, 10], ['Curl marteau', 2, 10, 12]]],
     ['Legs', [['Squat', 4, 6, 8], ['Soulevé de terre roumain', 3, 8, 10], ['Presse à cuisses', 3, 10, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 4, 12, 15], ['Gainage', 3]]]] },
-  { n: 'Maison avec haltères', d: '3 jours par semaine, la même séance', s: [
+  { g: 'mai', n: 'Maison avec haltères', d: '3 jours par semaine, la même séance', s: [
     ['Maison full body', [['Squat goblet', 3, 10, 15], ['Pompes', 3, 8, 15], ['Rowing haltère', 3, 8, 12], ['Fentes', 3, 8, 12], ['Développé haltères assis', 3, 8, 12], ['Pont fessier', 3, 12, 15], ['Gainage', 3]]]] },
+  // Pour débuter
+  { g: 'deb', n: 'Full body 2 jours', d: '2 jours par semaine, quand tu as peu de temps', s: [
+    ['Full body 2 jours A', [['Squat', 3, 6, 10], ['Développé couché', 3, 6, 10], ['Tirage vertical', 3, 8, 12], ['Soulevé de terre roumain', 2, 8, 10], ['Élévations latérales', 2, 12, 15], ['Gainage', 2]]],
+    ['Full body 2 jours B', [['Soulevé de terre', 3, 5, 8], ['Développé militaire', 3, 6, 10], ['Rowing haltère', 3, 8, 12], ['Fentes bulgares', 2, 8, 12], ['Curl biceps', 2, 10, 12], ['Extension triceps corde', 2, 10, 12]]]] },
+  { g: 'deb', n: 'Machines pour débuter', d: '3 jours par semaine, des mouvements guidés pour apprendre sans risque', s: [
+    ['Full body machines', [['Presse à cuisses', 3, 10, 12], ['Presse pectorale', 3, 10, 12], ['Tirage vertical', 3, 10, 12], ['Rowing assis machine', 3, 10, 12], ['Leg curl assis', 2, 10, 15], ['Élévations latérales poulie', 2, 12, 15], ['Crunch poulie', 2, 12, 15]]]] },
+  // Prendre du muscle
+  { g: 'mus', n: 'Full body 3 jours', d: '3 jours par semaine, trois séances différentes', s: [
+    ['Full body 1', [['Squat', 4, 6, 8], ['Développé couché', 4, 6, 8], ['Rowing barre', 3, 8, 10], ['Élévations latérales', 3, 12, 15], ['Curl marteau', 2, 10, 12]]],
+    ['Full body 2', [['Soulevé de terre', 3, 4, 6], ['Développé militaire', 4, 6, 8], ['Tractions', 3, 6, 10], ['Fentes bulgares', 3, 8, 12], ['Extension triceps corde', 2, 10, 12]]],
+    ['Full body 3', [['Front squat', 3, 8, 10], ['Développé incliné haltères', 3, 8, 12], ['Tirage horizontal', 3, 10, 12], ['Hip thrust', 3, 8, 12], ['Face pull', 3, 12, 15], ['Gainage', 3]]]] },
+  { g: 'mus', n: 'Force et volume, 4 jours', d: '4 jours par semaine : deux séances lourdes, deux séances de volume', s: [
+    ['Haut force', [['Développé couché', 4, 4, 6], ['Rowing barre', 4, 4, 6], ['Développé militaire', 3, 5, 8], ['Tractions', 3, 5, 8], ['Curl barre', 2, 6, 10], ['Barre au front', 2, 6, 10]]],
+    ['Bas force', [['Squat', 4, 4, 6], ['Soulevé de terre', 3, 3, 5], ['Presse à cuisses', 3, 8, 10], ['Leg curl', 3, 6, 10], ['Mollets debout', 4, 6, 10]]],
+    ['Haut volume', [['Développé incliné haltères', 4, 8, 12], ['Écarté poulie', 3, 12, 15], ['Tirage horizontal', 4, 8, 12], ['Rowing haltère', 3, 10, 12], ['Élévations latérales', 4, 12, 15], ['Curl incliné', 3, 10, 12], ['Extension triceps corde', 3, 10, 12]]],
+    ['Bas volume', [['Front squat', 4, 8, 10], ['Soulevé de terre roumain', 3, 8, 12], ['Fentes bulgares', 3, 10, 12], ['Leg extension', 3, 12, 15], ['Leg curl assis', 3, 12, 15], ['Mollets assis', 4, 12, 15]]]] },
+  { g: 'mus', n: 'Push / Pull / Legs 6 jours', d: '6 jours par semaine, deux versions de chaque séance', s: [
+    ['Push A', [['Développé couché', 4, 6, 8], ['Développé militaire', 3, 8, 10], ['Développé incliné haltères', 3, 8, 12], ['Élévations latérales', 4, 12, 15], ['Extension triceps corde', 3, 10, 12]]],
+    ['Pull A', [['Soulevé de terre', 3, 5, 8], ['Tractions', 3, 6, 10], ['Rowing haltère', 3, 8, 12], ['Face pull', 3, 12, 15], ['Curl barre', 3, 8, 12]]],
+    ['Legs A', [['Squat', 4, 6, 8], ['Soulevé de terre roumain', 3, 8, 10], ['Fentes bulgares', 3, 8, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 4, 10, 15]]],
+    ['Push B', [['Développé haltères assis', 4, 8, 10], ['Développé incliné barre', 3, 6, 10], ['Écarté poulie', 3, 12, 15], ['Élévations latérales poulie', 3, 12, 15], ['Barre au front', 3, 8, 12], ['Dips', 2]]],
+    ['Pull B', [['Rowing barre', 4, 6, 10], ['Tirage vertical', 3, 8, 12], ['Tirage horizontal', 3, 10, 12], ['Oiseau', 3, 12, 15], ['Curl incliné', 3, 10, 12], ['Curl marteau', 2, 10, 12]]],
+    ['Legs B', [['Hack squat', 3, 8, 12], ['Hip thrust', 3, 8, 12], ['Presse à cuisses', 3, 10, 15], ['Leg curl assis', 3, 10, 15], ['Leg extension', 3, 12, 15], ['Mollets assis', 4, 12, 15]]]] },
+  { g: 'mus', n: 'Split 5 jours', d: '5 jours par semaine, un groupe de muscles par jour', s: [
+    ['Pecs', [['Développé couché', 4, 6, 10], ['Développé incliné haltères', 3, 8, 12], ['Presse pectorale', 3, 10, 12], ['Écarté poulie', 3, 12, 15], ['Dips', 2]]],
+    ['Dos', [['Tractions', 4, 6, 10], ['Rowing barre', 4, 6, 10], ['Tirage horizontal', 3, 10, 12], ['Pull-over poulie', 3, 12, 15], ['Shrugs', 3, 10, 15]]],
+    ['Jambes', [['Squat', 4, 6, 10], ['Presse à cuisses', 3, 10, 12], ['Soulevé de terre roumain', 3, 8, 10], ['Leg curl', 3, 10, 12], ['Leg extension', 3, 12, 15], ['Mollets debout', 4, 10, 15]]],
+    ['Épaules', [['Développé militaire', 4, 6, 10], ['Élévations latérales', 4, 12, 15], ['Élévations latérales poulie', 3, 12, 15], ['Oiseau', 3, 12, 15], ['Face pull', 3, 12, 15]]],
+    ['Bras', [['Curl barre', 3, 8, 12], ['Barre au front', 3, 8, 12], ['Curl incliné', 3, 10, 12], ['Extension triceps corde', 3, 10, 12], ['Curl marteau', 3, 10, 12], ['Kickback triceps', 2, 12, 15]]]] },
+  { g: 'mus', n: 'Pecs-dos, épaules-bras, jambes', d: '6 jours par semaine en faisant le cycle deux fois : le split des culturistes à l’ancienne', s: [
+    ['Pecs et dos', [['Développé couché', 4, 6, 10], ['Tractions', 4, 6, 10], ['Développé incliné haltères', 3, 8, 12], ['Rowing barre', 3, 8, 10], ['Écarté haltères', 3, 10, 12], ['Pull-over poulie', 3, 12, 15]]],
+    ['Épaules et bras', [['Développé militaire', 4, 6, 10], ['Élévations latérales', 4, 12, 15], ['Oiseau', 3, 12, 15], ['Curl barre', 3, 8, 12], ['Barre au front', 3, 8, 12], ['Curl marteau', 2, 10, 12], ['Extension triceps corde', 2, 10, 12]]],
+    ['Jambes et abdos', [['Squat', 4, 6, 10], ['Soulevé de terre roumain', 3, 8, 10], ['Presse à cuisses', 3, 10, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 4, 10, 15], ['Relevés de jambes', 3, 10, 15]]]] },
+  // Gagner en force
+  { g: 'for', n: 'Force 5 × 5', d: '3 jours par semaine, A et B en alternance : le grand classique pour devenir fort', s: [
+    ['5 × 5 A', [['Squat', 5, 5, 5], ['Développé couché', 5, 5, 5], ['Rowing barre', 5, 5, 5]]],
+    ['5 × 5 B', [['Squat', 5, 5, 5], ['Développé militaire', 5, 5, 5], ['Soulevé de terre', 1, 5, 5]]]] },
+  { g: 'for', n: 'Les 3 grands mouvements', d: '4 jours par semaine : squat, développé couché et soulevé de terre, et ce qui les renforce', s: [
+    ['Jour squat', [['Squat', 5, 3, 5], ['Front squat', 3, 6, 8], ['Leg curl', 3, 8, 10], ['Gainage', 3]]],
+    ['Jour développé couché', [['Développé couché', 5, 3, 5], ['Développé couché prise serrée', 3, 6, 8], ['Rowing barre', 4, 6, 8], ['Face pull', 3, 12, 15]]],
+    ['Jour soulevé de terre', [['Soulevé de terre', 3, 3, 5], ['Soulevé de terre roumain', 3, 6, 8], ['Tractions', 4, 5, 8], ['Relevés de jambes', 3, 8, 12]]],
+    ['Jour épaules', [['Développé militaire', 4, 4, 6], ['Dips', 3], ['Rowing haltère', 3, 8, 10], ['Curl barre', 3, 8, 10]]]] },
+  // À la maison
+  { g: 'mai', n: 'Haltères à la maison, Haut / Bas', d: '4 jours par semaine avec une paire d’haltères', s: [
+    ['Haut maison', [['Développé couché haltères', 4, 8, 12], ['Rowing haltère', 4, 8, 12], ['Développé haltères assis', 3, 8, 12], ['Élévations latérales', 3, 12, 15], ['Curl marteau', 3, 10, 12], ['Extension nuque haltère', 3, 10, 12]]],
+    ['Bas maison', [['Squat goblet', 4, 10, 15], ['Fentes bulgares', 3, 8, 12], ['Soulevé de terre roumain', 3, 10, 12], ['Pont fessier', 3, 12, 15], ['Mollets debout', 3, 15, 20], ['Gainage', 3]]]] },
+  { g: 'mai', n: 'Poids du corps, sans matériel', d: '3 jours par semaine, n’importe où', s: [
+    ['Poids du corps', [['Pompes', 4], ['Squat', 4, 15, 25], ['Fentes', 3, 10, 15], ['Pont fessier', 3, 15, 20], ['Dips sur banc', 3, 10, 15], ['Mountain climbers', 3, 20, 30], ['Gainage', 3], ['Gainage latéral', 2]]]] },
+  { g: 'mai', n: 'Circuit cardio et renfo', d: '2 à 3 fois par semaine : enchaîne les exercices avec peu de repos', s: [
+    ['Circuit', [['Kettlebell swing', 4, 15, 20], ['Squat goblet', 4, 12, 15], ['Pompes', 4], ['Rowing haltère', 4, 10, 12], ['Burpees', 4, 8, 12], ['Mountain climbers', 4, 20, 30]]]] },
+  // Fessiers et jambes
+  { g: 'fes', n: 'Fessiers et jambes, 3 jours', d: '3 jours par semaine : deux séances bas du corps, une haut du corps', s: [
+    ['Fessiers A', [['Hip thrust', 4, 8, 12], ['Squat', 3, 6, 10], ['Fentes bulgares', 3, 8, 12], ['Abduction machine', 3, 12, 20], ['Kickback fessier poulie', 2, 12, 15]]],
+    ['Haut du corps', [['Développé haltères assis', 3, 8, 12], ['Tirage vertical', 3, 8, 12], ['Rowing assis machine', 3, 10, 12], ['Développé couché haltères', 3, 8, 12], ['Élévations latérales', 3, 12, 15], ['Gainage', 3]]],
+    ['Fessiers B', [['Soulevé de terre roumain', 4, 8, 10], ['Presse à cuisses', 3, 10, 15], ['Step-up', 3, 10, 12], ['Pont fessier', 3, 12, 15], ['Leg curl assis', 3, 10, 15], ['Abduction machine', 2, 15, 20]]]] },
 ];
 function progView() {
   const T = state.tpl || [], open = prog.i ?? null;
-  const sesTxt = ex => ex.map(([n, k, a, b]) => `${esc(exLbl(n))} <span class="mut">${a ? `${k} × ${a}-${b}` : txn(k, '{n} série', '{n} séries')}</span>`).join('<br>');
+  const sesTxt = ex => ex.map(([n, k, a, b]) => `${esc(exLbl(n))} <span class="mut">${a ? a === b ? `${k} × ${a}` : `${k} × ${a}-${b}` : txn(k, '{n} série', '{n} séries')}</span>`).join('<br>');
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Programmes tout prêts')}</h1></div>
     ${premium ? `<p class="mut small" style="margin-bottom:12px">${tx('Choisis un programme : ses séances s’ajoutent à tes séances types. Quand tu fais le haut de la fourchette sur toutes les séries, l’app te propose de monter la charge.')}</p>`
-      : `<p class="pbadge" style="margin-bottom:8px">${tx('Bientôt dans TyFit Premium')}</p><p class="mut small" style="margin-bottom:12px">${tx('Des programmes prêts à suivre : chaque séance arrive préremplie, et l’app te dit quand monter la charge.')}</p>`}
-    ${PROGS.map((p, i) => `<section class="card prog"><button class="frow" data-pi="${i}" aria-expanded="${open === i}"><span>${tx(p.n)}<small>${tx(p.d)}</small></span><b aria-hidden="true">${open === i ? '⌃' : '⌄'}</b></button>
+      : `<p class="pbadge" style="margin-bottom:8px">${tx('Bientôt dans Dinokal Premium')}</p><p class="mut small" style="margin-bottom:12px">${tx('Des programmes prêts à suivre : chaque séance arrive préremplie, et l’app te dit quand monter la charge.')}</p>`}
+    ${PROG_G.map(([g, gl]) => `<h2>${tx(gl)}</h2>` + PROGS.map((p, i) => [p, i]).filter(([p]) => p.g === g).map(([p, i]) => `<section class="card prog"><button class="frow" data-pi="${i}" aria-expanded="${open === i}"><span>${tx(p.n)}<small>${tx(p.d)}</small></span><b aria-hidden="true">${open === i ? '⌃' : '⌄'}</b></button>
       ${open === i ? `${p.s.map(([n, ex]) => `<div class="pses"><b>${tx(n)}</b><p class="small">${sesTxt(ex)}</p></div>`).join('')}
-        ${premium ? `<button class="btn" data-pa="${i}" style="margin-top:12px">${tx('Ajouter à mes séances types')}</button>` : ''}` : ''}</section>`).join('')}`;
+        ${premium ? `<button class="btn" data-pa="${i}" style="margin-top:12px">${tx('Ajouter à mes séances types')}</button>` : ''}` : ''}</section>`).join('')).join('')}`;
   $('#fb').onclick = () => { prog = null; render(); };
   view.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { prog = { i: open === +b.dataset.pi ? null : +b.dataset.pi }; render(false); });
   view.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
@@ -373,7 +429,7 @@ function gymView() {
   const stepBtn = (j, i, f, dir, lab) => `<button type="button" class="st" data-st="${j}.${i}.${f}.${dir}" aria-label="${tx(dir > 0 ? 'Plus : {f}' : 'Moins : {f}', { f: lab })}">${dir > 0 ? '+' : '−'}</button>`;
   const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button></div>`)}
     ${o.old ? `<p class="small mut exlast">${tx('Dernière fois ({d}) : {s}', { d: o.od ? dt(o.od, { day: 'numeric', month: 'short' }) : '', s: o.old.map(z => setTxt(z, m)).join(' · ') })}</p>` : ''}
-    ${o.r && !gym.edit ? `<p class="small mut exlast">${tx('Objectif : {k} × {a} à {b} répétitions', { k: o.s.length, a: o.r[0], b: o.r[1] })}</p>` : ''}
+    ${o.r && !gym.edit ? `<p class="small mut exlast">${o.r[0] === o.r[1] ? tx('Objectif : {k} × {a} répétitions', { k: o.s.length, a: o.r[0] }) : tx('Objectif : {k} × {a} à {b} répétitions', { k: o.s.length, a: o.r[0], b: o.r[1] })}</p>` : ''}
     ${w ? `<p class="small exwhy">💡 ${w}</p>` : ''}
     <div class="set2 sh small mut" aria-hidden="true"><span></span><span>${F.ha}</span><span>${F.hb}</span><span></span><span></span></div>
     ${o.s.map((z, i) => { const p = sug(o, i), done = filled(z), b = better(z, o.old?.[i], m), la = tx(F.la, { n: i + 1 }), lb = tx(F.lb, { n: i + 1 }); return `<div class="set2${done ? ' done' : ''}"><span class="mut">${i + 1}</span><div class="field stf">${stepBtn(j, i, 0, -1, la)}<input data-r="${j}.${i}" inputmode="numeric" autocomplete="off" value="${val(z[0])}" placeholder="${p ? p[0] : '0'}" aria-label="${la}${p ? tx(', objectif {v}', { v: p[0] }) : ''}">${stepBtn(j, i, 0, 1, la)}</div><div class="field stf">${stepBtn(j, i, 1, -1, lb)}<input data-k="${j}.${i}" inputmode="decimal" autocomplete="off" value="${showB(z[1], m)}" placeholder="${p ? showB(p[1], m) : '0'}" aria-label="${lb}${p ? tx(', objectif {v}', { v: showB(p[1], m) }) : ''}">${stepBtn(j, i, 1, 1, lb)}</div><button type="button" class="tick${done ? ' on' : ''}" data-ok="${j}.${i}" aria-pressed="${done}" aria-label="${tx('Série {n} faite', { n: i + 1 })}">✓</button><span class="ar ${b}" aria-hidden="true">${b === 'up' ? '▲' : b === 'down' ? '▼' : ''}</span></div>`; }).join('')}

@@ -78,7 +78,7 @@ function goals(e, pl) {
   const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
   return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${localStorage.getItem(APAS) ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
     + row('z', tx('Sommeil'), tx('Objectif 7 à 9 h'), input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
-    + row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }), shown(e.k, 'kcal'), e.k, pl.kcal, true)
+    + row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }) + (pl.day ? ` · ${pl.day === 'train' ? tx('séance') : tx('repos')}` : ''), shown(e.k, 'kcal'), e.k, pl.kcal, true)
     + row('p', tx('Protéines'), tx('Objectif {x}', { x: `${pl.p} g` }), shown(e.p, 'g'), e.p, pl.p, true);
 }
 function bindGoals() {
@@ -97,9 +97,9 @@ function bindGoals() {
     i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); };
   });
 }
-function renderGoals() { const g = $('.goals'); if (!g) return; g.innerHTML = goals(state.entries[day] || {}, state.plan); bindGoals(); }
+function renderGoals() { const g = $('.goals'); if (!g) return; g.innerHTML = goals(state.entries[day] || {}, Calc.dayPlan(state, day)); bindGoals(); }
 function jour() {
-  const e = state.entries[day] || {}, t = today(), pl = state.plan;
+  const e = state.entries[day] || {}, t = today(), pl = Calc.dayPlan(state, day);
   let val = e.w ?? Calc.lastWeight(state.entries, day) ?? Calc.lastWeight(state.entries, t) ?? 75;
   const lo = Math.ceil(toW(35)), hi = Math.floor(toW(300)); // bornes dans l'unité affichée
   const toKg = u => imperial ? Math.round(fromW(u) * 100) / 100 : u; // en livres, 2 décimales pour retrouver le même nombre

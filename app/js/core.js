@@ -1,4 +1,4 @@
-/* TyFit — socle commun : état, outils, affichage des onglets. Les fichiers de js/ se chargent dans l'ordre de index.html
+/* Dinokal — socle commun : état, outils, affichage des onglets. Les fichiers de js/ se chargent dans l'ordre de index.html
    et partagent leurs variables (scripts classiques, pas de modules) : start.js lance l'app une fois tout chargé. */
 const KEY = 'palier.v1', $ = s => document.querySelector(s), view = $('#view');
 const today = () => Calc.iso(new Date());
@@ -13,7 +13,7 @@ const dt = (s, o = { day: 'numeric', month: 'long' }) => new Date(s + 'T12:00').
 const dLong = s => dt(s, { day: 'numeric', month: 'long', year: 'numeric' });
 const parse = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); return /^\d+(\.\d*)?$/.test(t) ? +t : NaN; };
 
-/* TyFit Premium. Version de test entre potes : tout est ouvert. À brancher sur l'abonnement au lancement sur les stores. */
+/* Dinokal Premium. Version de test entre potes : tout est ouvert. À brancher sur l'abonnement au lancement sur les stores. */
 let premium = true;
 let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, pview = null, info = false, fwhen = 'semaine', draft = null, step = 0, login = null;
 

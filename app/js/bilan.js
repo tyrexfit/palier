@@ -49,7 +49,7 @@ function bilan() {
 const monthName = m => { const d = new Date(m + '-15T12:00'), y = m.slice(0, 4) !== today().slice(0, 4); return d.toLocaleDateString(LOC(), y ? { month: 'short', year: '2-digit' } : { month: 'long' }); };
 function stats() {
   if (!premium) {
-    view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans TyFit Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>`;
+    view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>`;
     return;
   }
   const t = today(), R = Calc.realTdee(state, t), M = Calc.months(state, t), G = Calc.regularity(state, t), REC = Calc.records(state, t), pl = state.plan;
@@ -71,7 +71,7 @@ function stats() {
     const head = [tx('Date'), `${tx('Poids')} (${w})`, tx('Calories'), `${tx('Protéines')} (g)`, `${tx('Glucides')} (g)`, `${tx('Lipides')} (g)`, tx('Pas'),
       `${tx('Tour de taille')} (${l})`, `${tx('Tour de cou')} (${l})`, `${tx('Tour de hanches')} (${l})`, tx('Séance'), tx('Séries'), `${tx('Volume')} (${w})`];
     const text = Calc.csv(state, t, { sep: fr ? ';' : ',', dec: fr ? ',' : '.', head, w: toW, l: toL });
-    if (await giveFile(new File([text], `tyfit-${t}.csv`, { type: 'text/csv' }))) toast(tx('Tableur exporté'));
+    if (await giveFile(new File([text], `dinokal-${t}.csv`, { type: 'text/csv' }))) toast(tx('Tableur exporté'));
   };
 }
 

@@ -450,3 +450,24 @@ test('saisie rapide : chaque nom de l’IA retrouve le bon aliment', () => {
   assert.equal(C.plausible({ k: 416 }, { k: 45 }), false); assert.equal(C.plausible({ k: 22 }, { k: 45 }), true); assert.equal(C.plausible({ k: 416 }, null), true);
   assert.equal(C.matchFood(IX, 'poke bowl', { k: 150 }).length, 0);
 });
+
+test('jours d’entraînement : plus de glucides les jours de séance, même moyenne sur la semaine', () => {
+  const s = state(-0.5), pl = s.plan, mon = C.monday(T); // T est un lundi
+  assert.deepEqual(C.dayPlan(s, T), { ...pl, day: null }, 'sans jours choisis : le plan tel quel');
+  const st = { ...s, tdays: [0, 2, 4] }, week = [0, 1, 2, 3, 4, 5, 6].map(i => C.dayPlan({ ...st, entries: {} }, C.addDays(mon, i)));
+  assert.deepEqual(week.map(d => d.day), ['train', 'rest', 'train', 'rest', 'train', 'rest', 'rest']);
+  const avg = week.reduce((a, d) => a + d.kcal, 0) / 7;
+  assert.ok(Math.abs(avg - pl.kcal) <= 15, `moyenne ${avg} pour ${pl.kcal}`);
+  assert.ok(week[0].kcal > pl.kcal && week[1].kcal < pl.kcal && week[0].kcal - week[1].kcal <= 400, 'écart limité à 400 kcal');
+  assert.ok(week.every(d => d.p === pl.p && d.f === pl.f && d.c - pl.c === (d.kcal - pl.kcal) / 4), 'seuls les glucides bougent');
+  // Une séance notée un mardi en fait un jour d'entraînement
+  const tue = C.addDays(mon, 1);
+  assert.equal(C.dayPlan({ ...st, entries: { [tue]: { x: [{ n: 'Squat', m: 'kg', s: [[5, 100]] }] } } }, tue).day, 'train');
+  // Jamais sous le plancher : plan à 1 500 kcal pour un homme
+  const low = { ...st, plan: { ...pl, kcal: 1500, c: 120 } };
+  assert.equal(C.dayPlan(low, tue).kcal, 1500);
+  // Tous les jours cochés : pas de différence
+  assert.equal(C.dayPlan({ ...st, tdays: [0, 1, 2, 3, 4, 5, 6] }, T).day, null);
+  // Sauvegarde : jours gardés et nettoyés
+  assert.deepEqual(C.sanitize({ ...st, tdays: [4, 0, 9, 'x', 2, 2] }).tdays, [0, 2, 4]);
+});

@@ -14,7 +14,7 @@ const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/Ma
 test('écrans de l’app', { skip: !CHROME && 'Chrome introuvable', timeout: 120000 }, async () => {
   const port = 8400 + Math.floor(Math.random() * 500);
   const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', ROOT], { stdio: 'ignore' });
-  const prof = mkdtempSync(join(tmpdir(), 'tyfit-ui-'));
+  const prof = mkdtempSync(join(tmpdir(), 'dinokal-ui-'));
   try {
     for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${port}/tests/ui.html`); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
     const { stdout, stderr } = await new Promise((ok, ko) => execFile(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${prof}`,

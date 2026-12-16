@@ -8,7 +8,7 @@ const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
   ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'
   : 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖' }];
 const TOUR_STEPS = [
-  { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter TyFit. Ça prend une minute.' },
+  { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter Dinokal. Ça prend une minute.' },
   { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
   { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
   { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },

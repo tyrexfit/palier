@@ -37,7 +37,8 @@ async function amis() {
   if (inv && inv !== me.code) { localStorage.removeItem(INV); return addCode(inv); }
   localStorage.removeItem(INV);
   const t = today(), wk = Calc.monday(t), mine = Calc.friendStats(state, t);
-  const val = r => { const st = r.user_id === s.uid ? mine : r.stats || {}; return fwhen === 'jour' ? (st.day === t ? st.today || 0 : 0) : (st.wk === wk ? st.steps || 0 : 0); };
+  // Les stats d'un ami viennent de son téléphone : on n'en garde qu'un nombre, jamais du texte à afficher.
+  const val = r => { const st = r.user_id === s.uid ? mine : r.stats || {}, n = Number(fwhen === 'jour' ? (st.day === t ? st.today : 0) : (st.wk === wk ? st.steps : 0)); return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 1e7) : 0; };
   const rows = all.map(r => ({ r, v: val(r), you: r.user_id === s.uid })).sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name)), max = Math.max(1, ...rows.map(x => x.v));
   const medal = i => ['🥇', '🥈', '🥉'][i] || `<span class="mut">${i + 1}</span>`;
   const left = 6 - ((new Date().getDay() + 6) % 7);
@@ -53,8 +54,8 @@ async function amis() {
   view.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { fwhen = b.dataset.fw; render(false); });
   view.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const r = all.find(x => x.user_id === b.dataset.fr); ask(tx('Retirer {n} de tes amis ? Vous ne verrez plus vos pas l’un et l’autre.', { n: r.name }), tx('Retirer'), async () => { try { await Cloud.removeFriend(r.user_id); toast(tx('{n} retiré', { n: r.name })); } catch { toast(tx('Impossible pour l’instant. Réessaie.')); } render(false); }); });
   $('#fshare').onclick = async () => {
-    const url = inviteUrl(me.code), text = tx('Défi de pas sur TyFit ! Ouvre ce lien pour qu’on soit amis (code {c}) :', { c: me.code });
-    try { if (navigator.share) await navigator.share({ title: 'TyFit', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast(tx('Lien copié : colle-le dans un message.')); } }
+    const url = inviteUrl(me.code), text = tx('Défi de pas sur Dinokal ! Ouvre ce lien pour qu’on soit amis (code {c}) :', { c: me.code });
+    try { if (navigator.share) await navigator.share({ title: 'Dinokal', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast(tx('Lien copié : colle-le dans un message.')); } }
     catch (e) { if (e?.name !== 'AbortError') toast(tx('Ton code : {c}', { c: me.code }), 4000); }
   };
   $('#fadd').onsubmit = e => { e.preventDefault(); const c = $('#fc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-HJ-NP-Z2-9]{8}$/.test(c)) { $('#fe').textContent = tx('Un code d’ami a 8 caractères, par exemple ABCD2345.'); return $('#fc').focus(); } addCode(c); };

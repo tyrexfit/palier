@@ -5,6 +5,8 @@ function startEdit(at = 0) {
   draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) };
   draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = at; render();
 }
+/* Jours de la semaine, lundi d'abord : [lettre, nom complet] dans la langue de l'app. */
+const WDAYS = () => [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(2024, 0, 1 + i, 12); return [d.toLocaleDateString(LOC(), { weekday: 'narrow' }), d.toLocaleDateString(LOC(), { weekday: 'long' })]; });
 /* Profil : objectif, plan et défi ; Réglages et Compte et sauvegarde sont des pages à part (pview). */
 const subHead = (t, id = 'pb') => `<div class="row day" style="margin-bottom:12px"><button id="${id}" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${t}</h1></div>`;
 const asSub = t => { view.insertAdjacentHTML('afterbegin', subHead(t)); $('#pb').onclick = () => { pview = null; cgoal = null; render(); }; };
@@ -19,10 +21,15 @@ function profil() {
   if (pview === 'stats') { stats(); return asSub(tx('Mes stats')); }
   if (pview === 'dino') return dinoView();
   const p = state.profile, pl = state.plan, s = Cloud.session();
+  // Jours d'entraînement : objectifs du jour de séance et du jour de repos (un lundi prévu, ou un jour non prévu)
+  const td = state.tdays?.length > 0 && state.tdays.length < 7, ex = i => Calc.dayPlan({ ...state, entries: {} }, Calc.addDays(Calc.monday(today()), i));
+  const split = (k, u) => { const T = ex(state.tdays[0]), R = ex([0, 1, 2, 3, 4, 5, 6].find(i => !state.tdays.includes(i))); return `${nf(T[k])} / ${nf(R[k])}${u}`; }, sr = td ? `<small class="sr">${tx('séance')} / ${tx('repos')}</small>` : '';
   const B = Calc.badges(state, today()), won = B.filter(b => b.ok), wk = Calc.weekly(state, today());
   const saveTxt = s ? tx('Sauvegarde en ligne activée') : state.backupAt ? tx('Pas de sauvegarde en ligne, dernière copie le {d}', { d: dt(state.backupAt) }) : tx('Pas de sauvegarde en ligne');
   view.innerHTML = `<h1>${tx(GOALS[p.goal][0])}</h1><p class="mut">${p.goal === 'recomp' ? tx('Poids stable') : tx('{w}, à {r} par semaine', { w: wt(p.target), r: `${nf(toW(p.pace), 2)} ${wU()}` })}</p>
-    <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}</dt><dd>${nf(pl.kcal)} kcal</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}</dt><dd>${pl.c} g</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl></section>
+    <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}${sr}</dt><dd>${td ? split('kcal', ' kcal') : `${nf(pl.kcal)} kcal`}</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}${sr}</dt><dd>${td ? split('c', ' g') : `${pl.c} g`}</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl>
+      <div class="tdays"><b>${tx('Jours d’entraînement')}</b><div class="seg days" role="group" aria-label="${tx('Jours d’entraînement')}">${WDAYS().map((l, i) => `<button data-td="${i}" aria-pressed="${!!state.tdays?.includes(i)}" aria-label="${l[1]}">${l[0]}</button>`).join('')}</div>
+      <p class="small mut">${td ? tx('Plus de glucides les jours de séance, moins les jours de repos. Un jour où tu notes une séance compte aussi. Ta moyenne de la semaine ne change pas.') : tx('Choisis tes jours de séance : tu auras plus de glucides ces jours-là, et moins les jours de repos.')}</p></div></section>
     <section class="card list" style="margin-top:12px"><button class="frow dinorow" id="pdin">${dinoSvg(myDino(), { xmas: false, cls: 'mini' })}<span>${tx('Mon dino')}<small>${tx('Couleurs et accessoires, vu par tes amis')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">${tx('Modifier mon objectif')}</button>
     <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
@@ -42,6 +49,11 @@ function profil() {
   $('#pdin').onclick = () => { pview = 'dino'; render(); };
   $('#pst').onclick = () => { pview = 'stats'; render(); };
   $('#pcon').onclick = () => { pview = 'conseils'; render(); };
+  view.querySelectorAll('[data-td]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.td, cur = state.tdays || [], o = state;
+    state = { ...state, tdays: (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]).sort() };
+    if (save()) render(false); else state = o;
+  });
   $('#pinf').onclick = () => { info = true; render(); };
 }
 function reglages() {
@@ -105,18 +117,18 @@ async function autoPas() {
   if (!aview || tab !== 'profil') return;
   localStorage.setItem(APAS, '1');
   const url = Cloud.stepUrl(tok);
-  view.innerHTML = `${head}<p>${tx('Un Raccourci iPhone lit tes pas dans l’app Santé et les envoie à TyFit, plusieurs fois par jour, sans rien toucher. À faire une seule fois, environ 3 minutes.')}</p>
+  view.innerHTML = `${head}<p>${tx('Un Raccourci iPhone lit tes pas dans l’app Santé et les envoie à Dinokal, plusieurs fois par jour, sans rien toucher. À faire une seule fois, environ 3 minutes.')}</p>
     <h2>${tx('1. Copie ton lien')}</h2><section class="card"><p class="small mut">${tx('Ton lien personnel. Ne le partage pas : il permet d’envoyer des pas sur ton compte.')}</p><p class="link-box">${esc(url)}</p><button class="btn" id="acopy" style="margin-top:12px">${tx('Copier le lien')}</button></section>
     <h2>${tx('2. Crée le Raccourci')}</h2><ol class="how">
-      <li>${tx('Ouvre l’app <b>Raccourcis</b>, onglet <b>Raccourcis</b>, puis touche <b>+</b>. Renomme-le « Pas TyFit ».')}</li>
+      <li>${tx('Ouvre l’app <b>Raccourcis</b>, onglet <b>Raccourcis</b>, puis touche <b>+</b>. Renomme-le « Pas Dinokal ».')}</li>
       <li>${tx('Ajoute l’action <b>Rechercher des échantillons de santé</b>. Choisis le type <b>Pas</b>, ajoute le filtre <b>Date de début</b> <b>est aujourd’hui</b>.')}</li>
       <li>${tx('Ajoute l’action <b>Calculer des statistiques</b> et choisis <b>Somme</b>.')}</li>
       <li>${tx('Ajoute l’action <b>Obtenir le contenu de l’URL</b>. Dans l’URL, colle ton lien, puis juste à la fin, sans espace, insère la variable <b>Statistiques</b> (la somme).')}</li>
-      <li>${tx('Touche ▶︎ pour l’essayer. La première fois, autorise l’accès à Santé. Tu dois voir « ✓ … pas envoyés à TyFit ».')}</li></ol>
+      <li>${tx('Touche ▶︎ pour l’essayer. La première fois, autorise l’accès à Santé. Tu dois voir « ✓ … pas envoyés ».')}</li></ol>
     <h2>${tx('3. Rends-le automatique')}</h2><ol class="how">
       <li>${tx('Dans Raccourcis, onglet <b>Automatisation</b>, touche <b>+</b>, puis <b>Heure de la journée</b>.')}</li>
       <li>${tx('Choisis par exemple <b>22:00</b>, <b>Quotidiennement</b>, et coche <b>Exécuter immédiatement</b>.')}</li>
-      <li>${tx('Choisis le raccourci <b>Pas TyFit</b>. Refais-le pour 13:00 et 18:00 si tu veux un classement à jour dans la journée.')}</li></ol>
+      <li>${tx('Choisis le raccourci <b>Pas Dinokal</b>. Refais-le pour 13:00 et 18:00 si tu veux un classement à jour dans la journée.')}</li></ol>
     <button class="btn ghost" id="acheck" style="margin-top:20px">${tx('Vérifier les pas reçus')}</button><p class="small" id="ares" role="status" style="margin-top:8px;text-align:center"></p>
     <p class="small mut" style="margin-top:16px">${tx('Les pas reçus remplacent ceux que tu as tapés seulement s’ils sont plus élevés. Tu peux toujours corriger à la main sur l’écran Jour.')}</p>
     <button class="btn link" id="anew" style="background:none;margin-top:8px">${tx('Créer un nouveau lien (l’ancien ne marchera plus)')}</button>`;

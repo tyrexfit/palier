@@ -141,7 +141,7 @@ async function scenario(name, fn) {
     for (let i = 1; i <= 28; i++) d.entries[ago(i)] = { ...(d.entries[ago(i)] || {}), w: 90 + 0.5 * i / 7, k: 2000, p: 150, s: 9000 };
     delete d.entries[ago(1)].f; d.entries[ago(3)].x = [{ n: 'Squat', s: [[5, 100], [5, 100]] }]; d.entries[ago(3)].xt = 'Jambes';
     await open(d); win.eval('premium = false'); tab('jour'); tab('profil'); await until(() => $('#pst'), 'ligne Mes stats');
-    ok(/Bientôt/.test(text('#pst')), 'annoncé Bientôt'); click('#pst'); await until(() => /Bientôt dans TyFit Premium/.test(text('#view')), 'aperçu');
+    ok(/Bientôt/.test(text('#pst')), 'annoncé Bientôt'); click('#pst'); await until(() => /Bientôt dans Dinokal Premium/.test(text('#view')), 'aperçu');
     ok(!$('#csv'), 'pas d’export sans Premium');
     win.eval('premium = true'); tab('jour'); tab('profil'); await until(() => $('#pst'), 'ligne'); ok(!/Bientôt/.test(text('#pst')), 'plus de badge');
     click('#pst'); await until(() => $('#csv'), 'page Mes stats');
@@ -151,7 +151,7 @@ async function scenario(name, fn) {
     ok($$('tbody tr').length >= 1, 'tableau mois par mois');
     win.eval('giveFile = async f => (window.__f = f, true)'); click('#csv'); await until(() => win.__f, 'fichier');
     const csv = await win.__f.text(), L = csv.trim().split('\r\n');
-    ok(win.__f.name === `tyfit-${TODAY}.csv` && L[0].startsWith('Date;Poids (kg);Calories;Protéines (g)'), 'en-tête : ' + L[0]);
+    ok(win.__f.name === `dinokal-${TODAY}.csv` && L[0].startsWith('Date;Poids (kg);Calories;Protéines (g)'), 'en-tête : ' + L[0]);
     ok(L.length === 29 && L.some(l => l.startsWith(ago(3)) && /;Jambes;2;1000$/.test(l)), 'lignes et séance : ' + L.find(l => l.startsWith(ago(3))));
     click('#pb'); await until(() => $('#pst'), 'retour au Profil');
   });
@@ -160,6 +160,7 @@ async function scenario(name, fn) {
     await open(seed()); win.eval('premium = false'); tab('repas'); tab('seances'); await until(() => $('#progs'), 'bouton Programmes');
     ok(/Bientôt/.test(text('#progs')), 'annoncé Bientôt');
     click('#progs'); await until(() => $('[data-pi="2"]'), 'liste des programmes');
+    ok($$('.card.prog').length === 17 && $$('#view h2').map(h => h.textContent).join('|') === 'Pour débuter|Prendre du muscle|Gagner en force|À la maison|Fessiers et jambes', '17 programmes rangés par objectif');
     click('[data-pi="2"]'); await until(() => /Face pull/.test(text('#view')), 'détail Push / Pull / Legs');
     ok(!$('[data-pa]'), 'pas d’ajout sans Premium');
     win.eval('premium = true'); click('[data-pi="2"]'); click('[data-pi="2"]'); await until(() => $('[data-pa="2"]'), 'bouton Ajouter');
@@ -261,11 +262,12 @@ async function scenario(name, fn) {
     win.eval(`premium = true; Cloud.session = () => ({ uid: 'u', rt: 'r' }); Cloud.friendStats = async s => { window.__sent = s; };
       Cloud.friends = async () => [{ user_id: 'u', name: 'Moi', code: 'ABCD2345', stats: {} },
         { user_id: 'a', name: 'Léa', code: 'ABCD2346', stats: { dino: { c: 'violet', h: 'cowboy' }, vip: true } },
-        { user_id: 'b', name: 'Sam', code: 'ABCD2347', stats: { dino: { c: '"><script>', h: 'couronne' }, vip: false } }];`);
+        { user_id: 'b', name: 'Sam', code: 'ABCD2347', stats: { dino: { c: '"><script>', h: 'couronne' }, vip: false, day: today(), today: '<img id=pwn src=x>', wk: Calc.monday(today()), steps: '<img id=pwn src=x>' } }];`);
     localStorage.setItem('palier.amis', '1'); tab('jour'); tab('profil'); click('#fopen'); await until(() => $$('.rank .dav').length === 3, 'trois dinos');
     const row = n => $$('.rank .frow').find(r => r.textContent.includes(n));
     ok(row('Léa').querySelector('.dav.vip') && row('Léa').querySelector('[fill="#7d5bc9"]') && /VIP/.test(row('Léa').textContent), 'Léa : violette avec contour VIP');
     ok(!row('Sam').querySelector('.dav.vip') && row('Sam').querySelector('[fill="#2f9e63"]') && !row('Sam').querySelector('[fill="#f5c542"][stroke="#c99a1c"] ~ circle[fill="#e5484d"]') && !doc.querySelector('.rank script'), 'Sam : vert de base, pas de couronne sans Premium');
+    ok(!doc.querySelector('#pwn'), 'des pas piégés ne passent jamais en HTML : ' + row('Sam').textContent);
     ok(row('Moi').querySelector('.dav.vip') && win.__sent?.dino?.h === 'couronne' && win.__sent.vip === true, 'mon dino et VIP envoyés à mes amis');
   });
 
