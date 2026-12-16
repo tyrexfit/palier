@@ -157,7 +157,7 @@ const MODES = () => [['r', tx('Répétitions')], ['t', tx('Durée')], ['c', tx('
 const FD = m => m === 't' ? { ha: tx('Sec.'), hb: imperial ? 'Lb' : 'Kg', sa: 5, sb: imperial ? 5 : 2.5, la: 'Secondes, série {n}', lb: imperial ? 'Livres, série {n}' : 'Kilos, série {n}', toB: toW, fromB: fromW, max: 3600 }
   : m === 'c' ? { ha: tx('Min'), hb: imperial ? 'Mi' : 'Km', sa: 1, sb: 0.5, la: 'Minutes, série {n}', lb: imperial ? 'Miles, série {n}' : 'Kilomètres, série {n}', toB: toD, fromB: fromD, max: 600 }
   : { ha: tx('Rép.'), hb: imperial ? 'Lb' : 'Kg', sa: 1, sb: imperial ? 5 : 2.5, la: 'Répétitions, série {n}', lb: imperial ? 'Livres, série {n}' : 'Kilos, série {n}', toB: toW, fromB: fromW, max: 100 };
-let xh = null, gtpl = null, sview = null, pick = null, mk = null; // historique d'un exercice : { n } ; séance type en édition : { j, n, ex } ; liste ouverte : 'h' historique, 'x' exercices ;
+let xh = null, gtpl = null, sview = null, pick = null, mk = null, prog = null; // historique d'un exercice : { n } ; séance type en édition : { j, n, ex } ; liste ouverte : 'h' historique, 'x' exercices ;
 // choix d'exercices : { to: 'gym' | 'tpl', q: recherche, g: groupe, sel: [noms] } ; création ou muscles d'un exercice : { n, m, p, s, fixed, back }
 // Première ouverture : chaque type déjà utilisé devient une séance type, avec les exercices de sa dernière séance.
 function tplInit() {
@@ -199,10 +199,16 @@ const bestOf = (s, sc) => s.reduce((a, z) => sc(z) > sc(a) ? z : a);
 /* Objectif du jour, à partir de la dernière fois :
    même charge et mêmes répétitions partout → on monte la charge (ou +1 rép au poids du corps, +5 s en durée) ;
    même charge mais des séries ratées → une rép de plus sur celles-là ; sinon (pyramide, cardio) → refaire pareil. */
-function progress(old, m) {
+function progress(old, m, r) {
   if (!old?.length) return null;
   const sameB = old.every(z => z[1] === old[0][1]), top = Math.max(...old.map(z => z[0]));
   if (m === 'c' || !sameB) return { s: old, why: '' };
+  // Programme avec une fourchette (ex. 8-10) : on monte les répétitions jusqu'au haut, puis la charge en repartant du bas
+  if (r && m === 'r' && old[0][1]) {
+    if (old.some(z => z[0] < r[1])) return { s: old.map(z => [Math.min(r[1], z[0] + 1), z[1]]), why: 'range', r };
+    const inc = imperial ? (toW(old[0][1]) >= 20 ? 5 : 2.5) / 2.2046226 : old[0][1] >= 20 ? 2.5 : 1, k = Math.min(500, Math.round((old[0][1] + inc) * 100) / 100);
+    return { s: old.map(() => [r[0], k]), why: 'load', k };
+  }
   if (old.some(z => z[0] < top)) return { s: old.map(z => [Math.min(top, z[0] + 1), z[1]]), why: 'miss' };
   if (m === 't') return { s: old.map(z => [Math.min(3600, z[0] + 5), z[1]]), why: 'time' };
   if (!old[0][1]) return { s: old.map(z => [Math.min(100, z[0] + 1), 0]), why: 'bw' };
@@ -211,6 +217,7 @@ function progress(old, m) {
 }
 
 function seances() {
+  if (prog) return progView();
   if (mk) return mkView();
   if (pick) return pickView();
   if (xh) return exoHist();
@@ -219,7 +226,8 @@ function seances() {
   if (sview) return listView();
   tplInit();
   const t = today(), L = sessions(), T = state.tpl, mine = L.filter(g => g.d === t), nx = new Set(L.flatMap(g => g.x.map(o => exKey(o.n)))).size;
-  const both = `<div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" id="tnew">${tx('+ Séance type')}</button><button class="btn ghost" id="gfree">${tx('Séance libre')}</button></div>`;
+  const both = `<div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" id="tnew">${tx('+ Séance type')}</button><button class="btn ghost" id="gfree">${tx('Séance libre')}</button></div>`
+    + `<button class="aib" id="progs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>${tx('Programmes tout prêts')}${premium ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Full body, haut / bas, push / pull / legs…')}</small></span></button>`;
   view.innerHTML = !L.length && !T.length ? `<div class="empty">${rex('hi')}<h1>${tx('Note ta première séance')}</h1><p class="mut">${tx('Crée tes séances types (Push, Jambes…) avec leurs exercices. À chaque fois, tu les reprends en un geste et l’app te montre ce que tu as fait la dernière fois.')}</p>${both}</div>`
     : `<h2 style="margin-top:4px">${tx('Mes séances types')}</h2>
       ${T.length ? `<section class="card list">${T.map((p, i) => `<div class="mrow"><button class="frow" data-go="${i}"><span>${esc(p.n)}<small>${esc(p.ex.map(o => exLbl(o.n)).join(', '))}</small></span><b aria-hidden="true">›</b></button><button class="del" data-te="${i}" aria-label="${tx('Modifier {n}', { n: esc(p.n) })}">${PEN}</button></div>`).join('')}</section>`
@@ -232,12 +240,51 @@ function seances() {
   const prevOf = (n, m, d, i) => { const p = lastEx(n, d, i); return p && modeOf(p) === m ? { old: p.s, od: p.d } : { old: null, od: null }; };
   const go = g => { gym = g; if (!gym.ex.length) pick = { to: 'gym', q: '', g: null, sel: [] }; gymKeep(); render(); };
   view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const p = T[b.dataset.go]; // séance type : ses exercices, l'objectif du jour en gris
-    go({ d: t, i: null, t: p.n, ex: p.ex.map(o => { const m = modeOf(o); return { n: o.n, ...(m === 'r' ? {} : { m }), ...prevOf(o.n, m, t, 99), s: Array.from({ length: o.k }, () => [NaN, NaN]) }; }) }); });
+    go({ d: t, i: null, t: p.n, ex: p.ex.map(o => { const m = modeOf(o); return { n: o.n, ...(m === 'r' ? {} : { m }), ...(o.r ? { r: o.r } : {}), ...prevOf(o.n, m, t, 99), s: Array.from({ length: o.k }, () => [NaN, NaN]) }; }) }); });
   view.querySelectorAll('[data-d]').forEach(b => b.onclick = () => openSession(b.dataset.d, +b.dataset.i));
   view.querySelectorAll('[data-te]').forEach(b => b.onclick = () => { const p = T[b.dataset.te]; gtpl = { j: +b.dataset.te, n: p.n, ex: p.ex.map(o => ({ ...o, mp: true })) }; render(); });
   if ($('#hall')) { $('#hall').onclick = () => { sview = 'h'; render(); }; $('#xall').onclick = () => { sview = 'x'; render(); }; }
   $('#tnew').onclick = () => { if (T.length >= 30) return toast(tx('30 séances types au maximum.')); gtpl = { j: null, n: '', ex: [] }; render(); };
   $('#gfree').onclick = () => go({ d: t, i: null, t: '', ex: [] });
+  $('#progs').onclick = () => { prog = {}; render(); };
+}
+/* Programmes tout prêts (Premium) : chaque séance devient une séance type, avec ses séries et sa fourchette de répétitions.
+   Exercices tirés de la liste de l'app ; [nom, séries, mini, maxi] (sans fourchette : durée ou maximum). */
+const PROGS = [
+  { n: 'Full body débutant', d: '3 jours par semaine, A et B en alternance', s: [
+    ['Full body A', [['Squat', 3, 8, 10], ['Développé couché', 3, 8, 10], ['Rowing barre', 3, 8, 10], ['Élévations latérales', 2, 12, 15], ['Gainage', 3]]],
+    ['Full body B', [['Soulevé de terre roumain', 3, 8, 10], ['Développé militaire', 3, 8, 10], ['Tirage vertical', 3, 10, 12], ['Fentes', 2, 8, 12], ['Curl biceps', 2, 10, 12]]]] },
+  { n: 'Haut / Bas', d: '4 jours par semaine', s: [
+    ['Haut 1', [['Développé couché', 4, 6, 8], ['Rowing barre', 4, 6, 8], ['Développé haltères assis', 3, 8, 10], ['Tirage vertical', 3, 8, 10], ['Curl barre', 2, 10, 12], ['Extension triceps corde', 2, 10, 12]]],
+    ['Bas 1', [['Squat', 4, 6, 8], ['Soulevé de terre roumain', 3, 8, 10], ['Presse à cuisses', 3, 10, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 3, 12, 15], ['Relevés de jambes', 3, 10, 15]]],
+    ['Haut 2', [['Développé incliné haltères', 4, 8, 10], ['Tractions', 4, 6, 10], ['Développé militaire', 3, 8, 10], ['Rowing haltère', 3, 8, 12], ['Élévations latérales', 3, 12, 15], ['Barre au front', 2, 10, 12]]],
+    ['Bas 2', [['Soulevé de terre', 3, 5, 8], ['Fentes bulgares', 3, 8, 10], ['Hip thrust', 3, 8, 12], ['Leg extension', 3, 10, 15], ['Mollets assis', 3, 12, 15], ['Gainage', 3]]]] },
+  { n: 'Push / Pull / Legs', d: '3 jours par semaine, ou 6 en faisant le cycle deux fois', s: [
+    ['Push', [['Développé couché', 4, 6, 8], ['Développé incliné haltères', 3, 8, 10], ['Développé militaire', 3, 8, 10], ['Élévations latérales', 3, 12, 15], ['Extension triceps corde', 3, 10, 12], ['Dips', 2]]],
+    ['Pull', [['Tractions', 4, 6, 10], ['Rowing barre', 3, 8, 10], ['Tirage horizontal', 3, 10, 12], ['Face pull', 3, 12, 15], ['Curl barre', 3, 8, 10], ['Curl marteau', 2, 10, 12]]],
+    ['Legs', [['Squat', 4, 6, 8], ['Soulevé de terre roumain', 3, 8, 10], ['Presse à cuisses', 3, 10, 12], ['Leg curl', 3, 10, 12], ['Mollets debout', 4, 12, 15], ['Gainage', 3]]]] },
+  { n: 'Maison avec haltères', d: '3 jours par semaine, la même séance', s: [
+    ['Maison full body', [['Squat goblet', 3, 10, 15], ['Pompes', 3, 8, 15], ['Rowing haltère', 3, 8, 12], ['Fentes', 3, 8, 12], ['Développé haltères assis', 3, 8, 12], ['Pont fessier', 3, 12, 15], ['Gainage', 3]]]] },
+];
+function progView() {
+  const T = state.tpl || [], open = prog.i ?? null;
+  const sesTxt = ex => ex.map(([n, k, a, b]) => `${esc(exLbl(n))} <span class="mut">${a ? `${k} × ${a}-${b}` : txn(k, '{n} série', '{n} séries')}</span>`).join('<br>');
+  view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Programmes tout prêts')}</h1></div>
+    ${premium ? `<p class="mut small" style="margin-bottom:12px">${tx('Choisis un programme : ses séances s’ajoutent à tes séances types. Quand tu fais le haut de la fourchette sur toutes les séries, l’app te propose de monter la charge.')}</p>`
+      : `<p class="pbadge" style="margin-bottom:8px">${tx('Bientôt dans TyFit Premium')}</p><p class="mut small" style="margin-bottom:12px">${tx('Des programmes prêts à suivre : chaque séance arrive préremplie, et l’app te dit quand monter la charge.')}</p>`}
+    ${PROGS.map((p, i) => `<section class="card prog"><button class="frow" data-pi="${i}" aria-expanded="${open === i}"><span>${tx(p.n)}<small>${tx(p.d)}</small></span><b aria-hidden="true">${open === i ? '⌃' : '⌄'}</b></button>
+      ${open === i ? `${p.s.map(([n, ex]) => `<div class="pses"><b>${tx(n)}</b><p class="small">${sesTxt(ex)}</p></div>`).join('')}
+        ${premium ? `<button class="btn" data-pa="${i}" style="margin-top:12px">${tx('Ajouter à mes séances types')}</button>` : ''}` : ''}</section>`).join('')}`;
+  $('#fb').onclick = () => { prog = null; render(); };
+  view.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { prog = { i: open === +b.dataset.pi ? null : +b.dataset.pi }; render(false); });
+  view.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
+    const p = PROGS[b.dataset.pa], have = new Set(T.map(x => x.n.toLowerCase()));
+    const add = p.s.map(([n, ex]) => { let name = tx(n), j = 2; while (have.has(name.toLowerCase())) name = `${tx(n)} ${j++}`; have.add(name.toLowerCase());
+      return { n: name, ex: ex.map(([e, k, a, c]) => { const m = exoInfo(e)?.m || 'r'; return { n: lang === 'en' ? exLbl(e) : e, k, ...(m === 'r' ? {} : { m }), ...(a ? { r: [a, c] } : {}) }; }) }; });
+    if (T.length + add.length > 30) return toast(tx('30 séances types au maximum.'));
+    const before = state.tpl; state.tpl = Calc.cleanTpl([...T, ...add]);
+    if (save()) { toast(txn(add.length, '{n} séance type ajoutée', '{n} séances types ajoutées')); prog = null; render(); } else state.tpl = before;
+  });
 }
 /* Volume des 7 derniers jours : séries par muscle, en barres. */
 function volCard() {
@@ -296,7 +343,7 @@ function tplView() {
   $('#fb').onclick = back;
   view.querySelector('form').onsubmit = ev => {
     ev.preventDefault(); read();
-    const n = gtpl.n.trim().replace(/\s+/g, ' '), ex = gtpl.ex.filter(o => o.n.trim()).map(o => ({ n: o.n, k: o.k, m: o.m }));
+    const n = gtpl.n.trim().replace(/\s+/g, ' '), ex = gtpl.ex.filter(o => o.n.trim()).map(o => ({ n: o.n, k: o.k, m: o.m, ...(o.r ? { r: o.r } : {}) }));
     const err = !n ? ['#tn', tx('Donne un nom à ta séance type.')] : T.some((p, j) => j !== gtpl.j && p.n.toLowerCase() === n.toLowerCase()) ? ['#tn', tx('Tu as déjà une séance type « {n} ».', { n })] : !ex.length ? ['#tadd', tx('Ajoute au moins un exercice.')] : null;
     if (err) { $('#te').textContent = err[1]; return (view.querySelector(err[0]) || $('#tadd')).focus(); }
     const L = [...T], p = { n, ex }; if (gtpl.j === null) L.push(p); else L[gtpl.j] = p;
@@ -310,7 +357,7 @@ function tplView() {
 function gymView() {
   const val = v => Number.isFinite(v) ? String(v).replace('.', lang === 'fr' ? ',' : '.') : '';
   const showB = (v, m) => Number.isFinite(v) ? val(Calc.r1(FD(m).toB(v))) : ''; // 2e champ (kg, km) -> unité affichée
-  const goal = o => gym.edit ? null : progress(o.old, modeOf(o));
+  const goal = o => gym.edit ? null : progress(o.old, modeOf(o), o.r);
   // Ce que propose chaque série : l'objectif du jour, sinon la série d'au-dessus.
   const sug = (o, i) => { const G = goal(o)?.s || o.old; return G?.[i] || o.s.slice(0, i).reverse().find(z => Number.isFinite(z[0]) && Number.isFinite(z[1])) || G?.at(-1) || null; };
   // ▲ / ▼ par rapport à la dernière fois : force estimée en répétitions, charge puis durée, distance sinon temps en cardio.
@@ -320,11 +367,12 @@ function gymView() {
     const d = m === 't' ? (b - o[1] || n[0] - o[0]) : m === 'c' ? (b && o[1] ? b - o[1] : n[0] - o[0]) : b || o[1] ? Calc.e1rm([n[0], b]) - Calc.e1rm(o) : n[0] - o[0];
     return d > 0.05 ? 'up' : d < -0.05 ? 'down' : '';
   };
-  const why = o => { const G = goal(o); return !G?.why ? '' : G.why === 'load' ? tx('Toutes tes séries réussies la dernière fois : on monte à {k}.', { k: kgTxt(G.k) }) : G.why === 'miss' ? tx('Même charge : vise une répétition de plus sur les séries ratées.') : G.why === 'bw' ? tx('Toutes tes séries réussies : vise une répétition de plus par série.') : tx('Tiens 5 secondes de plus par série.'); };
+  const why = o => { const G = goal(o); return !G?.why ? '' : G.why === 'load' ? tx('Toutes tes séries réussies la dernière fois : on monte à {k}.', { k: kgTxt(G.k) }) : G.why === 'miss' ? tx('Même charge : vise une répétition de plus sur les séries ratées.') : G.why === 'range' ? tx('Même charge : une répétition de plus par série, jusqu’à {b}. Ensuite, on montera la charge.', { b: G.r[1] }) : G.why === 'bw' ? tx('Toutes tes séries réussies : vise une répétition de plus par série.') : tx('Tiens 5 secondes de plus par série.'); };
   const hasH = n => exoData(n).some(x => x.d !== gym.d || x.i !== gym.i);
   const stepBtn = (j, i, f, dir, lab) => `<button type="button" class="st" data-st="${j}.${i}.${f}.${dir}" aria-label="${tx(dir > 0 ? 'Plus : {f}' : 'Moins : {f}', { f: lab })}">${dir > 0 ? '+' : '−'}</button>`;
   const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button></div>`)}
     ${o.old ? `<p class="small mut exlast">${tx('Dernière fois ({d}) : {s}', { d: o.od ? dt(o.od, { day: 'numeric', month: 'short' }) : '', s: o.old.map(z => setTxt(z, m)).join(' · ') })}</p>` : ''}
+    ${o.r && !gym.edit ? `<p class="small mut exlast">${tx('Objectif : {k} × {a} à {b} répétitions', { k: o.s.length, a: o.r[0], b: o.r[1] })}</p>` : ''}
     ${w ? `<p class="small exwhy">💡 ${w}</p>` : ''}
     <div class="set2 sh small mut" aria-hidden="true"><span></span><span>${F.ha}</span><span>${F.hb}</span><span></span><span></span></div>
     ${o.s.map((z, i) => { const p = sug(o, i), done = filled(z), b = better(z, o.old?.[i], m), la = tx(F.la, { n: i + 1 }), lb = tx(F.lb, { n: i + 1 }); return `<div class="set2${done ? ' done' : ''}"><span class="mut">${i + 1}</span><div class="field stf">${stepBtn(j, i, 0, -1, la)}<input data-r="${j}.${i}" inputmode="numeric" autocomplete="off" value="${val(z[0])}" placeholder="${p ? p[0] : '0'}" aria-label="${la}${p ? tx(', objectif {v}', { v: p[0] }) : ''}">${stepBtn(j, i, 0, 1, la)}</div><div class="field stf">${stepBtn(j, i, 1, -1, lb)}<input data-k="${j}.${i}" inputmode="decimal" autocomplete="off" value="${showB(z[1], m)}" placeholder="${p ? showB(p[1], m) : '0'}" aria-label="${lb}${p ? tx(', objectif {v}', { v: showB(p[1], m) }) : ''}">${stepBtn(j, i, 1, 1, lb)}</div><button type="button" class="tick${done ? ' on' : ''}" data-ok="${j}.${i}" aria-pressed="${done}" aria-label="${tx('Série {n} faite', { n: i + 1 })}">✓</button><span class="ar ${b}" aria-hidden="true">${b === 'up' ? '▲' : b === 'down' ? '▼' : ''}</span></div>`; }).join('')}

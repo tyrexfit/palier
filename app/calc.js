@@ -562,8 +562,9 @@ const Calc = (() => {
     return e;
   }
   /* Séances types : [{ n: nom, ex: [{ n: exercice, k: nombre de séries }] }]. */
+  const okRange = r => Array.isArray(r) && r.length === 2 && r.every(v => Number.isInteger(v) && v >= 1 && v <= 100) && r[0] <= r[1];
   const cleanTpl = L => { const seen = new Set(); return (Array.isArray(L) ? L : []).slice(0, 30).map(t => ({ n: String(t?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
-    ex: (Array.isArray(t?.ex) ? t.ex : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), k: Number.isInteger(o?.k) && o.k >= 1 && o.k <= 20 ? o.k : 3, ...(exMode(o?.m) === 'r' ? {} : { m: o.m }) })).filter(o => o.n) }))
+    ex: (Array.isArray(t?.ex) ? t.ex : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), k: Number.isInteger(o?.k) && o.k >= 1 && o.k <= 20 ? o.k : 3, ...(exMode(o?.m) === 'r' ? {} : { m: o.m }), ...(okRange(o?.r) ? { r: [o.r[0], o.r[1]] } : {}) })).filter(o => o.n) }))
     .filter(t => t.n && t.ex.length && !seen.has(t.n.toLowerCase()) && seen.add(t.n.toLowerCase())); };
   /* Dernière fois qu'un exercice a été fait, avant la séance i du jour donné (par défaut : avant ce jour). */
   function lastEx(entries, name, before, i = 0, key = n => norm(n.trim())) { // key : même exercice sous un autre nom (français / anglais)

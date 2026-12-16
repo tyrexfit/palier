@@ -136,6 +136,30 @@ async function scenario(name, fn) {
     ok(win.eval('state.entries')[T].x[1].s[0][0] === 15 && win.eval('state.entries')[T].x2[0].x[0].s[0][0] === 12, 'la bonne séance modifiée : ' + JSON.stringify(win.eval('state.entries')[T]));
   });
 
+  await scenario('Programmes tout prêts : Bientôt, puis ajout et double progression', async () => {
+    await open(seed()); win.eval('premium = false'); tab('repas'); tab('seances'); await until(() => $('#progs'), 'bouton Programmes');
+    ok(/Bientôt/.test(text('#progs')), 'annoncé Bientôt');
+    click('#progs'); await until(() => $('[data-pi="2"]'), 'liste des programmes');
+    click('[data-pi="2"]'); await until(() => /Face pull/.test(text('#view')), 'détail Push / Pull / Legs');
+    ok(!$('[data-pa]'), 'pas d’ajout sans Premium');
+    win.eval('premium = true'); click('[data-pi="2"]'); click('[data-pi="2"]'); await until(() => $('[data-pa="2"]'), 'bouton Ajouter');
+    click('[data-pa="2"]'); await until(() => $('[data-go="2"]'), 'séances types ajoutées');
+    const T = store().tpl; ok(T.length === 3 && T[0].n === 'Push' && T[0].ex[0].r[0] === 6 && T[0].ex[0].r[1] === 8 && T[2].ex.at(-1).m === 't', 'Push / Pull / Legs avec fourchettes : ' + JSON.stringify(T[0].ex[0]));
+    click('#progs'); await until(() => $('[data-pi="2"]'), 'liste'); click('[data-pi="2"]'); await until(() => $('[data-pa="2"]'), 'Ajouter');
+    click('[data-pa="2"]'); await until(() => store().tpl.length === 6, 'deuxième ajout');
+    ok(store().tpl[3].n === 'Push 2', 'noms déjà pris numérotés');
+    // Dernière fois 4 × 7 à 60 kg (fourchette 6-8) : une répétition de plus, même charge
+    const d = seed(); d.entries[ago(2)].x = [{ n: 'Développé couché', s: [[7, 60], [7, 60], [7, 60], [7, 60]] }];
+    d.tpl = [{ n: 'Push', ex: [{ n: 'Développé couché', k: 4, r: [6, 8] }] }];
+    await open(d); tab('seances'); await until(() => $('[data-go="0"]'), 'séance type'); click('[data-go="0"]'); await until(() => $('[data-r="0.0"]'), 'séance lancée');
+    ok($('[data-r="0.0"]').placeholder === '8' && $('[data-k="0.0"]').placeholder === '60', 'objectif 8 × 60 kg');
+    ok(/Objectif : 4 × 6 à 8/.test(text('#view')) && /jusqu’à 8/.test(text('#view')), 'fourchette et conseil affichés');
+    // Haut de la fourchette atteint partout : on monte la charge et on repart du bas
+    d.entries[ago(2)].x[0].s = [[8, 60], [8, 60], [8, 60], [8, 60]];
+    await open(d); tab('seances'); await until(() => $('[data-go="0"]'), 'séance type'); click('[data-go="0"]'); await until(() => $('[data-r="0.0"]'), 'séance lancée');
+    ok($('[data-r="0.0"]').placeholder === '6' && $('[data-k="0.0"]').placeholder === '62,5' && /on monte à 62,5 kg/.test(text('#view')), 'charge montée, retour à 6 répétitions');
+  });
+
   await scenario('Objectif du jour, − / +, gainage en secondes, historique à part', async () => {
     const d = seed(); d.entries[ago(2)].x = [{ n: 'Développé couché', s: [[8, 60], [8, 60]] }, { n: 'Gainage', m: 't', s: [[60, 0]] }]; d.entries[ago(2)].xt = 'Push';
     d.tpl = [{ n: 'Push', ex: [{ n: 'Développé couché', k: 2 }, { n: 'Gainage', k: 1, m: 't' }] }];

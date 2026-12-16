@@ -267,3 +267,6 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .airow-q{display:flex;align-items:center;gap:10px;margin-top:8px}.airow-q .field{min-height:44px}.airow-q .field input{min-height:44px}.airow-q b{flex:1;text-align:right;font-weight:650}
 .pbadge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--acc);color:var(--on);font-size:.75rem;font-weight:650;font-style:normal;vertical-align:2px}
 .soon{padding:20px}.soonq{padding:12px 14px;border-radius:12px;background:var(--wash);font-weight:600}
+
+.prog{padding:0 16px}.prog+.prog{margin-top:10px}.prog>.frow{border:0}.pses{padding:10px 0;border-top:1px solid var(--line)}.pses p{margin-top:4px;line-height:1.6}.prog .btn{margin-bottom:16px}
+#progs{margin-top:12px}
