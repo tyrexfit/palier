@@ -26,11 +26,15 @@ const SCHEMA = {
       items: {
         type: "object",
         properties: {
-          q: { type: "string", description: "Nom court et générique de l'aliment, à chercher dans la table nutritionnelle" },
+          q: { type: "string", description: "Nom générique de l'aliment, sans quantité, à chercher dans la table nutritionnelle" },
           g: { type: "number", description: "Quantité totale mangée, en grammes (en millilitres pour une boisson)" },
           t: { type: "string", description: "Le morceau du texte de l'utilisateur qui correspond" },
+          k: { type: "number", description: "Estimation des kcal pour 100 g (ou 100 ml)" },
+          p: { type: "number", description: "Estimation des protéines en g pour 100 g" },
+          c: { type: "number", description: "Estimation des glucides en g pour 100 g" },
+          f: { type: "number", description: "Estimation des lipides en g pour 100 g" },
         },
-        required: ["q", "g", "t"],
+        required: ["q", "g", "t", "k", "p", "c", "f"],
         additionalProperties: false,
       },
     },
@@ -42,19 +46,21 @@ const SCHEMA = {
 const SYSTEM = {
   fr: `Tu découpes la description d'un repas en aliments, pour une app de suivi nutritionnel française dont la base d'aliments est la table Ciqual.
 Pour chaque aliment mangé, donne :
-- q : un nom court et générique, comme dans une table nutritionnelle (« oeuf dur », « muffin anglais », « skyr nature », « riz blanc cuit », « blanc de poulet grillé », « huile d'olive »). Pas de marque. Précise cuit ou cru quand ça change les valeurs : cuit par défaut pour les féculents, viandes et poissons, sauf si le texte dit cru.
+- q : le nom générique, avec les mots de la table Ciqual, sans quantité ni marque : l'aliment principal d'abord, puis le morceau et la cuisson (« poulet filet grillé », « boeuf steak haché 5% cuit », « riz blanc cuit », « pâtes cuites », « oeuf brouillé », « pain complet », « fromage blanc 0% », « huile d'olive », « café au lait », « pomme de terre cuite »). Précise cuit ou cru quand ça change les valeurs : cuit par défaut pour les féculents, viandes et poissons, sauf si le texte dit cru.
 - g : la quantité totale mangée en grammes (millilitres pour une boisson). Si elle n'est pas donnée, estime une portion standard : 1 oeuf ≈ 50 g, 1 tranche de pain ≈ 35 g, 1 c. à soupe d'huile ≈ 14 g, 1 c. à café ≈ 5 g, 1 pot de yaourt ≈ 125 g, 1 verre ≈ 200 ml, 1 canette ≈ 330 ml. Multiplie par le nombre (3 oeufs = 150 g).
 - t : le morceau du texte qui correspond.
-Un plat composé connu (lasagnes, pizza, tacos, burger) reste un seul aliment. N'ajoute rien que le texte ne dit pas. Si le texte ne décrit pas de nourriture, renvoie une liste vide.`,
+- k, p, c, f : ton estimation pour 100 g de cet aliment tel que mangé (kcal, protéines, glucides, lipides). Sers-t'en de valeurs moyennes réalistes.
+Un plat composé connu (lasagnes, pizza, tacos, burger, poke bowl) reste un seul aliment. N'ajoute rien que le texte ne dit pas. Si le texte ne décrit pas de nourriture, renvoie une liste vide.`,
   en: `You split a meal description into foods, for a nutrition tracking app whose food database is USDA FoodData Central.
 For each food eaten, give:
-- q: a short, generic name as it would appear in a nutrition table ("egg, hard-boiled", "english muffin", "skyr plain", "white rice cooked", "chicken breast grilled", "olive oil"). No brands. Say cooked or raw when it changes the values: cooked by default for grains, meat and fish unless the text says raw.
+- q: the generic name in USDA wording, no amount, no brand: main food first, then the cut and cooking ("chicken breast roasted", "beef ground 95% lean cooked", "rice white cooked", "pasta cooked", "egg scrambled", "bread whole wheat", "olive oil"). Say cooked or raw when it changes the values: cooked by default for grains, meat and fish unless the text says raw.
 - g: the total amount eaten in grams (milliliters for a drink). If not given, estimate a standard serving: 1 egg ≈ 50 g, 1 slice of bread ≈ 30 g, 1 tbsp oil ≈ 14 g, 1 tsp ≈ 5 g, 1 cup yogurt ≈ 170 g, 1 glass ≈ 240 ml, 1 can ≈ 355 ml. Multiply by the count (3 eggs = 150 g).
 - t: the part of the text it comes from.
-A known mixed dish (lasagna, pizza, taco, burger) stays one food. Add nothing the text doesn't say. If the text doesn't describe food, return an empty list.`,
+- k, p, c, f: your estimate per 100 g of this food as eaten (kcal, protein, carbs, fat). Use realistic average values.
+A known mixed dish (lasagna, pizza, taco, burger, poke bowl) stays one food. Add nothing the text doesn't say. If the text doesn't describe food, return an empty list.`,
 };
 
-type Item = { q: string; g: number; t: string };
+type Item = { q: string; g: number; t: string; k: number; p: number; c: number; f: number };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -75,7 +81,9 @@ Deno.serve(async (req) => {
     },
     body: "{}",
   });
-  if (!tick.ok) return json({ error: "auth" }, 401);
+  // 401/403 : vraie connexion refusée. Autre chose (compteur absent…) : problème de réglage, pas de l'utilisateur.
+  if (tick.status === 401 || tick.status === 403) return json({ error: "auth" }, 401);
+  if (!tick.ok) { console.error("ia_tick", tick.status, await tick.text()); return json({ error: "setup" }, 500); }
   if (Number(await tick.json()) > LIMIT) return json({ error: "limit", limit: LIMIT }, 429);
 
   try {
@@ -94,7 +102,11 @@ Deno.serve(async (req) => {
     const items = (Array.isArray(parsed.items) ? parsed.items : [])
       .filter((x) => typeof x?.q === "string" && x.q.trim() && Number.isFinite(x.g) && x.g > 0)
       .slice(0, 20)
-      .map((x) => ({ q: x.q.trim().slice(0, 80), g: Math.min(3000, Math.round(x.g)), t: String(x.t ?? x.q).slice(0, 80) }));
+      .map((x) => {
+        const n = (v: unknown, max: number) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v * 10) / 10 : null;
+        const k = n(x.k, 900), p = n(x.p, 100), c = n(x.c, 100), f = n(x.f, 100);
+        return { q: x.q.trim().slice(0, 80), g: Math.min(3000, Math.round(x.g)), t: String(x.t ?? x.q).slice(0, 80), ...(k !== null && p !== null ? { k, p, c, f } : {}) };
+      });
     return json({ items });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 503);

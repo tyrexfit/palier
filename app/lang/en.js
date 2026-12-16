@@ -982,5 +982,6 @@
   "Pour l’instant : {n} jour noté.": "So far: {n} day logged.",
   "Pour l’instant : {n} jours notés.": "So far: {n} days logged.",
   "Mes stats": "My stats",
-  "Mois par mois, dépense réelle, records, export": "Month by month, real energy use, records, export"
+  "Mois par mois, dépense réelle, records, export": "Month by month, real energy use, records, export",
+  "{n} (estimation)": "{n} (estimate)"
 };

@@ -345,17 +345,20 @@ async function scenario(name, fn) {
     C.mealText = async () => { throw Object.assign(new Error('rate'), { kind: 'rate' }); };
     type('#wt', '3 oeufs'); $('#wf').requestSubmit(); await until(() => /limite/.test(text('#wres')), 'limite du jour expliquée');
     let asked = '';
-    C.mealText = async (t, l) => { asked = t + '|' + l; return [{ q: 'oeuf dur', g: 150, t: '3 oeufs' }, { q: 'skyr nature', g: 200, t: '200 g de skyr' }, { q: 'zzqx', g: 50, t: 'truc' }]; };
-    type('#wt', '3 oeufs, 200 g de skyr, truc'); $('#wf').requestSubmit(); await until(() => $$('.airow').length === 3, 'trois lignes');
+    C.mealText = async (t, l) => { asked = t + '|' + l; return [{ q: 'oeuf dur', g: 150, t: '3 oeufs' }, { q: 'skyr nature', g: 200, t: '200 g de skyr' }, { q: 'zzqx', g: 50, t: 'truc' },
+      { q: 'blanc de poulet grillé', g: 200, t: '200 g de poulet', k: 165, p: 31, c: 0, f: 3.6 }, { q: 'poke bowl saumon', g: 350, t: 'un poke bowl', k: 150, p: 8, c: 18, f: 5 }]; };
+    type('#wt', '3 oeufs, 200 g de skyr, truc'); $('#wf').requestSubmit(); await until(() => $$('.airow').length === 5, 'cinq lignes');
     ok(asked === '3 oeufs, 200 g de skyr, truc|fr', 'texte et langue envoyés');
+    ok(/^Poulet, filet/.test($('[data-s="3"]').selectedOptions[0].textContent), 'blanc de poulet → filet de poulet de la table');
+    ok(/Poke bowl saumon \(estimation\)/.test($('[data-s="4"]').selectedOptions[0].textContent) && /525 kcal/.test(text('[data-k="4"]')), 'plat inconnu : estimation de l’IA');
     ok(/oeuf/i.test($('[data-s="0"]').selectedOptions[0].textContent) && /skyr/i.test($('[data-s="1"]').selectedOptions[0].textContent), 'aliments retrouvés dans la table');
     ok(/Pas trouvé/.test(text('#wres')), 'aliment inconnu signalé');
     const k0 = text('[data-k="1"]'); type('[data-g="1"]', '100'); ok(text('[data-k="1"]') !== k0, 'kcal recalculées');
-    click('[data-x="2"]'); await until(() => $$('.airow').length === 2, 'ligne retirée');
+    click('[data-x="2"]'); await until(() => $$('.airow').length === 4, 'ligne retirée');
     C.session = real.session; C.mealText = real.mealText;
     click('#wadd'); await until(() => $('.card.sum'), 'retour Repas');
     const f = store().entries[TODAY].f;
-    ok(f.length === 2 && f.every(x => x.m === 1 && x.k > 0) && f[0].g === 150 && f[1].g === 100, 'ajoutés au déjeuner avec les valeurs de la table');
+    ok(f.length === 4 && f.every(x => x.m === 1 && x.k > 0) && f[0].g === 150 && f[1].g === 100 && f[3].g === 350 && f[3].k === 150 && f[3].c === 18, 'ajoutés au déjeuner : table, et estimation pour le plat inconnu');
     win.eval('aiOn = false');
   });
 

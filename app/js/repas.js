@@ -138,7 +138,8 @@ function foodView() {
     finally { clearTimeout(timer); }
   }
   /* Saisie rapide : l'IA (fonction serveur « repas ») découpe le texte en aliments + quantités ;
-     chaque aliment est ensuite retrouvé dans la table de l'app (Ciqual / USDA) : les calories ne viennent jamais de l'IA. */
+     chaque aliment est ensuite retrouvé dans la table de l'app (Ciqual / USDA). L'estimation de l'IA (pour 100 g) sert à écarter
+     un résultat invraisemblable, et de secours quand la table n'a rien d'approchant (plat maison, poke bowl…). */
   function fWrite() {
     if (!aiOn) {
       view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card soon"><p class="pbadge">${tx('Bientôt dans TyFit Premium')}</p>
@@ -186,9 +187,16 @@ function foodView() {
         if (!go.isConnected) return;
         // Mes aliments récents d'abord (ce que je mange vraiment), puis la table
         const rec = state.recents || [], mine = Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), idx = foodIndex();
-        // Une poudre ou un produit déshydraté ne passe en tête que si le texte le dit (« café au lait » = la boisson, pas la poudre)
-        const DRY = /poudre|déshydrat|lyophilis|powder|dehydrated|dry mix/i, dryLast = (L, q) => DRY.test(q) ? L : [...L.filter(f => !DRY.test(f.n)), ...L.filter(f => DRY.test(f.n))];
-        w.items = got.map(x => { const a = Calc.searchFoods(mine, x.q, 2).map(f => rec.find(r => r.n === f.n)); return { t: x.t, g: x.g, sel: 0, hits: [...a, ...dryLast(Calc.searchFoods(idx, x.q, 8).filter(f => !a.some(m => m.n === f.n)), x.q)].slice(0, 6) }; });
+        const n2 = v => Number.isFinite(v) && v >= 0 ? Math.round(v * 10) / 10 : null;
+        w.items = got.map(x => {
+          const est = Number.isFinite(x.k) && x.k >= 0 && x.k <= 900 && Number.isFinite(x.p) ? { k: Math.round(x.k), p: n2(x.p), c: n2(x.c), f: n2(x.f) } : null;
+          const a = Calc.searchFoods(mine, x.q, 2).map(f => rec.find(r => r.n === f.n)).filter(f => Calc.plausible(f, est));
+          const b = Calc.matchFood(idx, x.q, est, 6).filter(f => !a.some(m => m.n === f.n));
+          const E = est && { n: tx('{n} (estimation)', { n: x.q.charAt(0).toUpperCase() + x.q.slice(1) }), k: est.k, p: est.p ?? 0, ...(est.c != null ? { c: est.c } : {}), ...(est.f != null ? { f: est.f } : {}) };
+          // L'estimation passe en tête si la table n'a rien de crédible, sinon elle reste proposée en dernier
+          const good = [...a, ...b].filter(f => Calc.plausible(f, est)), hits = !E ? [...a, ...b] : good.length ? [...good.slice(0, 5), E] : [E, ...b.slice(0, 3)];
+          return { t: x.t, g: x.g, sel: 0, hits: hits.slice(0, 6) };
+        });
         draw(); res.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } catch (err) {
         if (!go.isConnected) return;

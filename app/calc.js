@@ -409,6 +409,45 @@ const Calc = (() => {
     }
     return out.sort((a, b) => b[0] - a[0] || a[1].n.length - b[1].n.length).slice(0, limit).map(x => x[1]);
   }
+  /* Correspondance d'un nom donné par l'IA avec la table, pour la saisie rapide.
+     1. Recherche stricte (tous les mots) ; sinon recherche souple : les mots rares (poulet) comptent plus que les mots courants (blanc, cuit).
+     2. Abats et poudres passent après, sauf si le nom les demande.
+     3. Avec l'estimation de l'IA (est = { k } pour 100 g) : un aliment aux calories invraisemblables passe après. */
+  const STOP = ['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en', 'avec', 'sans', 'of', 'the', 'with', 'and', 'in'];
+  const SYN = [[/\b(blanc|escalope|aiguillette|supreme)s? (de |d )?(poulet|volaille)\b/g, 'poulet filet'], [/\b(blanc|aiguillette)s? (de |d )?dinde\b/g, 'dinde escalope'],
+    [/\bcreme fraiche( epaisse)?\b/g, 'creme 30 epaisse'], [/\bcreme fraiche (legere|allegee)\b/g, 'creme legere epaisse'], [/\bchips\b(?! (de )?mais| tortilla| crevette)/g, 'chips pommes terre'], [/\bporridge\b/g, 'flocons avoine cuits'], [/\bgranola\b/g, 'muesli croustillant'], [/\bchicken breast\b/g, 'chicken breast']];
+  const LATE = /\b(foie|coeur|gesier|rognon|langue|abat|cervelle|tripe|liver|heart|gizzard|kidney|tongue|giblets)\b|poudre|deshydrat|lyophilis|powder|dehydrated|dry mix/;
+  const idf = new WeakMap();
+  function looseSearch(index, q, limit) {
+    let df = idf.get(index);
+    if (!df) { df = new Map(); for (const f of index) for (const t of new Set(f.t)) df.set(t, (df.get(t) || 0) + 1); idf.set(index, df); }
+    const N = index.length, wt = w => { let c = 0; for (const [t, n] of df) if (t.startsWith(w)) c += n; return Math.log(1 + N / (1 + c)); };
+    const W = q.map(w => [w, wt(w)]), total = W.reduce((x, [, v]) => x + v, 0), out = [];
+    for (const f of index) {
+      let got = 0, pos = 0;
+      for (const [w, v] of W) { const i = f.t.findIndex(t => t.startsWith(w)); if (i >= 0) { got += v; pos += Math.min(i, 8); } }
+      if (got >= total * 0.5) out.push([got * 10 - pos - f.t.length * 0.5 + f.b / 20, f]);
+    }
+    return out.sort((x, y) => y[0] - x[0] || x[1].n.length - y[1].n.length).slice(0, limit).map(x => x[1]);
+  }
+  function matchFood(index, name, est = null, limit = 6) {
+    // Quantités oubliées dans le nom (« 200 grammes de poulet ») : on les retire, sauf les pourcentages (steak haché 5 %)
+    let q = ' ' + norm(name).replace(/\b\d+([.,]\d+)? ?(g|gr|grammes?|kg|kilos?|ml|cl|l|litres?|oz|lbs?|pounds?|cups?|tasses?|tranches?|slices?|portions?|servings?|pieces?|morceaux?)\b/g, ' ').replace(/(^| )\d+([.,]\d+)?(?= |$)(?! ?%)/g, ' ') + ' ';
+    for (const [r, v] of SYN) q = q.replace(r, v);
+    const words = q.trim().split(' ').filter(w => w && !STOP.includes(w)).map(stem);
+    if (!words.length) return [];
+    let L = searchFoods(index, words.join(' '), 10);
+    if (!L.length) L = looseSearch(index, words, 10);
+    const late = f => LATE.test(norm(f.n)) && !LATE.test(q);
+    // « cuit », « grillé »… : le cru passe après ; le nom qui commence par le premier mot passe devant (« frites » avant le tacos aux frites)
+    const cooked = /\b(cuit|grille|roti|poele|vapeur|bouilli|frit|cooked|grilled|roasted|baked|boiled|fried)/.test(q) && !/\b(cru|crue|raw)\b/.test(q);
+    const raw = f => cooked && /\b(cru|crue|raw)\b/.test(norm(f.n)), head = f => f.t[0].startsWith(words[0]) ? 0 : 1;
+    const odd = f => est && est.k > 0 && Math.abs(f.k - est.k) > 40 && (f.k / est.k > 1.8 || f.k / est.k < 0.55);
+    const rank = f => (late(f) ? 8 : 0) + (odd(f) ? 4 : 0) + (raw(f) ? 2 : 0) + head(f);
+    return L.map((f, i) => [rank(f), i, f]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]).slice(0, limit);
+  }
+  /* Le premier résultat est-il crédible face à l'estimation de l'IA ? */
+  const plausible = (f, est) => !est || !(est.k > 0) || !(Math.abs(f.k - est.k) > 40 && (f.k / est.k > 1.8 || f.k / est.k < 0.55));
   /* Produit Open Food Facts -> item, ou null si les valeurs manquent ou sont impossibles. */
   function offItem(h, l = 'fr') {
     const x = h?.nutriments || {}, n100 = k => typeof x[k] === 'number' && isFinite(x[k]) ? x[k] : null;
@@ -722,6 +761,6 @@ const Calc = (() => {
     };
   }
 
-  return { realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

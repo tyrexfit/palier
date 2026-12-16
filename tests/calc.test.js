@@ -430,3 +430,23 @@ test('stats : dépense réelle, mois, régularité, records, tableur', () => {
   assert.equal(d10[1], '90,7'); assert.equal(d10[10], 'Jambes'); assert.equal(d10[11], '2'); assert.equal(d10[12], '720');
   const d2 = L.find(l => l.startsWith(C.addDays(T, -2))).split(';'); assert.equal(d2[4], '56'); assert.equal(d2[5], '1');
 });
+
+test('saisie rapide : chaque nom de l’IA retrouve le bon aliment', () => {
+  const M = (q, k) => C.matchFood(IX, q, k ? { k } : null)[0]?.n || '';
+  const cases = [
+    ['blanc de poulet grillé', 165, /^Poulet, filet sans peau grillé/], ['200 grammes de poulet', 165, /^Poulet, filet/], ['poulet 200g', 165, /^Poulet, filet/],
+    ['blanc de poulet cuit', 165, /^Poulet, filet sans peau grillé/], ['poulet cuit', 190, /^Poulet/], ['escalope de dinde', 110, /^Dinde, escalope/],
+    ['boeuf steak haché 5% cuit', 155, /^Boeuf, steak haché 5% MG cuit/], ['riz blanc cuit', 130, /^Riz blanc, cuit/], ['pâtes cuites', 150, /^Pâtes .*cuites/],
+    ['oeuf brouillé', 150, /^Oeuf brouillé/], ['2 oeufs', 150, /^Oeuf/], ['pain complet', 240, /^Pain complet/], ['fromage blanc 0%', 45, /^Fromage blanc, nature, 0% MG/],
+    ['crème fraîche', 300, /^Crème 30% MG/], ['chips', 540, /^Chips de pommes de terre/], ['frites', 300, /^Frites/], ['fromage', 350, /^Fromage \(aliment moyen\)/],
+    ['café au lait', 45, /^Café au lait/], ['café', 2, /^Café.*prêt à boire/], ['granola', 450, /^Muesli croustillant/], ['porridge', 70, /^Flocons d'avoine bouillis/],
+    ['saumon cuit', 200, /^Saumon, cuit/], ['huile d\'olive', 900, /^Huile d'olive/], ['jus d\'orange', 45, /^Jus d'orange/], ['banane', 90, /^Banane, chair/],
+    ['pomme de terre cuite', 85, /^Pomme de terre/], ['lentilles cuites', 115, /^Lentille/], ['coca', 42, /^Cola, sucré/], ['skyr', 60, /^Skyr/], ['whey', 380, /whey/]
+  ];
+  const bad = cases.filter(([q, k, r]) => !r.test(M(q, k))).map(([q, k]) => `${q} → ${M(q, k) || 'rien'}`);
+  assert.deepEqual(bad, []);
+  // Abats seulement si demandés ; une poudre à 400 kcal n'est jamais crédible pour une boisson à 45
+  assert.ok(!/^(Foie|Coeur|Gésier)/.test(M('poulet cuit', 190))); assert.match(M('foie de poulet cuit', 160), /^Foie, poulet/);
+  assert.equal(C.plausible({ k: 416 }, { k: 45 }), false); assert.equal(C.plausible({ k: 22 }, { k: 45 }), true); assert.equal(C.plausible({ k: 416 }, null), true);
+  assert.equal(C.matchFood(IX, 'poke bowl', { k: 150 }).length, 0);
+});
