@@ -26,7 +26,7 @@ const TYPES = ['Push', 'Pull', 'Jambes', 'Haut du corps', 'Bas du corps', 'Full 
 // Toutes les séances, de la plus récente à la plus ancienne : { d, i (rang dans le jour), t, x }.
 const sessions = () => Object.keys(state.entries).sort().reverse().flatMap(d => Calc.daySessions(state.entries[d]).map((g, i) => ({ d, i, t: g.t, x: g.x })).reverse());
 const typeOf = g => g.t || tx('Séance');
-const exoNames = () => [...new Set([...sessions().flatMap(g => g.x.map(o => o.n)), ...(state.exo || []).map(o => o.n), ...(state.tpl || []).flatMap(p => p.ex.map(o => o.n)), ...EXO_LIST.map(o => lang === 'en' ? o.en : o.fr)])];
+const exoNames = () => [...new Map([...sessions().flatMap(g => g.x.map(o => o.n)), ...(state.exo || []).map(o => o.n), ...(state.tpl || []).flatMap(p => p.ex.map(o => o.n)), ...EXO_LIST.map(o => lang === 'en' ? o.en : o.fr)].map(n => [exKey(n), exLbl(n)])).values()];
 /* Liste d'exercices (dans ce fichier, pour qu'elle arrive toujours avec le code qui s'en sert).
    Une ligne : nom français | nom anglais | mode (r répétitions, t durée, c cardio) | muscles surtout | muscles aussi.
    Muscles (Calc.MUSCLES) : pec pecs, dos dos (trapèzes et lombaires compris), epa épaules, bic biceps, tri triceps,
@@ -131,19 +131,23 @@ HIIT|HIIT|c||`.split('\n').map(l => { const [fr, en, m, p, s] = l.split('|'), mu
 /* Muscles d'un exercice : d'abord ce que l'utilisateur a précisé (state.exo), sinon la liste (exos.js). */
 const MUS = () => ({ pec: tx('Pecs'), dos: tx('Dos'), epa: tx('Épaules'), bic: tx('Biceps'), tri: tx('Triceps'), avb: tx('Avant-bras'), qua: tx('Quadriceps'), isc: tx('Ischios'), fes: tx('Fessiers'), mol: tx('Mollets'), abs: tx('Abdos') });
 const EXO_IX = new Map(EXO_LIST.flatMap(o => [[Calc.norm(o.fr), o], [Calc.norm(o.en), o]]));
+// Un exercice de la liste a deux noms (français, anglais) : même clé pour l'historique, nom affiché dans la langue choisie.
+const exKey = n => { const k = Calc.norm(String(n ?? '').trim()), o = EXO_IX.get(k); return o ? Calc.norm(o.fr) : k; };
+const exLbl = n => { const o = (state.exo || []).some(x => Calc.norm(x.n) === Calc.norm(String(n ?? '').trim())) ? null : EXO_IX.get(Calc.norm(String(n ?? '').trim())); return o ? (lang === 'en' ? o.en : o.fr) : n; };
+const lastEx = (n, d, i) => Calc.lastEx(state.entries, n, d, i, exKey);
 function exoInfo(n) {
   const k = Calc.norm(String(n ?? '').trim()); if (!k) return null;
   const c = (state.exo || []).find(o => Calc.norm(o.n) === k); if (c) return { ...c, m: modeOf(c), mine: true };
   const o = EXO_IX.get(k); return o ? { n: lang === 'en' ? o.en : o.fr, m: o.m, p: o.p, s: o.s } : null;
 }
 // Mode d'un exercice : celui de son historique, sinon de la liste, sinon deviné d'après le nom.
-const guessMode = n => { const p = Calc.lastEx(state.entries, n, today(), 99); return p ? modeOf(p) : exoInfo(n)?.m || autoMode(n); };
+const guessMode = n => { const p = lastEx(n, today(), 99); return p ? modeOf(p) : exoInfo(n)?.m || autoMode(n); };
 // En-tête d'une carte d'exercice : son nom (fixe) et les muscles qu'il travaille, ou « Préciser » s'il est inconnu.
 const exHead = (o, j, btns) => { const i = exoInfo(o.n), m = modeOf(o);
   const mus = i ? esc(musTxt(i)) : m === 'c' ? tx('Cardio') : `${tx('Muscles non précisés')} · <button type="button" class="link" data-mk="${j}">${tx('Préciser')}</button>`;
-  return `<div class="row between exh"><div class="exn2"><b>${esc(o.n)}</b><small>${mus}</small></div>${btns}</div>`; };
+  return `<div class="row between exh"><div class="exn2"><b>${esc(exLbl(o.n))}</b><small>${mus}</small></div>${btns}</div>`; };
 // Ouvrir « Préciser » depuis une séance ou une séance type : le type se choisit seulement si l'exercice n'a jamais été fait.
-const preciseFrom = (back, j, o) => { mk = { n: o.n, m: modeOf(o), p: [], s: [], fixed: true, lockM: !!(o.old || o.s?.some(filled) || Calc.lastEx(state.entries, o.n, today(), 99)), back, j }; render(); };
+const preciseFrom = (back, j, o) => { mk = { n: o.n, m: modeOf(o), p: [], s: [], fixed: true, lockM: !!(o.old || o.s?.some(filled) || lastEx(o.n, today(), 99)), back, j }; render(); };
 const musTxt = i => { if (i?.m === 'c') return tx('Cardio'); if (!i?.p?.length) return tx('Muscles non précisés'); const M = MUS(), j = L => L.map(k => M[k]).join(', ');
   return i.s.length ? tx('{p} · aussi {s}', { p: j(i.p), s: j(i.s) }) : j(i.p); };
 const PEN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
@@ -178,8 +182,8 @@ function gymRestore() {
 
 /* Une ligne par séance où l'exercice a été fait, de la plus ancienne à la plus récente. */
 function exoData(name) {
-  const k = Calc.norm(name.trim()); if (!k) return [];
-  return sessions().map(g => ({ d: g.d, i: g.i, o: g.x.find(o => Calc.norm(o.n) === k) })).filter(x => x.o).reverse();
+  const k = exKey(name); if (!k) return [];
+  return sessions().map(g => ({ d: g.d, i: g.i, o: g.x.find(o => exKey(o.n) === k) })).filter(x => x.o).reverse();
 }
 /* Ce qu'on suit pour un exercice : force estimée (Epley), répétitions (poids du corps), durée, distance ou temps de cardio. */
 function metric(H) {
@@ -214,18 +218,18 @@ function seances() {
   if (gym) return gymView();
   if (sview) return listView();
   tplInit();
-  const t = today(), L = sessions(), T = state.tpl, mine = L.filter(g => g.d === t), nx = new Set(L.flatMap(g => g.x.map(o => Calc.norm(o.n)))).size;
+  const t = today(), L = sessions(), T = state.tpl, mine = L.filter(g => g.d === t), nx = new Set(L.flatMap(g => g.x.map(o => exKey(o.n)))).size;
   const both = `<div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" id="tnew">${tx('+ Séance type')}</button><button class="btn ghost" id="gfree">${tx('Séance libre')}</button></div>`;
   view.innerHTML = !L.length && !T.length ? `<div class="empty">${rex('hi')}<h1>${tx('Note ta première séance')}</h1><p class="mut">${tx('Crée tes séances types (Push, Jambes…) avec leurs exercices. À chaque fois, tu les reprends en un geste et l’app te montre ce que tu as fait la dernière fois.')}</p>${both}</div>`
     : `<h2 style="margin-top:4px">${tx('Mes séances types')}</h2>
-      ${T.length ? `<section class="card list">${T.map((p, i) => `<div class="mrow"><button class="frow" data-go="${i}"><span>${esc(p.n)}<small>${esc(p.ex.map(o => o.n).join(', '))}</small></span><b aria-hidden="true">›</b></button><button class="del" data-te="${i}" aria-label="${tx('Modifier {n}', { n: esc(p.n) })}">${PEN}</button></div>`).join('')}</section>`
+      ${T.length ? `<section class="card list">${T.map((p, i) => `<div class="mrow"><button class="frow" data-go="${i}"><span>${esc(p.n)}<small>${esc(p.ex.map(o => exLbl(o.n)).join(', '))}</small></span><b aria-hidden="true">›</b></button><button class="del" data-te="${i}" aria-label="${tx('Modifier {n}', { n: esc(p.n) })}">${PEN}</button></div>`).join('')}</section>`
         : `<p class="mut small">${tx('Crée tes séances types (Push, Jambes…) pour les reprendre en un geste.')}</p>`}
       ${both}
       ${mine.length ? `<h2>${tx('Aujourd’hui')}</h2><section class="card list">${mine.map(g => `<button class="frow" data-d="${g.d}" data-i="${g.i}"><span>${esc(typeOf(g))}<small>${esc(g.x.map(o => o.n).join(', '))}</small></span><b aria-hidden="true">›</b></button>`).join('')}</section>` : ''}
       ${L.length ? volCard() : ''}
       ${L.length ? `<section class="card list" style="margin-top:24px"><button class="frow" id="hall"><span>${tx('Historique')}<small>${txn(L.length, '{n} séance', '{n} séances')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="xall"><span>${tx('Mes exercices')}<small>${txn(nx, '{n} exercice', '{n} exercices')}</small></span><b aria-hidden="true">›</b></button></section>` : ''}`;
   // La dernière fois qu'on a fait cet exercice, si c'était dans le même mode.
-  const prevOf = (n, m, d, i) => { const p = Calc.lastEx(state.entries, n, d, i); return p && modeOf(p) === m ? { old: p.s, od: p.d } : { old: null, od: null }; };
+  const prevOf = (n, m, d, i) => { const p = lastEx(n, d, i); return p && modeOf(p) === m ? { old: p.s, od: p.d } : { old: null, od: null }; };
   const go = g => { gym = g; if (!gym.ex.length) pick = { to: 'gym', q: '', g: null, sel: [] }; gymKeep(); render(); };
   view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const p = T[b.dataset.go]; // séance type : ses exercices, l'objectif du jour en gris
     go({ d: t, i: null, t: p.n, ex: p.ex.map(o => { const m = modeOf(o); return { n: o.n, ...(m === 'r' ? {} : { m }), ...prevOf(o.n, m, t, 99), s: Array.from({ length: o.k }, () => [NaN, NaN]) }; }) }); });
@@ -243,24 +247,25 @@ function volCard() {
   return `<h2>${tx('Volume des 7 derniers jours')}</h2><section class="card vol">
     ${on.length ? on.map(k => `<div class="vrow"><span>${M[k]}</span><div class="vbar" aria-hidden="true"><i style="width:${Math.max(3, v[k] / top * 100).toFixed(1)}%"></i></div><b>${n(v[k])}</b></div>`).join('')
       : `<p class="mut small">${tx('Aucune série de musculation ces 7 derniers jours.')}</p>`}
-    ${on.length && off.length ? `<p class="small mut" style="margin-top:10px">${tx('Pas travaillés : {m}', { m: off.map(k => M[k]).join(', ') })}</p>` : ''}
+    ${!on.length || !off.length ? '' : off.length <= 4 ? `<p class="small mut" style="margin-top:10px">${tx('Pas encore travaillés cette semaine : {m}', { m: off.map(k => M[k]).join(', ') })}</p>` // une longue liste après une seule séance décourage : on la garde pour la fin de semaine
+      : `<p class="small mut" style="margin-top:10px">${tx('Les autres muscles viendront avec tes prochaines séances.')}</p>`}
     ${unknown ? `<p class="small mut" style="margin-top:6px">${txn(unknown, '{n} exercice sans muscles précisés n’est pas compté.', '{n} exercices sans muscles précisés ne sont pas comptés.')}</p>` : ''}
-    <p class="small mut" style="margin-top:10px">${tx('Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 10 à 20 séries par muscle et par semaine pour progresser.')}</p></section>`;
+    <p class="small mut" style="margin-top:10px">${tx('Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 12 à 20 séries par muscle et par semaine si tu es entraîné, moins si tu débutes.')}</p></section>`;
 }
 // Rouvrir une séance enregistrée pour la modifier.
 function openSession(d, i) {
   const g = Calc.daySessions(state.entries[d])[i]; if (!g) return;
-  gym = { d, i, edit: true, t: g.t, ex: g.x.map(o => { const m = modeOf(o), p = Calc.lastEx(state.entries, o.n, d, i), ok = p && modeOf(p) === m; return { n: o.n, ...(o.m ? { m: o.m } : {}), old: ok ? p.s : null, od: ok ? p.d : null, s: o.s.map(z => [...z]) }; }) };
+  gym = { d, i, edit: true, t: g.t, ex: g.x.map(o => { const m = modeOf(o), p = lastEx(o.n, d, i), ok = p && modeOf(p) === m; return { n: o.n, ...(o.m ? { m: o.m } : {}), old: ok ? p.s : null, od: ok ? p.d : null, s: o.s.map(z => [...z]) }; }) };
   sview = null; gymKeep(); render();
 }
 
 /* Historique complet ou liste des exercices, ouverts depuis l'écran Séances. */
 function listView() {
   const t = today(), L = sessions();
-  const exos = [...new Map(L.flatMap(g => g.x.map(o => [Calc.norm(o.n), o.n]))).values()];
+  const exos = [...new Map(L.flatMap(g => g.x.map(o => [exKey(o.n), exLbl(o.n)]))).values()];
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${sview === 'h' ? tx('Historique') : tx('Mes exercices')}</h1></div>
     <section class="card list">${sview === 'h'
-      ? L.slice(0, 300).map(g => `<button class="frow" data-d="${g.d}" data-i="${g.i}"><span>${esc(typeOf(g))}<small>${esc(g.x.map(o => o.n).join(', '))}</small></span><b>${g.d === t ? tx('Aujourd’hui') : dt(g.d, { day: 'numeric', month: 'short', year: g.d.slice(0, 4) === t.slice(0, 4) ? undefined : 'numeric' })}</b></button>`).join('')
+      ? L.slice(0, 300).map(g => `<button class="frow" data-d="${g.d}" data-i="${g.i}"><span>${esc(typeOf(g))}<small>${esc(g.x.map(o => exLbl(o.n)).join(', '))}</small></span><b>${g.d === t ? tx('Aujourd’hui') : dt(g.d, { day: 'numeric', month: 'short', year: g.d.slice(0, 4) === t.slice(0, 4) ? undefined : 'numeric' })}</b></button>`).join('')
       : exos.map((n, i) => { const H = exoData(n), M = metric(H), b = bestOf(H.filter(x => modeOf(x.o) === M.m).flatMap(x => x.o.s), M.sc); return `<button class="frow" data-xn="${i}"><span>${esc(n)}<small>${txn(H.length, '{n} séance', '{n} séances')}</small></span><b>${tx('Record : {s}', { s: setTxt(b, M.m) })}</b></button>`; }).join('')}</section>`;
   view.querySelectorAll('[data-d]').forEach(b => b.onclick = () => openSession(b.dataset.d, +b.dataset.i));
   view.querySelectorAll('[data-xn]').forEach(b => b.onclick = () => { xh = { n: exos[b.dataset.xn] }; render(); });
@@ -273,7 +278,7 @@ function tplView() {
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${gtpl.j === null ? tx('Nouvelle séance type') : tx('Modifier la séance type')}</h1></div><form novalidate>
     <div class="q" style="margin-top:0"><label for="tn">${tx('Nom')}</label><div class="field"><input id="tn" autocomplete="off" maxlength="40" placeholder="${tx('Push, jambes, haut du corps…')}" value="${esc(gtpl.n)}"></div></div>
     <h2>${tx('Exercices')}</h2>
-    ${gtpl.ex.map((o, j) => `<section class="card exo" data-ti="${j}">${exHead(o, j, `<button type="button" class="del" data-tx="${j}" aria-label="${tx('Retirer {n}', { n: esc(o.n) })}">×</button>`)}
+    ${gtpl.ex.map((o, j) => `<section class="card exo" data-ti="${j}">${exHead(o, j, `<button type="button" class="del" data-tx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button>`)}
       <div class="row between tpe"><div class="row"><button type="button" class="del" data-up="${j}" ${j ? '' : 'disabled'} aria-label="${tx('Monter')}">↑</button><button type="button" class="del" data-dn="${j}" ${j < gtpl.ex.length - 1 ? '' : 'disabled'} aria-label="${tx('Descendre')}">↓</button></div>
       <div class="row step"><button type="button" class="del" data-km="${j}" ${o.k > 1 ? '' : 'disabled'} aria-label="${tx('Une série de moins')}">−</button><span aria-live="polite">${txn(o.k, '{n} série', '{n} séries')}</span><button type="button" class="del" data-kp="${j}" ${o.k < 20 ? '' : 'disabled'} aria-label="${tx('Une série de plus')}">+</button></div></div></section>`).join('')}
     <button type="button" class="btn ghost" id="tadd">${tx('Ajouter un exercice')}</button>
@@ -318,7 +323,7 @@ function gymView() {
   const why = o => { const G = goal(o); return !G?.why ? '' : G.why === 'load' ? tx('Toutes tes séries réussies la dernière fois : on monte à {k}.', { k: kgTxt(G.k) }) : G.why === 'miss' ? tx('Même charge : vise une répétition de plus sur les séries ratées.') : G.why === 'bw' ? tx('Toutes tes séries réussies : vise une répétition de plus par série.') : tx('Tiens 5 secondes de plus par série.'); };
   const hasH = n => exoData(n).some(x => x.d !== gym.d || x.i !== gym.i);
   const stepBtn = (j, i, f, dir, lab) => `<button type="button" class="st" data-st="${j}.${i}.${f}.${dir}" aria-label="${tx(dir > 0 ? 'Plus : {f}' : 'Moins : {f}', { f: lab })}">${dir > 0 ? '+' : '−'}</button>`;
-  const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(o.n) })}">×</button></div>`)}
+  const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button></div>`)}
     ${o.old ? `<p class="small mut exlast">${tx('Dernière fois ({d}) : {s}', { d: o.od ? dt(o.od, { day: 'numeric', month: 'short' }) : '', s: o.old.map(z => setTxt(z, m)).join(' · ') })}</p>` : ''}
     ${w ? `<p class="small exwhy">💡 ${w}</p>` : ''}
     <div class="set2 sh small mut" aria-hidden="true"><span></span><span>${F.ha}</span><span>${F.hb}</span><span></span><span></span></div>
@@ -327,7 +332,7 @@ function gymView() {
   const isT = gym.d === today();
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${isT ? tx('Séance du jour') : tx('Séance du {d}', { d: dt(gym.d) })}</h1></div><form novalidate>
     <div class="q" style="margin-top:0"><label for="gt">${tx('Type de séance')}</label><div class="field"><input id="gt" list="gtl" autocomplete="off" maxlength="40" placeholder="${tx('Push, jambes, haut du corps…')}" value="${esc(gym.t)}"></div><datalist id="gtl">${[...new Set([...(state.tpl || []).map(p => p.n), ...sessions().map(g => g.t).filter(Boolean), ...(lang === 'en' ? TYPES_EN : TYPES)])].map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-    <p class="small mut" style="margin:16px 0 8px">${gym.edit ? tx('▲ tu fais mieux que la fois d’avant. 0 {u} pour le poids du corps.', { u: wU() }) : tx('En gris : ton objectif du jour. Touche ✓ quand la série est faite, ou ajuste avec − et +. ▲ tu fais mieux que la dernière fois. 0 {u} pour le poids du corps.', { u: wU() })}</p>
+    <p class="small mut" style="margin:16px 0 8px">${gym.edit ? tx('▲ tu fais mieux que la fois d’avant. 0 {u} pour le poids du corps.', { u: wU() }) : !gym.ex.some(o => o.old) ? tx('Note chaque série (poids et répétitions, ou durée), puis touche ✓. La prochaine fois, ton objectif du jour s’affichera en gris. 0 {u} pour le poids du corps.', { u: wU() }) : tx('En gris : ton objectif du jour. Touche ✓ quand la série est faite, ou ajuste avec − et +. ▲ tu fais mieux que la dernière fois. 0 {u} pour le poids du corps.', { u: wU() })}</p>
     <div id="gex">${gym.ex.map(exo).join('')}</div>
     <button type="button" class="btn ghost" id="gadd">${tx('Ajouter un exercice')}</button>
     <p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">${tx('Enregistrer la séance')}</button>${gym.edit ? `<button type="button" class="btn link danger" id="gdel" style="background:none">${tx('Supprimer cette séance')}</button>` : ''}</div></form>`;
@@ -405,7 +410,7 @@ function exoHist() {
     return `<svg class="xchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${tx('Évolution : {l}', { l: M.label })}"><line x1="0" x2="${W}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="var(--line)"/><polyline points="${P.map((p, i) => `${X(i)},${Y(p.v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${P.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="${p === rec ? 5 : 3.5}" fill="${p === rec ? 'var(--acc)' : 'var(--card)'}" stroke="var(--acc)" stroke-width="2"/>`).join('')}</svg>
       <div class="row between small mut"><span>${dt(P[0].d, { day: 'numeric', month: 'short' })} · ${M.unit(P[0].v)}</span><span>${dt(P.at(-1).d, { day: 'numeric', month: 'short' })} · ${M.unit(P.at(-1).v)}</span></div>`;
   };
-  view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${esc(xh.n)}</h1></div>
+  view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${esc(exLbl(xh.n))}</h1></div>
     ${M.m === 'c' ? '' : `<div class="row between exmus"><p class="small mut">${musTxt(exoInfo(xh.n))}</p><button class="link small" id="xmus">${exoInfo(xh.n)?.p?.length ? tx('Modifier') : tx('Préciser')}</button></div>`}
     ${!rec ? `<p class="mut">${tx('Pas encore d’historique pour cet exercice.')}</p>` : `<section class="card sum"><div class="lab">${tx('Record')}</div><div class="val big2"><b>${setTxt(rec.b, M.m)}</b></div><p class="small mut" style="margin-top:4px">${dt(rec.d)}${M.est ? ` · ${tx('Force estimée : {v}', { v: M.unit(rec.v) })}` : ''}</p></section>
     ${P.length > 1 ? `<section class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:8px">${M.label}</div>${chart()}${M.est ? `<p class="small mut" style="margin-top:8px">${tx('La force estimée, c’est la charge que tu pourrais soulever une seule fois. Elle sert à comparer des séries différentes, comme 8 répétitions légères et 5 plus lourdes.')}</p>` : ''}</section>` : ''}
@@ -417,13 +422,13 @@ function exoHist() {
 /* Choisir ses exercices : recherche, groupes de muscles, plusieurs à la fois, ou en créer un. */
 function pickView() {
   const N = n => lang === 'en' ? n.en : n.fr;
-  const mine = [...new Map([...(state.exo || []).map(o => o.n), ...sessions().flatMap(g => g.x.map(o => o.n))].map(n => [Calc.norm(n), n])).values()];
-  const all = [...new Map([...mine, ...EXO_LIST.map(N)].reverse().map(n => [Calc.norm(n), n])).values()].reverse();
+  const mine = [...new Map([...(state.exo || []).map(o => o.n), ...sessions().flatMap(g => g.x.map(o => o.n))].map(n => [exKey(n), exLbl(n)])).values()];
+  const all = [...new Map([...mine, ...EXO_LIST.map(N)].reverse().map(n => [exKey(n), n])).values()].reverse();
   const groups = [...(mine.length ? [['mine', tx('Mes exercices')]] : []), ...Object.entries(MUS()), ['car', tx('Cardio')]];
   if (!pick.g) pick.g = groups[0][0];
-  const isIn = n => (pick.to === 'gym' ? gym.ex : gtpl.ex).some(o => Calc.norm(o.n) === Calc.norm(n));
+  const isIn = n => (pick.to === 'gym' ? gym.ex : gtpl.ex).some(o => exKey(o.n) === exKey(n));
   let rows = [];
-  const row = (n, i) => { const on = pick.sel.some(x => Calc.norm(x) === Calc.norm(n)), had = isIn(n); rows.push(n);
+  const row = (n, i) => { const on = pick.sel.some(x => exKey(x) === exKey(n)), had = isIn(n); rows.push(n);
     return `<button class="frow pkr" data-pk="${rows.length - 1}" aria-pressed="${on}" ${had ? 'disabled' : ''}><span>${esc(n)}<small>${had ? tx('Déjà dans la séance') : musTxt(exoInfo(n) || (mine.includes(n) ? { m: guessMode(n), p: [] } : null))}</small></span><b aria-hidden="true">${on ? '✓' : '+'}</b></button>`; };
   const list = () => { rows = []; const q = Calc.norm(pick.q || ''), words = q.split(' ').filter(Boolean);
     if (words.length) { const L = all.filter(n => { const k = Calc.norm(n); return words.every(w => k.includes(w)); }).slice(0, 60); return L.length ? `<section class="card list">${L.map(row).join('')}</section>` : `<p class="mut small">${tx('Aucun exercice trouvé.')}</p>`; }
@@ -439,7 +444,7 @@ function pickView() {
     <button class="btn ghost" id="pmk" style="margin-top:16px">${tx('+ Créer mon exercice')}</button>
     <div class="pkfoot" ${pick.sel.length ? '' : 'hidden'}><button class="btn" id="pok">${foot()}</button></div>`;
   const wire = () => view.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
-    const n = rows[b.dataset.pk], i = pick.sel.findIndex(x => Calc.norm(x) === Calc.norm(n));
+    const n = rows[b.dataset.pk], i = pick.sel.findIndex(x => exKey(x) === exKey(n));
     if (i >= 0) pick.sel.splice(i, 1); else pick.sel.push(n);
     const on = i < 0; b.setAttribute('aria-pressed', on); b.querySelector('b').textContent = on ? '✓' : '+';
     $('.pkfoot').hidden = !pick.sel.length; $('#pok').textContent = foot();
@@ -456,7 +461,7 @@ function addPicked(names) {
   const to = pick.to; pick = null;
   if (to === 'gym') {
     gym.ex = gym.ex.filter(o => o.n.trim() || o.s.some(filled));
-    for (const n of names.slice(0, 30 - gym.ex.length)) { const L = Calc.lastEx(state.entries, n, gym.d, gym.i ?? 99), m = guessMode(n);
+    for (const n of names.slice(0, 30 - gym.ex.length)) { const L = lastEx(n, gym.d, gym.i ?? 99), m = guessMode(n);
       gym.ex.push({ n, ...(m === 'r' ? {} : { m }), old: L && modeOf(L) === m ? L.s : null, od: L && modeOf(L) === m ? L.d : null, s: L && modeOf(L) === m ? L.s.map(() => [NaN, NaN]) : Array.from({ length: m === 'c' ? 1 : 3 }, () => [NaN, NaN]) }); }
     gym.dirty = true; gymKeep();
   } else {

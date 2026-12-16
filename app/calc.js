@@ -203,8 +203,33 @@ const Calc = (() => {
     const t = items.map(itemTotal), s = key => Math.round(t.reduce((a, x) => a + (x[key] || 0), 0));
     return { k: s('k'), p: s('p'), c: s('c'), f: s('f'), nc: t.filter(x => x.c == null || x.f == null).length };
   }
+  /* Aliments absents des tables officielles mais très cherchés (valeurs moyennes du commerce, pour 100 g ou 100 ml). */
+  const EXTRA = [
+    ["Skyr nature", 60, 10.5, 4, 0.2],
+    ["Protéine en poudre (whey)", 380, 75, 8, 6],
+    ["Tacos français (viande, frites, sauce fromagère)", 230, 10, 24, 10.5]
+  ];
+  const EXTRA_EN = [
+    ["Yogurt, skyr (Icelandic), plain, nonfat", 63, 11, 4, 0.2],
+    ["Beverages, carbonated, cola, zero sugar (diet)", 0.3, 0, 0, 0],
+    ["Taco, beef, hard shell", 226, 9.6, 17.6, 13]
+  ];
+  /* Mots qu'on tape mais qui ne sont pas dans le nom officiel (marques, surnoms). */
+  const TAGS = {
+    "Pâte à tartiner chocolat et noisette": "nutella",
+    "Cola, sucré": "coca soda", "Cola, sans sucres ajoutés, avec édulcorants": "coca soda zero light",
+    "Protéine en poudre (whey)": "proteine",
+    "Chocolate-flavored hazelnut spread": "nutella",
+    "Beverages, carbonated, cola, regular": "coke coca soda", "Beverages, carbonated, cola, zero sugar (diet)": "coke coca soda zero"
+  };
   /* Aliments courants : remontés en tête de recherche, avec leurs portions toutes prêtes [libellé, grammes]. */
   const COMMON = {
+    "Skyr nature": [["1 pot", 150]],
+    "Protéine en poudre (whey)": [["1 dose", 30]],
+    "Cola, sucré": [["1 canette", 330], ["1 verre", 200]],
+    "Cola, sans sucres ajoutés, avec édulcorants": [["1 canette", 330], ["1 verre", 200]],
+    "Tacos français (viande, frites, sauce fromagère)": [["1 tacos M", 450], ["1 tacos L", 650]],
+    "Pâte à tartiner chocolat et noisette": [["1 c. à café", 6], ["1 c. à soupe", 16], ["1 tartine", 20]],
     "Riz blanc, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
     "Riz basmati, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
     "Riz complet, cuit, sans sel ajouté": [["1 assiette",  200], ["1 bol",  150]],
@@ -274,6 +299,11 @@ const Calc = (() => {
   };
   /* Même chose pour la table anglaise (USDA), avec des portions à l'américaine. */
   const COMMON_EN = {
+    "Taco, beef, hard shell": [["1 taco", 100], ["2 tacos", 200], ["3 tacos", 300]],
+    "Yogurt, skyr (Icelandic), plain, nonfat": [["1 cup", 150]],
+    "Beverages, carbonated, cola, regular": [["1 can", 355], ["1 glass", 240]],
+    "Beverages, carbonated, cola, zero sugar (diet)": [["1 can", 355], ["1 glass", 240]],
+    "Chocolate-flavored hazelnut spread": [["1 tbsp", 18], ["2 tbsp", 37]],
     "Rice, white, long-grain, regular, enriched, cooked": [["1 cup", 158], ["1/2 cup", 79]],
     "Rice, brown, long-grain, cooked": [["1 cup", 195], ["1/2 cup", 98]],
     "Pasta, cooked, enriched, without added salt": [["1 cup", 140], ["1 plate", 220]],
@@ -362,7 +392,7 @@ const Calc = (() => {
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
     const top = new Map(common.map((n, i) => [n, i]));
-    return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm(n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
+    return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm((TAGS[n] ? TAGS[n] + ' ' : '') + n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
   };
   function searchFoods(index, query, limit = 12) {
     const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en'].includes(w)).map(stem);
@@ -536,11 +566,11 @@ const Calc = (() => {
     ex: (Array.isArray(t?.ex) ? t.ex : []).slice(0, 30).map(o => ({ n: String(o?.n ?? '').trim().replace(/\s+/g, ' ').slice(0, 60), k: Number.isInteger(o?.k) && o.k >= 1 && o.k <= 20 ? o.k : 3, ...(exMode(o?.m) === 'r' ? {} : { m: o.m }) })).filter(o => o.n) }))
     .filter(t => t.n && t.ex.length && !seen.has(t.n.toLowerCase()) && seen.add(t.n.toLowerCase())); };
   /* Dernière fois qu'un exercice a été fait, avant la séance i du jour donné (par défaut : avant ce jour). */
-  function lastEx(entries, name, before, i = 0) {
-    const k = norm(name.trim()); if (!k) return null;
+  function lastEx(entries, name, before, i = 0, key = n => norm(n.trim())) { // key : même exercice sous un autre nom (français / anglais)
+    const k = key(name); if (!k) return null;
     for (const d of Object.keys(entries).filter(d => d <= before).sort().reverse()) {
       const L = daySessions(entries[d]);
-      for (let j = (d === before ? Math.min(i, L.length) : L.length) - 1; j >= 0; j--) { const x = L[j].x.find(o => norm(o.n) === k); if (x) return { d, i: j, s: x.s, ...(x.m ? { m: x.m } : {}) }; }
+      for (let j = (d === before ? Math.min(i, L.length) : L.length) - 1; j >= 0; j--) { const x = L[j].x.find(o => key(o.n) === k); if (x) return { d, i: j, s: x.s, ...(x.m ? { m: x.m } : {}) }; }
     }
     return null;
   }
@@ -635,6 +665,6 @@ const Calc = (() => {
     };
   }
 
-  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

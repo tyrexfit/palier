@@ -839,7 +839,7 @@
   "Toutes tes séries réussies : vise une répétition de plus par série.": "You hit every set: aim for one more rep per set.",
   "Tiens 5 secondes de plus par série.": "Hold 5 seconds longer each set.",
   ", objectif {v}": ", goal {v}",
-  "▲ tu fais mieux que la fois d’avant. 0 {u} pour le poids du corps.": "▲ means you beat the time before. 0 {u} for bodyweight.",
+  "▲ tu fais mieux que la fois d’avant. 0 {u} pour le poids du corps.": "▲ means you beat your previous session. 0 {u} for bodyweight.",
   "En gris : ton objectif du jour. Touche ✓ quand la série est faite, ou ajuste avec − et +. ▲ tu fais mieux que la dernière fois. 0 {u} pour le poids du corps.": "In gray: today’s goal. Tap ✓ when the set is done, or adjust with − and +. ▲ means you beat last time. 0 {u} for bodyweight.",
   "{n} : chaque série doit durer de 1 à 3600 secondes, avec une charge de 0 à {max}.": "{n}: each set must last 1 to 3,600 seconds, with a weight of 0 to {max}.",
   "{n} : la durée doit aller de 1 à 600 minutes, et la distance de 0 à {max}.": "{n}: time must be 1 to 600 minutes, and distance 0 to {max}.",
@@ -898,5 +898,12 @@
   "{n} exercices sans muscles précisés ne sont pas comptés.": "{n} exercises without muscles set aren’t counted.",
   "1 c. à soupe": "1 tbsp",
   "1 c. à café": "1 tsp",
-  "2 c. à soupe": "2 tbsp"
+  "2 c. à soupe": "2 tbsp",
+  "Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.": "Erase everything on this phone: profile, weigh-ins, meals, workouts and measurements? Your online copy stays in your account, and you’ll be signed out.",
+  "Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.": "Erase everything: profile, weigh-ins, meals, workouts and measurements? This can’t be undone. Use “Save my data” first if you want to keep them.",
+  "Ex. : mon petit-déj habituel": "e.g. my usual breakfast",
+  "Pas encore travaillés cette semaine : {m}": "Not trained yet this week: {m}",
+  "Les autres muscles viendront avec tes prochaines séances.": "The other muscles will come with your next workouts.",
+  "Une série compte entière pour les muscles travaillés surtout, et à moitié pour les autres. Repère : 12 à 20 séries par muscle et par semaine si tu es entraîné, moins si tu débutes.": "A set counts fully for the main muscles and half for the others. Rule of thumb: 12 to 20 sets per muscle per week if you’re trained, fewer if you’re starting out.",
+  "Note chaque série (poids et répétitions, ou durée), puis touche ✓. La prochaine fois, ton objectif du jour s’affichera en gris. 0 {u} pour le poids du corps.": "Log each set (weight and reps, or time), then tap ✓. Next time, today’s goal will show in gray. 0 {u} for bodyweight."
 };

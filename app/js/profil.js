@@ -68,7 +68,7 @@ function compte() {
   $('#exp').onclick = backup;
   bindAccount();
   const on = !!Cloud.session();
-  $('#del').onclick = () => ask(on ? tx('Effacer ton profil et toutes tes données de ce téléphone ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer ton profil et toutes tes pesées ? C’est définitif.'), tx('Tout effacer'), () => { try { localStorage.removeItem(KEY); } catch { return toast(tx('Effacement impossible')); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
+  $('#del').onclick = () => ask(on ? tx('Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.'), tx('Tout effacer'), () => { try { localStorage.removeItem(KEY); } catch { return toast(tx('Effacement impossible')); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
 }
 /* ---------- Pas automatiques (Raccourci iPhone) ----------
    Le Raccourci lit les pas du jour dans Santé et appelle /functions/v1/pas avec un jeton secret ;

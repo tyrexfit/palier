@@ -85,7 +85,7 @@ function foodView() {
         });
         return;
       }
-      index ||= Calc.foodIndex(foodTable(), Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
+      index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
       if (!s) {
         if (recs.length) h += `<h2>${tx('Mes recettes')}</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="${tx('Modifier la recette {n}', { n: esc(f.n) })}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>${tx('Mes favoris')}</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="${tx('Ajouter {n}', { n: esc(m.n) })}">+</button></div>`; }).join('')}</section>`;
@@ -269,7 +269,10 @@ function foodView() {
     if ($('#rdel')) $('#rdel').onclick = () => ask(tx('Supprimer la recette « {n} » ? Tes journées déjà notées ne changent pas.', { n: old.n }), tx('Supprimer'), () => { const prev = state.recipes; state.recipes = prev.filter((_, i) => i !== r.at); if (save()) leave({ v: 'search', q: '', out: true }); else state.recipes = prev; });
   }
   function fMeal() {
-    view.innerHTML = `${head(tx('Nouveau favori'))}<form novalidate><div class="q" style="margin-top:0"><label for="mn">${tx('Nom du favori')}</label><div class="field"><input id="mn" autocomplete="off" maxlength="60" placeholder="${tx('Petit-déj')}"></div></div>
+    // Nom déjà rempli avec le repas (« Petit-déj », puis « Petit-déj 2 »…) : on peut valider tel quel ou le changer.
+    const taken = n => (state.meals || []).some(m => m.n.toLowerCase() === n.toLowerCase()), base = m0 === undefined ? '' : tx(SLOTS[m0]);
+    let name = base; for (let k = 2; name && taken(name) && k < 60; k++) name = `${base} ${k}`;
+    view.innerHTML = `${head(tx('Nouveau favori'))}<form novalidate><div class="q" style="margin-top:0"><label for="mn">${tx('Nom du favori')}</label><div class="field"><input id="mn" autocomplete="off" maxlength="60" value="${esc(name)}" placeholder="${tx('Ex. : mon petit-déj habituel')}"></div></div>
       <fieldset><legend>${tx('Aliments à garder')}</legend><section class="card list">${list.map((x, i) => x.m !== m0 ? '' : `<label class="check"><input type="checkbox" value="${i}" checked><span>${esc(x.n)}${x.g == null ? '' : `, ${qty(x)}`}</span></label>`).join('')}</section></fieldset><p class="err" id="xe" role="alert"></p><div class="foot"><button class="btn">${tx('Enregistrer en favori')}</button></div></form>`;
     $('#fb').onclick = () => leave(null);
     view.querySelector('form').onsubmit = e => {

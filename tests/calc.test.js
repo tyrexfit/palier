@@ -126,21 +126,21 @@ test('tour de taille : seuils NICE et évolution', () => {
   assert.equal(C.waist({ profile: P, entries: {} }, T), null);
 });
 
-const F = require('../app/foods.js'), IX = C.foodIndex(F), first = q => C.searchFoods(IX, q)[0]?.n;
+const F = [...require('../app/foods.js'), ...C.EXTRA], IX = C.foodIndex(F), first = q => C.searchFoods(IX, q)[0]?.n;
 test('table d’aliments : valeurs plausibles, courants présents', () => {
   const names = new Set(F.map(f => f[0]));
   for (const n of Object.keys(C.COMMON)) assert.ok(names.has(n), n);
-  for (const n of Object.keys(C.COMMON)) for (const [l, g] of C.portions(n)) assert.ok(typeof l === 'string' && /^(\d|1\/)/.test(l) && g >= 5 && g <= 300, `${n} : ${l} ${g}`);
+  for (const n of Object.keys(C.COMMON)) for (const [l, g] of C.portions(n)) assert.ok(typeof l === 'string' && /^(\d|1\/)/.test(l) && g >= 5 && g <= 700, `${n} : ${l} ${g}`);
   assert.deepEqual(C.portions('Oeuf dur')[1], ['2 œufs', 110]); assert.deepEqual(C.portions('Inconnu'), []);
   for (const [n, k, p] of F) assert.ok(k >= 0 && k <= 900 && p >= 0 && p <= 100 && p * 4 <= k * 1.25 + 12, `${n} ${k} ${p}`);
 });
-const FE = require('../app/foods-en.js'), IXE = C.foodIndex(FE, Object.keys(C.COMMON_EN)), firstE = q => C.searchFoods(IXE, q)[0]?.n;
+const FE = [...require('../app/foods-en.js'), ...C.EXTRA_EN], IXE = C.foodIndex(FE, Object.keys(C.COMMON_EN)), firstE = q => C.searchFoods(IXE, q)[0]?.n;
 test('table anglaise (USDA) : valeurs plausibles, courants présents, portions', () => {
   const names = new Set(FE.map(f => f[0]));
   assert.ok(FE.length > 7000);
   for (const n of Object.keys(C.COMMON_EN)) assert.ok(names.has(n), n);
   for (const [n, k, p] of FE) assert.ok(k >= 0 && k <= 902 && p >= 0 && p <= 100, `${n} ${k} ${p}`);
-  for (const n of Object.keys(C.COMMON_EN)) for (const [l, g] of C.portions(n)) assert.ok(/^(\d|1\/)/.test(l) && g >= 5 && g <= 300, `${n} : ${l} ${g}`);
+  for (const n of Object.keys(C.COMMON_EN)) for (const [l, g] of C.portions(n)) assert.ok(/^(\d|1\/)/.test(l) && g >= 5 && g <= 700, `${n} : ${l} ${g}`);
 });
 test('recherche en anglais : le bon aliment en premier', () => {
   for (const [q, n] of [['rice', 'Rice, white'], ['chicken breast', 'Chicken, broilers or fryers, breast, meat only, cooked'], ['eggs', 'Egg, whole'], ['banana', 'Bananas, raw'], ['ground beef', 'Beef, ground, 90%'], ['oats', 'Oats'], ['greek yogurt', 'Yogurt, Greek'], ['olive oil', 'Oil, olive']])
@@ -392,4 +392,13 @@ test('cuillères pour les huiles, sucres, sauces froides, aussi en marque', () =
   assert.ok(g('Beurre à 80% MG minimum, doux', '1 c. à café'));
   for (const n of ['Sauce bolognaise, Panzani', 'Sauce tomate aux olives, préemballée', 'Sauce au poivre, chaude, préemballée', 'Crème dessert au chocolat, rayon frais', 'Sugar-apples, (sweetsop), raw', 'Mustard greens, raw', 'Skyr nature, Danone', 'Sardine à l’huile'])
     assert.ok(!C.spoony(n), n);
+});
+
+test('aliments très cherchés : skyr, whey, coca, nutella, tacos', () => {
+  assert.equal(first('skyr'), 'Skyr nature'); assert.equal(first('whey'), 'Protéine en poudre (whey)');
+  assert.equal(first('coca'), 'Cola, sucré'); assert.equal(first('coca zero'), 'Cola, sans sucres ajoutés, avec édulcorants');
+  assert.equal(first('nutella'), 'Pâte à tartiner chocolat et noisette'); assert.match(first('tacos'), /^Tacos français/);
+  assert.equal(firstE('skyr'), 'Yogurt, skyr (Icelandic), plain, nonfat'); assert.equal(firstE('nutella'), 'Chocolate-flavored hazelnut spread');
+  assert.equal(firstE('coke'), 'Beverages, carbonated, cola, regular'); assert.equal(firstE('tacos'), 'Taco, beef, hard shell'); assert.equal(firstE('diet coke'), 'Beverages, carbonated, cola, zero sugar (diet)');
+  assert.ok(C.isDrink('Cola, sucré') && !C.isDrink('Protéine en poudre (whey)'));
 });
