@@ -342,18 +342,24 @@ function gymView() {
   const touch = () => { gym.dirty = true; gymKeep(); };
   const redraw = (focus, fresh) => { if (!fresh) read(); touch(); const y = scrollY; render(false); scrollTo(0, y); if (focus) view.querySelector(focus)?.focus(); };
   view.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { read(); const o = gym.ex[b.dataset.as]; if (o.s.length >= 20) return toast(tx('20 séries au maximum.')); o.s.push([NaN, NaN]); redraw(null, true); });
-  view.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { read(); gym.ex[b.dataset.rs].s.pop(); redraw(null, true); });
+  view.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { read(); const o = gym.ex[b.dataset.rs]; o.s.pop(); untick(o, -1); redraw(null, true); });
   view.querySelectorAll('[data-dx]').forEach(b => b.onclick = () => { read(); gym.ex.splice(+b.dataset.dx, 1); redraw(null, true); });
   view.querySelectorAll('[data-xh]').forEach(b => b.onclick = () => { read(); gymKeep(); xh = { n: gym.ex[b.dataset.xh].n.trim() }; render(); });
   view.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { read(); gymKeep(); preciseFrom('gym', +b.dataset.mk, gym.ex[b.dataset.mk]); });
-  view.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { // ✓ : faire l'objectif proposé, ou annuler la série
-    read(); const [j, i] = b.dataset.ok.split('.'), o = gym.ex[j];
-    if (filled(o.s[i])) o.s[i] = [NaN, NaN];
-    else { const p = sug(o, +i); if (!p) return view.querySelector(`[data-r="${j}.${i}"]`).focus(); o.s[i] = [...p]; }
+  // o.tk : séries remplies par ✓ (et pas tapées). Seules celles-là s'annulent d'un second ✓ : une série tapée à la main ne s'efface jamais par ✓.
+  const untick = (o, i) => { if (o.tk) o.tk = o.tk.filter(k => k !== +i && k < o.s.length); };
+  view.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { // ✓ : faire l'objectif proposé, valider ce qui est tapé, ou annuler un ✓
+    read(); const [j, i] = b.dataset.ok.split('.'), o = gym.ex[j], z = o.s[i], m = modeOf(o), p = sug(o, +i), fin = Number.isFinite;
+    if (filled(z) && o.tk?.includes(+i)) { o.s[i] = [NaN, NaN]; untick(o, i); }
+    else if (filled(z)) { // tapé à la main : on garde, on complète seulement ce qui manque
+      o.s[i] = [fin(z[0]) ? z[0] : p ? p[0] : NaN, fin(z[1]) ? z[1] : p ? p[1] : m === 'r' ? NaN : 0];
+      if (!fin(o.s[i][0])) { redraw(null, true); return view.querySelector(`[data-r="${j}.${i}"]`)?.focus(); }
+    }
+    else { if (!p) return view.querySelector(`[data-r="${j}.${i}"]`).focus(); o.s[i] = [...p]; o.tk = [...(o.tk || []), +i]; }
     redraw(null, true);
   });
   view.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { // − / + : part de l'objectif si la case est vide
-    read(); const [j, i, f, dir] = b.dataset.st.split('.').map(Number), o = gym.ex[j], m = modeOf(o), F = FD(m), z = o.s[i], p = sug(o, i);
+    read(); const [j, i, f, dir] = b.dataset.st.split('.').map(Number), o = gym.ex[j], m = modeOf(o), F = FD(m), z = o.s[i], p = sug(o, i); untick(o, i);
     if (f === 0) { const base = Number.isFinite(z[0]) ? z[0] : p ? p[0] : 0; z[0] = Math.max(1, Math.min(F.max, base + dir * F.sa)); if (!Number.isFinite(z[1])) z[1] = p ? p[1] : m === 'r' ? NaN : 0; }
     else { const cur = Number.isFinite(z[1]) ? F.toB(z[1]) : p ? F.toB(p[1]) : 0, v = Math.max(0, Math.round((cur + dir * F.sb) * 10) / 10); z[1] = F.fromB(v); if (!Number.isFinite(z[0]) && p) z[0] = p[0]; }
     redraw(null, true);
@@ -363,7 +369,7 @@ function gymView() {
   view.querySelector('form').oninput = e => { // chaque saisie est gardée ; flèche et ✓ en direct
     read(); touch();
     const i = e.target, id = i.dataset.r || i.dataset.k; if (!id) return;
-    const [j, k] = id.split('.'), o = gym.ex[j], m = modeOf(o), row = i.closest('.set2'), kf = row.querySelector('[data-k]');
+    const [j, k] = id.split('.'), o = gym.ex[j], m = modeOf(o), row = i.closest('.set2'), kf = row.querySelector('[data-k]'); untick(o, k); gymKeep();
     if (i.dataset.r && i.value.trim() && !kf.value.trim()) { const p = sug(o, +k); if (p) { kf.value = showB(p[1], m); read(); gymKeep(); } } // un premier chiffre sans le second : on reprend l'objectif
     const z = o.s[k], b = better(z, o.old?.[k], m), a = row.querySelector('.ar'), t = row.querySelector('.tick');
     a.className = `ar ${b}`; a.textContent = b === 'up' ? '▲' : b === 'down' ? '▼' : '';
