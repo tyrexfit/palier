@@ -64,11 +64,11 @@ function loginView() {
   const err = m => { $('#lerr').textContent = m; };
   const why = e => e.kind === 'offline' ? tx('Pas de connexion internet. Réessaie quand tu as du réseau.') : e.kind === 'rate' ? tx('Trop de demandes d’affilée. Attends une minute et réessaie.') : null;
   view.innerHTML = `<div class="row day" style="margin-bottom:16px"><button id="lb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${code ? tx('Entre ton code') : L.first || L.ask ? tx('Sauvegarde tes progrès') : tx('Sauvegarde automatique')}</h1></div>
-    ${code ? `<p>${tx('Un code à 8 chiffres a été envoyé à {m}. Il peut mettre une minute à arriver : regarde aussi dans les spams.', { m: `<b>${esc(L.email)}</b>` })}</p>`
+    ${code ? `<p>${tx('Un code à 6 chiffres a été envoyé à {m}. Il peut mettre une minute à arriver : regarde aussi dans les spams.', { m: `<b>${esc(L.email)}</b>` })}</p>`
       : L.first ? `${rex('hi')}<p><b>${tx('Ton plan est prêt !')}</b> ${tx('Entre ton e-mail pour sauvegarder tes progrès en ligne : tu les retrouveras même si tu changes de téléphone. Pas de mot de passe, juste un code.')}</p>`
       : `<p>${tx('Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.')}</p>`}
     <form novalidate class="card" style="margin-top:16px"><label for="li" class="small mut">${code ? tx('Code reçu par e-mail') : tx('Ton e-mail')}</label>
-      <div class="field mail${code ? ' code' : ''}">${code ? '<input id="li" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678">'
+      <div class="field mail${code ? ' code' : ''}">${code ? '<input id="li" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">'
         : `<input id="li" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${tx('toi@exemple.fr')}" value="${esc(L.email || '')}">`}</div>
       ${code || localStorage.getItem(CONSENT) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="lok"><span>${tx('J’accepte que mes données, dont mon poids, mes mesures et mes repas, soient gardées en ligne pour ma sauvegarde.')} ${infoLink(tx('En savoir plus'))}</span></label>`}
       <p class="err" id="lerr" role="alert"></p><button class="btn" style="margin-top:12px">${code ? tx('Valider') : tx('Recevoir un code')}</button></form>

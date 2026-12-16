@@ -561,7 +561,7 @@
   "Trop de demandes d’affilée. Attends une minute et réessaie.": "Too many requests in a row. Wait a minute and try again.",
   "Entre ton code": "Enter your code",
   "Sauvegarde tes progrès": "Back up your progress",
-  "Un code à 8 chiffres a été envoyé à {m}. Il peut mettre une minute à arriver : regarde aussi dans les spams.": "We sent an 8-digit code to {m}. It can take a minute to arrive, so check your spam folder too.",
+  "Un code à 6 chiffres a été envoyé à {m}. Il peut mettre une minute à arriver : regarde aussi dans les spams.": "We sent a 6-digit code to {m}. It can take a minute to arrive, so check your spam folder too.",
   "Ton plan est prêt !": "Your plan is ready!",
   "Entre ton e-mail pour sauvegarder tes progrès en ligne : tu les retrouveras même si tu changes de téléphone. Pas de mot de passe, juste un code.": "Enter your email to back up your progress online, so you keep it even if you change phones. No password, just a code.",
   "Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.": "Enter your email and you’ll get a code to sign in, no password needed. Your data will be copied online, so you can get it back on another phone.",
