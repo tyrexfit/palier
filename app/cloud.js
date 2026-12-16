@@ -74,6 +74,8 @@ const Cloud = (() => {
     stepToken: async (fresh = false) => call('/rest/v1/rpc/step_token', { method: 'POST', token: await token(), body: { fresh } }),
     stepStop: async () => call('/rest/v1/rpc/step_stop', { method: 'POST', token: await token(), body: {} }),
     stepsSince: async day => await call(`/rest/v1/palier_steps?select=day,steps&day=gte.${day}`, { token: await token() }) || [],
+    /* Saisie rapide : la fonction « repas » découpe le texte en aliments + grammes (voir supabase/functions/repas). */
+    mealText: async (text, lang) => (await call('/functions/v1/repas', { method: 'POST', token: await token(), body: { text, lang } }))?.items || [],
     stepUrl: tok => `${BASE}/functions/v1/pas?t=${tok}&n=`,
     async deleteAccount() { await call('/rest/v1/rpc/delete_me', { method: 'POST', token: await token(), body: {} }); write(AUTH, null); write(META, null); }
   };

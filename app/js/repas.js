@@ -3,6 +3,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); //
 const STARTERS_EN = ["Egg, whole, cooked, hard-boiled", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", "Rice, white, long-grain, regular, enriched, cooked", "Pasta, cooked, enriched, without added salt", "Cereals, oats, regular and quick, not fortified, dry", "Yogurt, Greek, plain, nonfat", "Bananas, raw", "Fish, tuna, light, canned in water, drained solids"];
 const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Pâtes sèches, standard, cuites, sans sel ajouté", "Flocons d'avoine", "Fromage blanc, nature, 0% MG", "Banane, chair sans peau, crue", "Thon, au naturel, appertisé, égoutté"];
 let index = null, offCtl = null, scanStop = null;
+/* Saisie rapide par IA : prête, mais ouverte seulement avec TyFit Premium (fonction serveur « repas » à déployer). */
+let aiOn = false;
+const foodIndex = () => index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
 const SLOTS = ['Petit-déj', 'Déjeuner', 'Dîner', 'Collations'], TO = ['au petit-déj', 'au déjeuner', 'au dîner', 'aux collations']; // traduits à l'affichage
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */
 const OFF_FIELDS = () => `product_name,product_name_${lang},brands,nutriments,serving_quantity`;
@@ -66,7 +69,7 @@ function foodView() {
   const list = Calc.dayFoods(state.entries[day]);
   // Quantité proposée : celle de la dernière fois, sinon la première portion toute prête, sinon 100 g (250 ml pour une boisson)
   const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (state.recents || []).find(r => r.n === f.n)?.g ?? Calc.portions(f.n)[0]?.[1] ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
-  ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan, recipe: fRecipe })[food.v]();
+  ({ search: fSearch, item: fItem, meal: fMeal, show: fShow, scan: fScan, recipe: fRecipe, write: fWrite })[food.v]();
 
   function fSearch() {
     const meals = rd ? [] : state.meals || [], rec = state.recents || [], recs = rd ? [] : (state.recipes || []).map((r, i) => ({ ...Calc.recipeFood(r), i })).filter(x => x.n);
@@ -85,8 +88,9 @@ function foodView() {
         });
         return;
       }
-      index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
+      foodIndex();
       if (!s) {
+        if (!rd) h += `<button class="aib" id="ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span><b>${tx('Décrire mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('« 3 œufs, 2 tartines, un café au lait »')}</small></span></button>`;
         if (recs.length) h += `<h2>${tx('Mes recettes')}</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="${tx('Modifier la recette {n}', { n: esc(f.n) })}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>${tx('Mes favoris')}</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="${tx('Ajouter {n}', { n: esc(m.n) })}">+</button></div>`; }).join('')}</section>`;
         if (rec.length) h += `<h2>${tx('Récents')}</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="${tx('Ajouter {n}', { n: `${esc(f.n)}, ${qty(f)}` })}">+</button></div>`).join('')}</section>`;
@@ -112,6 +116,7 @@ function foodView() {
       res.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => addMeal(meals[b.dataset.ma]));
       $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: s, g: 100, k: NaN, p: NaN } });
       if ($('#go')) $('#go').onclick = () => brands(s, pick);
+      if ($('#ia')) $('#ia').onclick = () => leave({ v: 'write' });
     };
     q.oninput = () => { offCtl?.abort(); draw(); };
     view.querySelector('form').onsubmit = e => { e.preventDefault(); q.blur(); if (q.value.trim()) $('#go')?.click(); };
@@ -131,6 +136,66 @@ function foodView() {
       box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const f = L[b.dataset.o]; pick({ ...f, serv: f.g }); });
     } catch { if (box.isConnected && (!ctl.signal.aborted || ctl.signal.reason === 'lent')) fail(navigator.onLine ? tx('La base des marques ne répond pas.') : tx('Tu es hors connexion. Les aliments simples restent disponibles.')); }
     finally { clearTimeout(timer); }
+  }
+  /* Saisie rapide : l'IA (fonction serveur « repas ») découpe le texte en aliments + quantités ;
+     chaque aliment est ensuite retrouvé dans la table de l'app (Ciqual / USDA) : les calories ne viennent jamais de l'IA. */
+  function fWrite() {
+    if (!aiOn) {
+      view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card soon"><p class="pbadge">${tx('Bientôt dans TyFit Premium')}</p>
+        <p style="margin:12px 0">${tx('Écris ou dicte ton repas comme tu le dirais à un ami :')}</p><p class="soonq">${tx('« 3 œufs brouillés, 2 tartines beurrées et un café au lait »')}</p>
+        <p style="margin:12px 0 0">${tx('TyFit retrouve chaque aliment et sa quantité. Tu vérifies, et c’est noté en quelques secondes.')}</p></section>
+        <button class="btn" id="wok" style="margin-top:16px">${tx('Compris')}</button>`;
+      $('#fb').onclick = $('#wok').onclick = () => leave({ v: 'search', q: '' });
+      return;
+    }
+    const w = food.w ||= { text: '', items: null }, unitOf = f => f.u || (Calc.isDrink(f.n) ? 'ml' : 'g');
+    view.innerHTML = `${head(tx('Décrire mon repas'))}${Cloud.session() ? `<form novalidate id="wf">
+      <div class="field area"><textarea id="wt" rows="3" maxlength="500" aria-label="${tx('Ce que tu as mangé')}" placeholder="${tx('Ex. : 3 œufs brouillés, 2 tartines de pain complet beurrées, un café au lait')}">${esc(w.text)}</textarea></div>
+      <p class="small mut" style="margin:8px 0 16px">${tx('Écris-le, ou dicte-le avec le micro du clavier. Les quantités aident : « 150 g de riz ».')}</p>
+      <button class="btn" id="wgo">${tx('Analyser')}</button></form><div id="wres" aria-live="polite"></div>`
+      : `<p style="margin-bottom:16px">${tx('La saisie rapide a besoin d’un compte TyFit, pour éviter les abus. Il est gratuit et sauvegarde aussi tes données.')}</p><button class="btn" id="lin">${tx('Créer un compte ou me connecter')}</button>`}`;
+    $('#fb').onclick = () => leave({ v: 'search', q: '' });
+    if ($('#lin')) { $('#lin').onclick = () => { login = { step: 'email' }; render(); }; return; }
+    const ta = $('#wt'), res = $('#wres'), go = $('#wgo');
+    ta.oninput = () => { w.text = ta.value; };
+    const kc = x => Calc.itemTotal({ g: x.g, k: x.hits[x.sel].k, p: x.hits[x.sel].p }).k;
+    const sum = () => { const ok = w.items.filter(x => x.hits.length && x.g > 0); return { n: ok.length, k: ok.reduce((a, x) => a + kc(x), 0) }; };
+    const foot = () => { const t = sum(); $('#wadd').disabled = !t.n; $('#wadd').textContent = t.n ? tx('Ajouter ({n} · {k} kcal)', { n: t.n, k: nf(t.k) }) : tx('Ajouter'); };
+    const draw = () => {
+      if (!w.items) { res.innerHTML = ''; return; }
+      if (!w.items.length) { res.innerHTML = `<p style="margin-top:20px">${tx('Je n’ai pas reconnu d’aliment. Essaie avec des quantités : « 2 œufs, 150 g de riz ».')}</p>`; return; }
+      res.innerHTML = `<h2>${tx('Vérifie avant d’ajouter')}</h2><section class="card list">${w.items.map((x, i) => `<div class="airow"><small class="mut">${lang === 'en' ? `“${esc(x.t)}”` : `« ${esc(x.t)} »`}</small>${x.hits.length ? `
+        <select data-s="${i}" aria-label="${tx('Aliment pour « {t} »', { t: esc(x.t) })}">${x.hits.map((f, j) => `<option value="${j}"${j === x.sel ? ' selected' : ''}>${esc(f.n)}</option>`).join('')}</select>
+        <div class="airow-q"><div class="field"><input data-g="${i}" inputmode="decimal" autocomplete="off" aria-label="${tx('Quantité')}" value="${x.g}"><span>${unitOf(x.hits[x.sel])}</span></div><b data-k="${i}">${nf(kc(x))} kcal</b><button type="button" class="del" data-x="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.t) })}">×</button></div>`
+        : `<div class="airow-q"><span class="small" style="flex:1">${tx('Pas trouvé dans la table : ajoute-le ensuite avec la recherche.')}</span><button type="button" class="del" data-x="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.t) })}">×</button></div>`}</div>`).join('')}</section>
+        <p class="small mut" style="margin:8px 0 16px">${tx('Quantités estimées : corrige-les si tu as pesé.')}</p><button class="btn" id="wadd"></button>`;
+      foot();
+      res.querySelectorAll('[data-s]').forEach(el => el.onchange = () => { const x = w.items[el.dataset.s]; x.sel = +el.value; draw(); });
+      res.querySelectorAll('[data-g]').forEach(el => el.oninput = () => { const x = w.items[el.dataset.g], v = parseFloat(el.value.replace(',', '.')); x.g = Number.isFinite(v) && v > 0 ? Math.min(v, 5000) : 0; res.querySelector(`[data-k="${el.dataset.g}"]`).textContent = `${nf(x.g ? kc(x) : 0)} kcal`; foot(); });
+      res.querySelectorAll('[data-x]').forEach(el => el.onclick = () => { w.items.splice(+el.dataset.x, 1); draw(); });
+      $('#wadd').onclick = () => {
+        const add = w.items.filter(x => x.hits.length && x.g > 0).map(x => { const f = x.hits[x.sel]; return withM({ n: f.n, g: x.g, k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(unitOf(f) === 'ml' ? { u: 'ml' } : {}) }); });
+        if (add.length && putFoods(day, [...list, ...add])) { toast(add.length > 1 ? tx('{n} aliments ajoutés', { n: add.length }) : tx('Ajouté')); leave(null); }
+      };
+    };
+    $('#wf').onsubmit = async e => {
+      e.preventDefault(); const t = ta.value.trim(); if (!t) return ta.focus();
+      ta.blur(); go.disabled = true; go.textContent = tx('Analyse en cours…');
+      try {
+        const [got] = await Promise.all([Cloud.mealText(t, lang), foodsReady() ? null : loadFoods()]);
+        if (!go.isConnected) return;
+        // Mes aliments récents d'abord (ce que je mange vraiment), puis la table
+        const rec = state.recents || [], mine = Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), idx = foodIndex();
+        // Une poudre ou un produit déshydraté ne passe en tête que si le texte le dit (« café au lait » = la boisson, pas la poudre)
+        const DRY = /poudre|déshydrat|lyophilis|powder|dehydrated|dry mix/i, dryLast = (L, q) => DRY.test(q) ? L : [...L.filter(f => !DRY.test(f.n)), ...L.filter(f => DRY.test(f.n))];
+        w.items = got.map(x => { const a = Calc.searchFoods(mine, x.q, 2).map(f => rec.find(r => r.n === f.n)); return { t: x.t, g: x.g, sel: 0, hits: [...a, ...dryLast(Calc.searchFoods(idx, x.q, 8).filter(f => !a.some(m => m.n === f.n)), x.q)].slice(0, 6) }; });
+        draw(); res.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      } catch (err) {
+        if (!go.isConnected) return;
+        res.innerHTML = `<p role="alert" style="margin-top:20px">${err.kind === 'rate' ? tx('Tu as atteint la limite d’analyses pour aujourd’hui. Reviens demain, ou ajoute tes aliments avec la recherche.') : err.kind === 'offline' ? tx('Pas de connexion : réessaie quand tu as du réseau.') : err.kind === 'signedout' || err.kind === 'auth' ? tx('Ta session a expiré : reconnecte-toi dans Profil.') : tx('L’analyse n’a pas marché. Réessaie dans un moment.')}</p>`;
+      } finally { if (go.isConnected) { go.disabled = false; go.textContent = tx('Analyser'); } }
+    };
+    draw(); if (!w.items && !w.text) ta.focus();
   }
   function fScan() {
     view.innerHTML = `${head(tx('Scanner un produit'))}<div class="scan"><video id="sv" playsinline muted aria-label="${tx('Caméra')}"></video><i class="frame" aria-hidden="true"></i></div>

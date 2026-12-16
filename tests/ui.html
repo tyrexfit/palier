@@ -285,6 +285,36 @@ async function scenario(name, fn) {
     await until(() => !store().recipes.length, 'recette supprimée');
   });
 
+  await scenario('Décrire mon repas : l’IA découpe, la table donne les calories', async () => {
+    await open(seed());
+    tab('repas'); click('[data-add="1"]'); await until(() => $('#ia'), 'bouton Décrire mon repas');
+    ok(/Bientôt/.test(text('#ia')), 'annoncé « Bientôt » tant que Premium n’existe pas');
+    let calls = 0; const C0 = win.eval('Cloud'), mt0 = C0.mealText; C0.mealText = async () => { calls++; return []; };
+    click('#ia'); await until(() => $('#wok'), 'écran Premium'); ok(!$('#wt') && /Premium/.test(text('#view')), 'pas de saisie, présentation Premium');
+    click('#wok'); await until(() => $('#ia'), 'retour recherche'); ok(!calls, 'aucun appel à l’IA'); C0.mealText = mt0;
+    win.eval('aiOn = true'); click('#fb'); await until(() => $('.card.sum'), 'Repas'); click('[data-add="1"]'); await until(() => $('#ia'), 'bouton');
+    ok(!/Bientôt/.test(text('#ia')), 'plus de badge une fois ouvert');
+    click('#ia'); await until(() => $('#lin'), 'compte demandé hors connexion'); ok(!$('#wt'), 'pas de saisie sans compte');
+    const C = win.eval('Cloud'), real = { session: C.session, mealText: C.mealText };
+    C.session = () => ({ uid: 'u', rt: 'r' });
+    click('#fb'); await until(() => $('#ia'), 'retour recherche'); click('#ia'); await until(() => $('#wt'), 'zone de texte');
+    C.mealText = async () => { throw Object.assign(new Error('rate'), { kind: 'rate' }); };
+    type('#wt', '3 oeufs'); $('#wf').requestSubmit(); await until(() => /limite/.test(text('#wres')), 'limite du jour expliquée');
+    let asked = '';
+    C.mealText = async (t, l) => { asked = t + '|' + l; return [{ q: 'oeuf dur', g: 150, t: '3 oeufs' }, { q: 'skyr nature', g: 200, t: '200 g de skyr' }, { q: 'zzqx', g: 50, t: 'truc' }]; };
+    type('#wt', '3 oeufs, 200 g de skyr, truc'); $('#wf').requestSubmit(); await until(() => $$('.airow').length === 3, 'trois lignes');
+    ok(asked === '3 oeufs, 200 g de skyr, truc|fr', 'texte et langue envoyés');
+    ok(/oeuf/i.test($('[data-s="0"]').selectedOptions[0].textContent) && /skyr/i.test($('[data-s="1"]').selectedOptions[0].textContent), 'aliments retrouvés dans la table');
+    ok(/Pas trouvé/.test(text('#wres')), 'aliment inconnu signalé');
+    const k0 = text('[data-k="1"]'); type('[data-g="1"]', '100'); ok(text('[data-k="1"]') !== k0, 'kcal recalculées');
+    click('[data-x="2"]'); await until(() => $$('.airow').length === 2, 'ligne retirée');
+    C.session = real.session; C.mealText = real.mealText;
+    click('#wadd'); await until(() => $('.card.sum'), 'retour Repas');
+    const f = store().entries[TODAY].f;
+    ok(f.length === 2 && f.every(x => x.m === 1 && x.k > 0) && f[0].g === 150 && f[1].g === 100, 'ajoutés au déjeuner avec les valeurs de la table');
+    win.eval('aiOn = false');
+  });
+
   await scenario('Vie privée : page lisible, accord demandé avant le compte', async () => {
     await open(null);
     await until(() => $('.infol'), 'lien dans le questionnaire'); click('.infol');
