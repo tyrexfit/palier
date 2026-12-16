@@ -359,6 +359,20 @@ async function scenario(name, fn) {
     click('#wadd'); await until(() => $('.card.sum'), 'retour Repas');
     const f = store().entries[TODAY].f;
     ok(f.length === 4 && f.every(x => x.m === 1 && x.k > 0) && f[0].g === 150 && f[1].g === 100 && f[3].g === 350 && f[3].k === 150 && f[3].c === 18, 'ajoutés au déjeuner : table, et estimation pour le plat inconnu');
+    // Photo du repas : l'image est réduite sur le téléphone, envoyée avec les précisions, puis vérifiée comme le texte
+    C.session = () => ({ uid: 'u', rt: 'r' });
+    let sent = null;
+    C.mealText = async (t, l, img) => { sent = { t, l, img }; return [{ q: 'riz blanc cuit', g: 180, t: 'riz à gauche', k: 130, p: 2.7, c: 28, f: 0.3 }, { q: 'saumon cuit', g: 140, t: 'pavé de saumon', k: 200, p: 22, c: 0, f: 12 }]; };
+    click('[data-add="2"]'); await until(() => $('#iphf'), 'bouton photo');
+    const cv = win.document.createElement('canvas'); cv.width = 3000; cv.height = 2000; cv.getContext('2d').fillRect(0, 0, 3000, 2000);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), dt = new win.DataTransfer();
+    dt.items.add(new win.File([blob], 'assiette.png', { type: 'image/png' })); $('#iphf').files = dt.files; $('#iphf').dispatchEvent(new win.Event('change'));
+    await until(() => $$('.airow').length === 2, 'aliments de la photo');
+    ok(sent && sent.t === '' && sent.l === 'fr' && sent.img.startsWith('/9j/') && sent.img.length < 400000, 'photo réduite en JPEG et envoyée seule');
+    ok($('.wph img') && /^Riz blanc, cuit/.test($('[data-s="0"]').selectedOptions[0].textContent) && /^Saumon, cuit/.test($('[data-s="1"]').selectedOptions[0].textContent), 'aliments retrouvés dans la table');
+    type('#wt', 'avec 200 g de riz'); $('#wf').requestSubmit(); await until(() => sent.t === 'avec 200 g de riz', 'précisions envoyées avec la photo');
+    click('#wpx'); await until(() => !$('.wph') && $('#wpf'), 'photo retirée');
+    C.session = real.session; C.mealText = real.mealText;
     win.eval('aiOn = false');
   });
 

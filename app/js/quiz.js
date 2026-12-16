@@ -20,7 +20,7 @@ function sportStep() {
 const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'], prise: ['Prendre du poids', 'Construire du muscle sans trop de gras'], recomp: ['Recomposition', 'Garder un poids stable, plus de muscle et moins de gras'] };
 const LEVELS = { debutant: ['Débutant', 'Moins d’1 an de pratique régulière'], intermediaire: ['Intermédiaire', '1 à 3 ans'], avance: ['Avancé', 'Plus de 3 ans'], nsp: ['Je ne sais pas', 'On part sur débutant'] };
 const DAILY = { assis: ['Surtout assis', 'Bureau, études, voiture'], debout: ['Souvent debout', 'Vente, service, cours, tu marches pas mal'], physique: ['Métier physique', 'Chantier, manutention, livraison à pied'] };
-const SPORTS = { muscu: 'Musculation', course: 'Course à pied', velo: 'Vélo', natation: 'Natation', foot: 'Foot', collectif: 'Basket, hand, volley', combat: 'Sports de combat', raquette: 'Tennis, padel, badminton', fitness: 'Fitness, cardio, HIIT', autre: 'Autre sport' };
+const SPORTS = { muscu: 'Musculation', course: 'Course à pied', velo: 'Vélo', natation: 'Natation', foot: 'Foot', collectif: 'Basket, hand, volley', combat: 'Sports de combat', raquette: 'Tennis, padel, badminton', fitness: 'Fitness, cardio, HIIT', danse: 'Danse', autre: 'Autre sport' };
 const ACT_DAILY = { faible: 'assis', moyen: 'assis', actif: 'debout', tres: 'physique' }; // anciens profils
 // Les libellés des listes (GOALS, LEVELS…) restent en français dans le code et sont traduits ici.
 const opts = (name, map, title, cls = '') => `<fieldset><legend>${title}</legend><div class="opts ${cls}">${Object.entries(map).map(([v, [a, b]]) =>

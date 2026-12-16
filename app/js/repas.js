@@ -7,6 +7,18 @@ let index = null, offCtl = null, scanStop = null;
 let aiOn = true;
 const foodIndex = () => index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
 const SLOTS = ['Petit-déj', 'Déjeuner', 'Dîner', 'Collations'], TO = ['au petit-déj', 'au déjeuner', 'au dîner', 'aux collations']; // traduits à l'affichage
+/* Photo d'un repas : réduite sur le téléphone (1024 px, JPEG) avant l'envoi, soit 100 à 300 Ko au lieu de plusieurs Mo.
+   Renvoie le JPEG en base64, ou null si le navigateur ne sait pas lire l'image. */
+async function shrinkPhoto(file, max = 1024) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1] || null;
+  } catch { return null; } finally { URL.revokeObjectURL(url); }
+}
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */
 const OFF_FIELDS = () => `product_name,product_name_${lang},brands,nutriments,serving_quantity`;
 function repas() {
@@ -90,7 +102,9 @@ function foodView() {
       }
       foodIndex();
       if (!s) {
-        if (!rd) h += `<button class="aib" id="ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span><b>${tx('Décrire mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('« 3 œufs, 2 tartines, un café au lait »')}</small></span></button>`;
+        if (!rd) h += `<button class="aib" id="ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span><b>${tx('Décrire mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('« 3 œufs, 2 tartines, un café au lait »')}</small></span></button>`
+          + (aiOn && Cloud.session() ? `<label class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}</b><small>${tx('Prends ton assiette, TyFit retrouve les aliments')}</small></span><input type="file" accept="image/*" id="iphf" hidden></label>`
+            : `<button class="aib" id="iph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg><span><b>${tx('Photo de mon repas')}${aiOn ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Prends ton assiette, TyFit retrouve les aliments')}</small></span></button>`);
         if (recs.length) h += `<h2>${tx('Mes recettes')}</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="${tx('Modifier la recette {n}', { n: esc(f.n) })}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>${tx('Mes favoris')}</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="${tx('Ajouter {n}', { n: esc(m.n) })}">+</button></div>`; }).join('')}</section>`;
         if (rec.length) h += `<h2>${tx('Récents')}</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="${tx('Ajouter {n}', { n: `${esc(f.n)}, ${qty(f)}` })}">+</button></div>`).join('')}</section>`;
@@ -117,6 +131,8 @@ function foodView() {
       $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: s, g: 100, k: NaN, p: NaN } });
       if ($('#go')) $('#go').onclick = () => brands(s, pick);
       if ($('#ia')) $('#ia').onclick = () => leave({ v: 'write' });
+      if ($('#iphf')) $('#iphf').onchange = async e => { const f = e.target.files?.[0]; if (!f) return; const img = await shrinkPhoto(f); if (!img) return toast(tx('Je n’arrive pas à lire cette photo. Essaie avec une autre.')); leave({ v: 'write', w: { text: '', items: null, img, go: true } }); };
+      else if ($('#iph')) $('#iph').onclick = () => leave({ v: 'write' });
     };
     q.oninput = () => { offCtl?.abort(); draw(); };
     view.querySelector('form').onsubmit = e => { e.preventDefault(); q.blur(); if (q.value.trim()) $('#go')?.click(); };
@@ -151,20 +167,24 @@ function foodView() {
     }
     const w = food.w ||= { text: '', items: null }, unitOf = f => f.u || (Calc.isDrink(f.n) ? 'ml' : 'g');
     view.innerHTML = `${head(tx('Décrire mon repas'))}${Cloud.session() ? `<form novalidate id="wf">
-      <div class="field area"><textarea id="wt" rows="3" maxlength="500" aria-label="${tx('Ce que tu as mangé')}" placeholder="${tx('Ex. : 3 œufs brouillés, 2 tartines de pain complet beurrées, un café au lait')}">${esc(w.text)}</textarea></div>
-      <p class="small mut" style="margin:8px 0 16px">${tx('Écris-le, ou dicte-le avec le micro du clavier. Les quantités aident : « 150 g de riz ».')}</p>
+      ${w.img ? `<div class="wph"><img src="data:image/jpeg;base64,${w.img}" alt="${tx('Photo de ton repas')}"><button type="button" class="del" id="wpx" aria-label="${tx('Retirer la photo')}">×</button></div>` : ''}
+      <div class="field area"><textarea id="wt" rows="${w.img ? 2 : 3}" maxlength="500" aria-label="${w.img ? tx('Précisions sur la photo') : tx('Ce que tu as mangé')}" placeholder="${w.img ? tx('Précisions si tu veux : « 200 g de riz », « sans sauce »') : tx('Ex. : 3 œufs brouillés, 2 tartines de pain complet beurrées, un café au lait')}">${esc(w.text)}</textarea></div>
+      <p class="small mut" style="margin:8px 0 16px">${w.img ? tx('Les quantités sont estimées sur la photo : tu les vérifies ensuite.') : tx('Écris-le, ou dicte-le avec le micro du clavier. Les quantités aident : « 150 g de riz ».')}</p>
+      ${w.img ? '' : `<label class="btn ghost wpb" style="margin-bottom:12px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg>${tx('Prendre une photo')}<input type="file" accept="image/*" id="wpf" hidden></label>`}
       <button class="btn" id="wgo">${tx('Analyser')}</button></form><div id="wres" aria-live="polite"></div>`
       : `<p style="margin-bottom:16px">${tx('La saisie rapide a besoin d’un compte TyFit, pour éviter les abus. Il est gratuit et sauvegarde aussi tes données.')}</p><button class="btn" id="lin">${tx('Créer un compte ou me connecter')}</button>`}`;
     $('#fb').onclick = () => leave({ v: 'search', q: '' });
     if ($('#lin')) { $('#lin').onclick = () => { login = { step: 'email' }; render(); }; return; }
     const ta = $('#wt'), res = $('#wres'), go = $('#wgo');
     ta.oninput = () => { w.text = ta.value; };
+    if ($('#wpx')) $('#wpx').onclick = () => { delete w.img; w.items = null; fWrite(); };
+    if ($('#wpf')) $('#wpf').onchange = async e => { const f = e.target.files?.[0]; if (!f) return; const img = await shrinkPhoto(f); if (!img) return toast(tx('Je n’arrive pas à lire cette photo. Essaie avec une autre.')); w.img = img; w.items = null; fWrite(); };
     const kc = x => Calc.itemTotal({ g: x.g, k: x.hits[x.sel].k, p: x.hits[x.sel].p }).k;
     const sum = () => { const ok = w.items.filter(x => x.hits.length && x.g > 0); return { n: ok.length, k: ok.reduce((a, x) => a + kc(x), 0) }; };
     const foot = () => { const t = sum(); $('#wadd').disabled = !t.n; $('#wadd').textContent = t.n ? tx('Ajouter ({n} · {k} kcal)', { n: t.n, k: nf(t.k) }) : tx('Ajouter'); };
     const draw = () => {
       if (!w.items) { res.innerHTML = ''; return; }
-      if (!w.items.length) { res.innerHTML = `<p style="margin-top:20px">${tx('Je n’ai pas reconnu d’aliment. Essaie avec des quantités : « 2 œufs, 150 g de riz ».')}</p>`; return; }
+      if (!w.items.length) { res.innerHTML = `<p style="margin-top:20px">${w.img ? tx('Je n’ai pas reconnu d’aliment sur la photo. Essaie de plus près et bien éclairé, ou écris ce que tu as mangé.') : tx('Je n’ai pas reconnu d’aliment. Essaie avec des quantités : « 2 œufs, 150 g de riz ».')}</p>`; return; }
       res.innerHTML = `<h2>${tx('Vérifie avant d’ajouter')}</h2><section class="card list">${w.items.map((x, i) => `<div class="airow"><small class="mut">${lang === 'en' ? `“${esc(x.t)}”` : `« ${esc(x.t)} »`}</small>${x.hits.length ? `
         <select data-s="${i}" aria-label="${tx('Aliment pour « {t} »', { t: esc(x.t) })}">${x.hits.map((f, j) => `<option value="${j}"${j === x.sel ? ' selected' : ''}>${esc(f.n)}</option>`).join('')}</select>
         <div class="airow-q"><div class="field"><input data-g="${i}" inputmode="decimal" autocomplete="off" aria-label="${tx('Quantité')}" value="${x.g}"><span>${unitOf(x.hits[x.sel])}</span></div><b data-k="${i}">${nf(kc(x))} kcal</b><button type="button" class="del" data-x="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.t) })}">×</button></div>`
@@ -180,10 +200,10 @@ function foodView() {
       };
     };
     $('#wf').onsubmit = async e => {
-      e.preventDefault(); const t = ta.value.trim(); if (!t) return ta.focus();
+      e.preventDefault(); const t = ta.value.trim(); if (!t && !w.img) return ta.focus();
       ta.blur(); go.disabled = true; go.textContent = tx('Analyse en cours…');
       try {
-        const [got] = await Promise.all([Cloud.mealText(t, lang), foodsReady() ? null : loadFoods()]);
+        const [got] = await Promise.all([Cloud.mealText(t, lang, w.img), foodsReady() ? null : loadFoods()]);
         if (!go.isConnected) return;
         // Mes aliments récents d'abord (ce que je mange vraiment), puis la table
         const rec = state.recents || [], mine = Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), idx = foodIndex();
@@ -203,7 +223,8 @@ function foodView() {
         res.innerHTML = `<p role="alert" style="margin-top:20px">${err.kind === 'rate' ? tx('Tu as atteint la limite d’analyses pour aujourd’hui. Reviens demain, ou ajoute tes aliments avec la recherche.') : err.kind === 'offline' ? tx('Pas de connexion : réessaie quand tu as du réseau.') : err.kind === 'signedout' || err.kind === 'auth' ? tx('Ta session a expiré : reconnecte-toi dans Profil.') : tx('L’analyse n’a pas marché. Réessaie dans un moment.')}</p>`;
       } finally { if (go.isConnected) { go.disabled = false; go.textContent = tx('Analyser'); } }
     };
-    draw(); if (!w.items && !w.text) ta.focus();
+    draw();
+    if (w.go) { delete w.go; $('#wf').requestSubmit(); } else if (!w.items && !w.text && !w.img) ta.focus();
   }
   function fScan() {
     view.innerHTML = `${head(tx('Scanner un produit'))}<div class="scan"><video id="sv" playsinline muted aria-label="${tx('Caméra')}"></video><i class="frame" aria-hidden="true"></i></div>

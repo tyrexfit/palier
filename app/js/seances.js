@@ -18,7 +18,7 @@ function autoMode(n) {
   const k = Calc.norm(n);
   if (/\b(fente|lunge)/.test(k)) return 'r';
   if (/\b(gainage|plank|planche|chaise|wall sit|hollow|l sit|suspension|dead hang)/.test(k)) return 't';
-  if (/\b(course|courir|footing|jogging|run|running|velo|bike|cycling|spinning|rameur|rower|rowing machine|elliptique|elliptical|corde a sauter|jump rope|natation|swim|tapis|treadmill|escalier|stair|marche|walk|hiit|cardio)/.test(k)) return 'c';
+  if (/\b(course|courir|footing|jogging|run|running|velo|bike|cycling|spinning|rameur|rower|rowing machine|elliptique|elliptical|corde a sauter|jump rope|natation|swim|danse|dance|zumba|tapis|treadmill|escalier|stair|marche|walk|hiit|cardio)/.test(k)) return 'c';
   return 'r';
 }
 const TYPES_EN = ['Push', 'Pull', 'Legs', 'Upper body', 'Lower body', 'Full body', 'Chest and back', 'Arms and shoulders', 'Cardio'];
@@ -127,6 +127,7 @@ Elliptique|Elliptical|c||
 Escaliers|Stair climber|c||
 Corde à sauter|Jump rope|c||
 Natation|Swimming|c||
+Danse|Dance|c||
 HIIT|HIIT|c||`.split('\n').map(l => { const [fr, en, m, p, s] = l.split('|'), mus = v => v ? v.split(',') : []; return { fr, en, m, p: mus(p), s: mus(s) }; });
 /* Muscles d'un exercice : d'abord ce que l'utilisateur a précisé (state.exo), sinon la liste (exos.js). */
 const MUS = () => ({ pec: tx('Pecs'), dos: tx('Dos'), epa: tx('Épaules'), bic: tx('Biceps'), tri: tx('Triceps'), avb: tx('Avant-bras'), qua: tx('Quadriceps'), isc: tx('Ischios'), fes: tx('Fessiers'), mol: tx('Mollets'), abs: tx('Abdos') });

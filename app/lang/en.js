@@ -983,5 +983,17 @@
   "Pour l’instant : {n} jours notés.": "So far: {n} days logged.",
   "Mes stats": "My stats",
   "Mois par mois, dépense réelle, records, export": "Month by month, real energy use, records, export",
-  "{n} (estimation)": "{n} (estimate)"
+  "{n} (estimation)": "{n} (estimate)",
+  "Danse": "Dance",
+  "Photo de mon repas": "Photo of my meal",
+  "Prends ton assiette, TyFit retrouve les aliments": "Snap your plate, TyFit finds the foods",
+  "Je n’arrive pas à lire cette photo. Essaie avec une autre.": "I can’t read this photo. Try another one.",
+  "Photo de ton repas": "Photo of your meal",
+  "Retirer la photo": "Remove the photo",
+  "Précisions sur la photo": "Details about the photo",
+  "Précisions si tu veux : « 200 g de riz », « sans sauce »": "Details if you like: “200 g of rice”, “no sauce”",
+  "Les quantités sont estimées sur la photo : tu les vérifies ensuite.": "Amounts are estimated from the photo: you check them next.",
+  "Prendre une photo": "Take a photo",
+  "Je n’ai pas reconnu d’aliment sur la photo. Essaie de plus près et bien éclairé, ou écris ce que tu as mangé.": "I didn’t recognize any food in the photo. Try closer and in good light, or write what you ate.",
+  "<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur TyFit jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. TyFit ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "<b>Describing or photographing a meal</b>: your text or photo goes through the TyFit server to Anthropic’s Claude AI, which sends back the list of foods. TyFit keeps neither the text nor the photo, and Anthropic doesn’t use them to train its AI."
 };

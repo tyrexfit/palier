@@ -44,7 +44,7 @@ const Calc = (() => {
      plus le sport, en MET (Compendium of Physical Activities, Herrmann et al., 2024). Dépense du sport au-dessus du repos :
      (MET - 1) x kg x heures, répartie sur la semaine. Les anciens profils gardent leur niveau d'activité unique. */
   const DAILY = { assis: 1.4, debout: 1.55, physique: 1.75 };
-  const SPORT_MET = { muscu: 4.5, course: 9, velo: 7, natation: 7, foot: 7, collectif: 6.5, combat: 7.5, raquette: 6.5, fitness: 7, autre: 6 };
+  const SPORT_MET = { muscu: 4.5, course: 9, velo: 7, natation: 7, foot: 7, collectif: 6.5, combat: 7.5, raquette: 6.5, fitness: 7, danse: 5.5, autre: 6 };
   const bmr = (p, w) => 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161);
   function cleanSports(a) {
     if (!Array.isArray(a)) return [];
