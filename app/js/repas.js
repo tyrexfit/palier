@@ -3,8 +3,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); //
 const STARTERS_EN = ["Egg, whole, cooked, hard-boiled", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", "Rice, white, long-grain, regular, enriched, cooked", "Pasta, cooked, enriched, without added salt", "Cereals, oats, regular and quick, not fortified, dry", "Yogurt, Greek, plain, nonfat", "Bananas, raw", "Fish, tuna, light, canned in water, drained solids"];
 const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Pâtes sèches, standard, cuites, sans sel ajouté", "Flocons d'avoine", "Fromage blanc, nature, 0% MG", "Banane, chair sans peau, crue", "Thon, au naturel, appertisé, égoutté"];
 let index = null, offCtl = null, scanStop = null;
-/* Saisie rapide par IA : fermée (« Bientôt ») tant que la fonction serveur « repas » n'est pas déployée ; ensuite = premium. */
-let aiOn = false;
+/* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
+let aiOn = true;
 const foodIndex = () => index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
 const SLOTS = ['Petit-déj', 'Déjeuner', 'Dîner', 'Collations'], TO = ['au petit-déj', 'au déjeuner', 'au dîner', 'aux collations']; // traduits à l'affichage
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */

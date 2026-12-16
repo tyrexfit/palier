@@ -270,3 +270,4 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 
 .prog{padding:0 16px}.prog+.prog{margin-top:10px}.prog>.frow{border:0}.pses{padding:10px 0;border-top:1px solid var(--line)}.pses p{margin-top:4px;line-height:1.6}.prog .btn{margin-bottom:16px}
 #progs{margin-top:12px}
+.mtab td+td,.mtab th+th{padding-left:10px}

@@ -619,6 +619,62 @@ const Calc = (() => {
     if (dir && ws.length >= 3) { const first = mean(ws.slice(0, 3).map(d => en[d].w)), now = avg7(en, t); if (now !== null) c.kg = r1(Math.max(0, (now - first) * dir)); }
     return c;
   }
+  /* ---------- Stats avancées ----------
+     Dépense réelle : calories notées en moyenne sur 28 jours, corrigées de l'évolution du poids
+     (moyennes sur 7 jours, à 21 jours d'écart ; 7 700 kcal par kg). Il faut 20 jours de repas notés. */
+  function realTdee(state, t) {
+    const end = addDays(t, -1), en = state.entries, k = values(en, end, 'k', 28).filter(v => v > 0);
+    const a = avg7(en, end, 4), b = avg7(en, addDays(end, -21), 4);
+    if (k.length < 20 || a === null || b === null) return { n: k.length, ok: false, wOk: a !== null && b !== null };
+    const intake = mean(k), perWeek = (a - b) / 3;
+    return { ok: true, n: k.length, intake: round(intake, 10), perWeek, kcal: round(intake - (a - b) * KCAL_PER_KG / 21, 10) };
+  }
+  const volOf = e => daySessions(e).reduce((a, g) => a + g.x.filter(o => !o.m).reduce((b, o) => b + o.s.reduce((c, [r, k]) => c + r * k, 0), 0), 0);
+  /* Mois par mois (les `n` derniers mois ayant des données, du plus récent au plus ancien). */
+  function months(state, t, n = 6) {
+    const en = state.entries, by = {};
+    for (const d of Object.keys(en).filter(d => d <= t)) {
+      const m = d.slice(0, 7), e = en[d], o = by[m] ||= { m, w: [], k: [], p: [], s: [], ses: 0, vol: 0 };
+      if (Number.isFinite(e.w)) o.w.push(e.w);
+      if (e.k > 0) o.k.push(e.k);
+      if (e.k > 0 && Number.isFinite(e.p)) o.p.push(e.p);
+      if (e.s > 0) o.s.push(e.s);
+      o.ses += daySessions(e).length; o.vol += volOf(e);
+    }
+    const L = Object.values(by).filter(o => o.w.length || o.k.length || o.s.length || o.ses).sort((x, y) => x.m < y.m ? 1 : -1).slice(0, n + 1);
+    return L.slice(0, n).map((o, i) => ({ m: o.m, w: mean(o.w), nW: o.w.length, k: mean(o.k), nK: o.k.length, p: mean(o.p), s: mean(o.s), ses: o.ses, vol: Math.round(o.vol),
+      dw: L[i + 1]?.w.length && o.w.length ? mean(o.w) - mean(L[i + 1].w) : null }));
+  }
+  /* Régularité sur les 30 derniers jours, aujourd'hui compris. */
+  function regularity(state, t) {
+    const L = Array.from({ length: 30 }, (_, i) => state.entries[addDays(t, -i)] || {});
+    return { w: L.filter(e => Number.isFinite(e.w)).length, k: L.filter(e => e.k > 0).length, ses: L.reduce((a, e) => a + daySessions(e).length, 0),
+      s: mean(L.filter(e => e.s > 0).map(e => e.s)) };
+  }
+  /* Meilleure série de chaque exercice en répétitions avec charge (force estimée), les plus pratiqués d'abord. */
+  function records(state, t, n = 8) {
+    const R = {};
+    for (const d of Object.keys(state.entries).filter(d => d <= t).sort())
+      for (const g of daySessions(state.entries[d])) for (const o of g.x.filter(o => !o.m)) {
+        const r = R[norm(o.n)] ||= { n: o.n, times: 0, best: null, d: null }; r.times++;
+        for (const st of o.s) if (st[1] > 0 && st[0] > 0 && (!r.best || e1rm(st) > e1rm(r.best) + 1e-9)) { r.best = st; r.d = d; }
+      }
+    return Object.values(R).filter(r => r.best).sort((a, b) => b.times - a.times || (a.n < b.n ? -1 : 1)).slice(0, n)
+      .map(r => ({ n: r.n, r: r.best[0], k: r.best[1], d: r.d, e: Math.round(e1rm(r.best)) }));
+  }
+  /* Tableur : une ligne par jour noté. o = { sep, dec, head, w(kg), l(cm) } ; les nombres suivent le séparateur décimal choisi. */
+  function csv(state, t, o) {
+    const en = state.entries, q = v => /[";\n,]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    const num = (v, d = 1) => v == null || !Number.isFinite(v) ? '' : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', o.dec);
+    const rows = Object.keys(en).filter(d => d <= t && isDate(d)).sort().map(d => {
+      const e = en[d], F = e.f?.length ? foodTotal(e.f) : null, S = daySessions(e), vol = volOf(e);
+      return [d, num(Number.isFinite(e.w) ? o.w(e.w) : null), num(e.k > 0 ? e.k : null, 0), num(Number.isFinite(e.p) && e.k > 0 ? e.p : null, 0),
+        num(F && !F.nc ? F.c : null, 0), num(F && !F.nc ? F.f : null, 0), num(e.s > 0 ? e.s : null, 0),
+        num(Number.isFinite(e.t) ? o.l(e.t) : null), num(Number.isFinite(e.c) ? o.l(e.c) : null), num(Number.isFinite(e.h) ? o.l(e.h) : null),
+        q(S.map(g => g.t).filter(Boolean).join(' + ')), num(S.reduce((a, g) => a + g.x.reduce((b, x) => b + x.s.length, 0), 0) || null, 0), num(vol ? o.w(vol) : null, 0)];
+    }).filter(r => r.slice(1).some(Boolean));
+    return '﻿' + [o.head.map(q), ...rows].map(r => r.join(o.sep)).join('\r\n') + '\r\n';
+  }
   function badges(state, t) {
     const c = counts(state, t), dir = state.profile.goal !== 'recomp';
     return BADGES.filter(b => dir || b.k !== 'kg').map(b => ({ ...b, n: Math.min(c[b.k], b.of), ok: c[b.k] >= b.of }));
@@ -666,6 +722,6 @@ const Calc = (() => {
     };
   }
 
-  return { e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

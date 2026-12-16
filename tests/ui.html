@@ -136,6 +136,26 @@ async function scenario(name, fn) {
     ok(win.eval('state.entries')[T].x[1].s[0][0] === 15 && win.eval('state.entries')[T].x2[0].x[0].s[0][0] === 12, 'la bonne séance modifiée : ' + JSON.stringify(win.eval('state.entries')[T]));
   });
 
+  await scenario('Mes stats : Bientôt, dépense réelle, records et export tableur', async () => {
+    const d = seed();
+    for (let i = 1; i <= 28; i++) d.entries[ago(i)] = { ...(d.entries[ago(i)] || {}), w: 90 + 0.5 * i / 7, k: 2000, p: 150, s: 9000 };
+    delete d.entries[ago(1)].f; d.entries[ago(3)].x = [{ n: 'Squat', s: [[5, 100], [5, 100]] }]; d.entries[ago(3)].xt = 'Jambes';
+    await open(d); win.eval('premium = false'); tab('jour'); tab('profil'); await until(() => $('#pst'), 'ligne Mes stats');
+    ok(/Bientôt/.test(text('#pst')), 'annoncé Bientôt'); click('#pst'); await until(() => /Bientôt dans TyFit Premium/.test(text('#view')), 'aperçu');
+    ok(!$('#csv'), 'pas d’export sans Premium');
+    win.eval('premium = true'); tab('jour'); tab('profil'); await until(() => $('#pst'), 'ligne'); ok(!/Bientôt/.test(text('#pst')), 'plus de badge');
+    click('#pst'); await until(() => $('#csv'), 'page Mes stats');
+    const v = text('#view');
+    ok(/Ta dépense réelle\s*2\s?550 kcal par jour/.test(v), 'dépense réelle 2 550 : ' + v.slice(0, 160));
+    ok(/Squat.*5 × 100 kg/.test(v) && /28 \/ 30/.test(v), 'record et régularité');
+    ok($$('tbody tr').length >= 1, 'tableau mois par mois');
+    win.eval('giveFile = async f => (window.__f = f, true)'); click('#csv'); await until(() => win.__f, 'fichier');
+    const csv = await win.__f.text(), L = csv.trim().split('\r\n');
+    ok(win.__f.name === `tyfit-${TODAY}.csv` && L[0].startsWith('Date;Poids (kg);Calories;Protéines (g)'), 'en-tête : ' + L[0]);
+    ok(L.length === 29 && L.some(l => l.startsWith(ago(3)) && /;Jambes;2;1000$/.test(l)), 'lignes et séance : ' + L.find(l => l.startsWith(ago(3))));
+    click('#pb'); await until(() => $('#pst'), 'retour au Profil');
+  });
+
   await scenario('Programmes tout prêts : Bientôt, puis ajout et double progression', async () => {
     await open(seed()); win.eval('premium = false'); tab('repas'); tab('seances'); await until(() => $('#progs'), 'bouton Programmes');
     ok(/Bientôt/.test(text('#progs')), 'annoncé Bientôt');
@@ -310,7 +330,7 @@ async function scenario(name, fn) {
   });
 
   await scenario('Décrire mon repas : l’IA découpe, la table donne les calories', async () => {
-    await open(seed());
+    await open(seed()); win.eval('aiOn = false');
     tab('repas'); click('[data-add="1"]'); await until(() => $('#ia'), 'bouton Décrire mon repas');
     ok(/Bientôt/.test(text('#ia')), 'annoncé « Bientôt » tant que Premium n’existe pas');
     let calls = 0; const C0 = win.eval('Cloud'), mt0 = C0.mealText; C0.mealText = async () => { calls++; return []; };

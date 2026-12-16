@@ -16,12 +16,13 @@ function profil() {
   if (pview === 'trophees') return trophees();
   if (pview === 'bilan') { bilan(); return asSub(tx('Bilan de la semaine')); }
   if (pview === 'conseils') { conseils(); return asSub(tx('Conseils')); }
+  if (pview === 'stats') { stats(); return asSub(tx('Mes stats')); }
   const p = state.profile, pl = state.plan, s = Cloud.session();
   const B = Calc.badges(state, today()), won = B.filter(b => b.ok), wk = Calc.weekly(state, today());
   const saveTxt = s ? tx('Sauvegarde en ligne activée') : state.backupAt ? tx('Pas de sauvegarde en ligne, dernière copie le {d}', { d: dt(state.backupAt) }) : tx('Pas de sauvegarde en ligne');
   view.innerHTML = `<h1>${tx(GOALS[p.goal][0])}</h1><p class="mut">${p.goal === 'recomp' ? tx('Poids stable') : tx('{w}, à {r} par semaine', { w: wt(p.target), r: `${nf(toW(p.pace), 2)} ${wU()}` })}</p>
     <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}</dt><dd>${nf(pl.kcal)} kcal</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}</dt><dd>${pl.c} g</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl></section>
-    <section class="card list" style="margin-top:12px"><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button></section>
+    <section class="card list" style="margin-top:12px"><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">${tx('Modifier mon objectif')}</button>
     <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
     <h2>${tx('Trophées')}</h2><section class="card list"><button class="frow" id="ptro"><span>${tx('{a} sur {b} débloqués', { a: won.length, b: B.length })}<small class="medals">${won.length ? won.slice(-8).map(b => b.icon).join(' ') : tx('Pèse-toi, note tes repas, marche : ils arrivent vite.')}</small></span><b aria-hidden="true">›</b></button></section>
@@ -37,6 +38,7 @@ function profil() {
   $('#pacc').onclick = () => { pview = 'compte'; render(); };
   $('#ptro').onclick = () => { pview = 'trophees'; render(); };
   $('#pbil').onclick = () => { pview = 'bilan'; render(); };
+  $('#pst').onclick = () => { pview = 'stats'; render(); };
   $('#pcon').onclick = () => { pview = 'conseils'; render(); };
   $('#pinf').onclick = () => { info = true; render(); };
 }

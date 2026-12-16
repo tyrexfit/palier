@@ -402,3 +402,31 @@ test('aliments très cherchés : skyr, whey, coca, nutella, tacos', () => {
   assert.equal(firstE('coke'), 'Beverages, carbonated, cola, regular'); assert.equal(firstE('tacos'), 'Taco, beef, hard shell'); assert.equal(firstE('diet coke'), 'Beverages, carbonated, cola, zero sugar (diet)');
   assert.ok(C.isDrink('Cola, sucré') && !C.isDrink('Protéine en poudre (whey)'));
 });
+
+test('stats : dépense réelle, mois, régularité, records, tableur', () => {
+  // 28 jours à 2 000 kcal en perdant 0,5 kg par semaine : dépense ≈ 2 000 + 0,5 × 7 700 / 7 = 2 550
+  const entries = {};
+  for (let i = 1; i <= 28; i++) entries[C.addDays(T, -i)] = { w: 90 + 0.5 * i / 7, k: 2000, p: 150, s: 9000 };
+  const st = { profile: P, plan: C.computePlan(P, 90), entries };
+  const R = C.realTdee(st, T);
+  assert.ok(R.ok && R.kcal === 2550 && Math.abs(R.perWeek + 0.5) < 1e-9, JSON.stringify(R));
+  // Pas assez de repas notés : pas de chiffre
+  for (let i = 1; i <= 10; i++) delete entries[C.addDays(T, -i)].k;
+  assert.equal(C.realTdee(st, T).ok, false); assert.equal(C.realTdee(st, T).n, 18);
+  // Séances : records et volume
+  entries[C.addDays(T, -3)].x = [{ n: 'Squat', s: [[5, 100], [5, 100]] }, { n: 'Gainage', m: 't', s: [[60, 0]] }];
+  entries[C.addDays(T, -10)].x = [{ n: 'Squat', s: [[8, 90]] }, { n: 'Tractions', s: [[10, 0]] }];
+  entries[C.addDays(T, -10)].xt = 'Jambes';
+  const rec = C.records(st, T);
+  assert.deepEqual(rec.map(r => [r.n, r.r, r.k]), [['Squat', 5, 100]]); // 5 × 100 (≈ 117) bat 8 × 90 (≈ 114) ; poids du corps ignoré
+  const M = C.months(st, T), G = C.regularity(st, T);
+  assert.equal(M.reduce((a, m) => a + m.ses, 0), 2); assert.equal(M.reduce((a, m) => a + m.vol, 0), 1000 + 720 + 0);
+  assert.equal(G.w, 28); assert.equal(G.k, 18); assert.equal(G.ses, 2);
+  // Tableur à la française : point-virgule, virgule décimale, une ligne par jour noté
+  entries[C.addDays(T, -2)].f = [{ n: 'Riz', g: 200, k: 130, p: 2.7, c: 28, f: 0.3 }];
+  const out = C.csv(st, T, { sep: ';', dec: ',', head: ['Date', 'Poids'], w: k => k, l: c => c }), L = out.trim().split('\r\n');
+  assert.ok(out.startsWith('﻿Date;Poids')); assert.equal(L.length, 29);
+  const d10 = L.find(l => l.startsWith(C.addDays(T, -10))).split(';');
+  assert.equal(d10[1], '90,7'); assert.equal(d10[10], 'Jambes'); assert.equal(d10[11], '2'); assert.equal(d10[12], '720');
+  const d2 = L.find(l => l.startsWith(C.addDays(T, -2))).split(';'); assert.equal(d2[4], '56'); assert.equal(d2[5], '1');
+});

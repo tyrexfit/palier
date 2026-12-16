@@ -111,14 +111,18 @@ function loginView() {
   }
 }
 
+/* Partage le fichier sur téléphone, le télécharge sinon. Faux si annulé ou en échec. */
+async function giveFile(file) {
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast(tx('Le partage a échoué, réessaie.')); return false; }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+  return true;
+}
 async function backup() {
   const data = { ...state, backupAt: today() }, name = `palier-${today()}.json`;
-  const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' });
-  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; return toast(tx('Le partage a échoué, réessaie.')); }
-  } else {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-  }
+  if (!await giveFile(new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' }))) return;
   state.backupAt = today(); if (save()) { toast(tx('Sauvegarde créée')); if (tab === 'profil') render(false); }
 }
 function restore() {
