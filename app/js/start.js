@@ -22,5 +22,6 @@ noelApply();
 langLoad().then(() => { // la langue d'abord, pour que le premier écran soit dans la bonne langue
   tStatic();
   load(); gymRestore(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
+  if (state && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
   setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
 });

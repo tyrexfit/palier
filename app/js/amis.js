@@ -3,10 +3,12 @@
 const FON = 'palier.amis', FSENT = 'palier.amis.envoi', INV = 'palier.invite';
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => ALPHA[b % 32]).join('');
+/* Ce que voient mes amis : les scores, plus mon dino et si je suis VIP (Premium). */
+const shared = () => ({ ...Calc.friendStats(state, today()), dino: myDino(), vip: !!premium });
 const inviteUrl = code => `${location.origin}${location.pathname}#ami=${code}`;
 async function pushStats(force) { // envoyé seulement quand ça change
   if (!localStorage.getItem(FON) || !Cloud.session() || !state) return;
-  const st = Calc.friendStats(state, today()), j = JSON.stringify(st);
+  const st = shared(), j = JSON.stringify(st);
   if (!force && localStorage.getItem(FSENT) === j) return;
   await Cloud.friendStats(st); localStorage.setItem(FSENT, j);
 }
@@ -41,11 +43,11 @@ async function amis() {
   const left = 6 - ((new Date().getDay() + 6) % 7);
   view.innerHTML = `${head}<div class="seg" style="margin-top:0" role="group" aria-label="${tx('Période')}">${[['semaine', 'Cette semaine'], ['jour', 'Aujourd’hui']].map(([v, l]) => `<button data-fw="${v}" aria-pressed="${fwhen === v}">${tx(l)}</button>`).join('')}</div>
     <p class="mut small" style="margin-bottom:12px">${fwhen === 'jour' ? tx('Les pas notés aujourd’hui.') : `${tx('Du lundi au dimanche.')} ${left ? txn(left, 'Fin du défi dans {n} jour.', 'Fin du défi dans {n} jours.') : tx('Dernier jour du défi !')}`}</p>
-    <section class="card list rank">${rows.map((x, i) => `<${x.you ? 'div' : `button data-fr="${x.r.user_id}"`} class="frow${x.you ? ' you' : ''}"><span class="pos" aria-hidden="true">${medal(i)}</span><span class="who">${esc(x.r.name)}${x.you ? ` <small>${tx('toi')}</small>` : ''}<i class="meter"><i style="width:${x.v / max * 100}%"></i></i></span><b>${nf(x.v)}<small> ${tx('pas')}</small></b></${x.you ? 'div' : 'button'}>`).join('')}</section>
+    <section class="card list rank">${rows.map((x, i) => `<${x.you ? 'div' : `button data-fr="${x.r.user_id}"`} class="frow${x.you ? ' you' : ''}"><span class="pos" aria-hidden="true">${medal(i)}</span>${x.you ? dinoAvatar(myDino(), premium) : dinoAvatar(x.r.stats?.dino, x.r.stats?.vip === true)}<span class="who">${esc(x.r.name)}${x.you ? ` <small>${tx('toi')}</small>` : ''}<i class="meter"><i style="width:${x.v / max * 100}%"></i></i></span><b>${nf(x.v)}<small> ${tx('pas')}</small></b></${x.you ? 'div' : 'button'}>`).join('')}</section>
     ${rows.length < 2 ? `<p class="mut small" style="margin-top:12px">${tx('Pour l’instant tu es seul : invite tes potes avec ton lien ci-dessous.')}</p>` : `<p class="mut small" style="margin-top:8px">${tx('Touche un ami pour le retirer. Tes pas se notent sur l’écran Jour.')}</p>`}
     <h2>${tx('Inviter un ami')}</h2><section class="card"><p class="small mut">${tx('Ton code d’ami')}</p><p class="code">${me.code}</p><button class="btn" id="fshare" style="margin-top:12px">${tx('Envoyer mon lien')}</button></section>
     <form novalidate id="fadd"><div class="q"><label for="fc">${tx('Ajouter avec le code d’un ami')}</label><div class="field"><input id="fc" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="ABCD2345" spellcheck="false"></div></div><p class="err" id="fe" role="alert"></p><button class="btn ghost">${tx('Ajouter')}</button></form>
-    <h2>${tx('Ce que voient tes amis')}</h2><p class="small mut">${tx('Ton prénom, tes pas, ton nombre de séances de la semaine et de badges. Jamais ton poids ni tes repas.')}</p>
+    <h2>${tx('Ce que voient tes amis')}</h2><p class="small mut">${tx('Ton prénom, ton dino, tes pas, ton nombre de séances de la semaine et de badges. Jamais ton poids ni tes repas.')}</p>
     <button class="btn link" id="fname" style="background:none;margin-top:8px">${tx('Changer mon prénom ({n})', { n: esc(me.name) })}</button><button class="btn link danger" id="fleave" style="background:none">${tx('Ne plus partager')}</button>`;
   $('#fb').onclick = back;
   view.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { fwhen = b.dataset.fw; render(false); });
@@ -71,7 +73,7 @@ async function addCode(c) {
 function amisStart(head, back) {
   view.innerHTML = `${head}${rex('hi')}<p>${tx('Lance un défi de pas avec tes potes : un classement de la semaine, du lundi au dimanche, et un du jour.')}</p>
     <form novalidate><div class="q"><label for="fn">${tx('Ton prénom, tel que tes amis le verront')}</label><div class="field"><input id="fn" autocomplete="given-name" maxlength="24" placeholder="${tx('Prénom ou surnom')}"></div></div><p class="err" id="fe" role="alert"></p>
-    <p class="small mut" style="margin-top:12px">${tx('Tes amis verront ton prénom, tes pas, ton nombre de séances de la semaine et de badges. Jamais ton poids ni tes repas. Tu peux arrêter quand tu veux.')}</p>
+    <p class="small mut" style="margin-top:12px">${tx('Tes amis verront ton prénom, ton dino, tes pas, ton nombre de séances de la semaine et de badges. Jamais ton poids ni tes repas. Tu peux arrêter quand tu veux.')}</p>
     <div class="foot"><button class="btn">${tx('Activer le défi')}</button></div></form>`;
   $('#fb').onclick = back;
   view.querySelector('form').onsubmit = async e => {
@@ -79,7 +81,7 @@ function amisStart(head, back) {
     if (n.length < 2) { $('#fe').textContent = tx('Entre au moins 2 caractères.'); return $('#fn').focus(); }
     const btn = view.querySelector('form .btn'); btn.disabled = true;
     try {
-      for (let i = 0; i < 4; i++) if (await Cloud.friendCreate(n, newCode(), Calc.friendStats(state, today()))) { localStorage.setItem(FON, '1'); localStorage.removeItem(FSENT); toast(tx('Défi activé')); return render(false); }
+      for (let i = 0; i < 4; i++) if (await Cloud.friendCreate(n, newCode(), shared())) { localStorage.setItem(FON, '1'); localStorage.removeItem(FSENT); toast(tx('Défi activé')); return render(false); }
       throw new Error('code');
     } catch (er) { btn.disabled = false; $('#fe').textContent = er.kind === 'offline' ? tx('Pas de connexion internet.') : tx('Activation impossible pour l’instant. Réessaie.'); }
   };

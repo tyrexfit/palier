@@ -240,13 +240,42 @@ async function scenario(name, fn) {
     tab('jour'); tab('profil'); await until(() => $('#edit'), 'onglet Profil remis à zéro');
   });
 
+  await scenario('Mon dino : couleurs, accessoires, Premium et amis avec VIP', async () => {
+    await open(seed()); win.eval('premium = false'); tab('jour'); tab('profil'); await until(() => $('#pdin .rex'), 'ligne Mon dino');
+    click('#pdin'); await until(() => $('.dstage .rex'), 'aperçu');
+    ok($$('[data-ds=c]').length === 12 && $$('[data-ds=c] .crown').length === 9 && $$('[data-ds=m]').length === 9 && $$('[data-ds=h] .rex').length === 8 && $$('[data-ds=h] .none').length === 1 && !$('[data-ds=h] .rex [fill="#2f9e63"]'), 'couleurs 3 + 9 couronnes, vignettes, objets dans les mains');
+    click('[data-ds=m][data-dv=pomme]'); await W(30); ok(store().dino?.m === 'pomme', 'pomme gratuite');
+    click('[data-ds=c][data-dv=rose]'); await W(30);
+    ok(store().dino.c === 'vert' && /Premium/.test(text('#toast')), 'rose refusé sans Premium');
+    click('[data-ds=c][data-dv=bleu]'); await W(30);
+    ok(store().dino.c === 'bleu' && $('.dstage .rex [fill="#3b82c4"]'), 'bleu gratuit, dessiné en bleu');
+    win.eval('premium = true'); click('[data-ds=h][data-dv=couronne]'); await W(30); click('[data-ds=y][data-dv=soleil]'); await W(30);
+    ok(store().dino.h === 'couronne' && store().dino.y === 'soleil' && $('[data-ds=h][data-dv=couronne]').getAttribute('aria-pressed') === 'true', 'accessoires Premium choisis');
+    ok($('.dstage .rex .eye') && $('.dstage .rex .dz'), 'parties animées présentes');
+    win.dinoReact('eat'); ok($('#dreact.in .rex.act .dh') && $('#dreact .fx').innerHTML.includes('r="3"') && $('#dreact .rex').innerHTML.includes('#e5484d'), 'réaction repas : le dino arrive avec une pomme');
+    await until(() => $('#dreact .rex.eat.go'), 'le dino mange une fois arrivé');
+    win.dinoReact('joy'); ok($('#dreact.in .fx').innerHTML.includes('M28 22') && !$('#dreact .rex.eat'), 'réaction poids : étoiles de joie');
+    win.eval('premium = false'); click('#db'); await until(() => $('#pdin'), 'retour'); click('#pdin'); await until(() => $('.dstage .rex'), 'aperçu');
+    ok($('[data-ds=h][data-dv=bandeau]').getAttribute('aria-pressed') === 'true' && store().dino.h === 'couronne', 'sans Premium : couronne gardée mais pas affichée');
+    // Amis : chacun voit le dino des autres, contour VIP pour les Premium ; un dino reçu bizarre ne casse rien
+    win.eval(`premium = true; Cloud.session = () => ({ uid: 'u', rt: 'r' }); Cloud.friendStats = async s => { window.__sent = s; };
+      Cloud.friends = async () => [{ user_id: 'u', name: 'Moi', code: 'ABCD2345', stats: {} },
+        { user_id: 'a', name: 'Léa', code: 'ABCD2346', stats: { dino: { c: 'violet', h: 'cowboy' }, vip: true } },
+        { user_id: 'b', name: 'Sam', code: 'ABCD2347', stats: { dino: { c: '"><script>', h: 'couronne' }, vip: false } }];`);
+    localStorage.setItem('palier.amis', '1'); tab('jour'); tab('profil'); click('#fopen'); await until(() => $$('.rank .dav').length === 3, 'trois dinos');
+    const row = n => $$('.rank .frow').find(r => r.textContent.includes(n));
+    ok(row('Léa').querySelector('.dav.vip') && row('Léa').querySelector('[fill="#7d5bc9"]') && /VIP/.test(row('Léa').textContent), 'Léa : violette avec contour VIP');
+    ok(!row('Sam').querySelector('.dav.vip') && row('Sam').querySelector('[fill="#2f9e63"]') && !row('Sam').querySelector('[fill="#f5c542"][stroke="#c99a1c"] ~ circle[fill="#e5484d"]') && !doc.querySelector('.rank script'), 'Sam : vert de base, pas de couronne sans Premium');
+    ok(row('Moi').querySelector('.dav.vip') && win.__sent?.dino?.h === 'couronne' && win.__sent.vip === true, 'mon dino et VIP envoyés à mes amis');
+  });
+
   await scenario('Thème de Noël : Toujours puis Jamais', async () => {
     await open(seed());
     tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel]'), 'réglage');
     click('[data-noel=oui]'); await W(30);
     ok(doc.documentElement.classList.contains('noel'), 'classe noel');
-    tab('profil'); await until(() => $('#pbil'), 'profil'); click('#pbil'); await until(() => $('.verdict img'), 'Ty');
-    ok(/noel/.test($('.verdict img').getAttribute('src')), 'Ty en bonnet');
+    tab('profil'); await until(() => $('#pbil'), 'profil'); click('#pbil'); await until(() => $('.verdict .rex'), 'Ty');
+    ok($('.verdict .rex').classList.contains('xmas'), 'Ty en bonnet');
     tab('profil'); await until(() => $('#preg'), 'profil'); click('#preg'); await until(() => $('[data-noel=non]'), 'réglage');
     click('[data-noel=non]'); await W(30);
     ok(!doc.documentElement.classList.contains('noel'), 'plus de classe noel');

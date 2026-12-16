@@ -449,7 +449,7 @@ function gymView() {
     if (err) { $('#xe').textContent = err[1]; return (view.querySelector(err[0]) || $('#gadd')).focus(); }
     const x = Calc.cleanEx(keep.map(o => ({ n: o.n, m: o.m, s: o.s }))), n = gym.t.trim().replace(/\s+/g, ' ').slice(0, 40), mine = gym.d === today();
     const shape = gym.ex.filter(o => o.n.trim()).map(o => ({ n: o.n.trim(), k: Math.min(20, o.s.length), m: o.m }));
-    if (store({ t: n, x })) { toast(tx('Séance enregistrée')); back(); if (n && mine) offerTpl(n, shape); }
+    if (store({ t: n, x })) { toast(tx('Séance enregistrée')); dinoReact(/dans|danc/i.test(n || '') ? 'dance' : 'lift'); back(); if (n && mine) offerTpl(n, shape); }
   };
   if ($('#gdel')) $('#gdel').onclick = () => ask(tx('Supprimer cette séance ?'), tx('Supprimer'), () => { if (store(null)) { toast(tx('Séance supprimée')); back(); } });
 }

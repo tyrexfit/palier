@@ -64,8 +64,6 @@ function noelApply() {
   noel = v === 'oui' || (v === 'auto' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)));
   document.documentElement.classList.toggle('noel', noel);
 }
-const rexSrc = (dodo = false) => `${dodo ? 'rex-dodo' : 'rex'}${noel ? '-noel' : ''}.svg`;
-const rex = (cls = '', dodo = false) => `<img class="rex ${cls}" src="${rexSrc(dodo)}" alt="" width="200" height="200">`;
 const num1 = n => nf(n, n % 1 ? 1 : 0);
 let tt;
 function toast(m, ms = 2400) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }

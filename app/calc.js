@@ -553,6 +553,7 @@ const Calc = (() => {
       recipes: uniq([...a.recipes, ...b.recipes], x => x.n.toLowerCase(), 50),
       ...(a.exo || b.exo ? { exo: uniq([...a.exo || [], ...b.exo || []], x => norm(x.n), 200) } : {}),
       ...(a.tpl || b.tpl ? { tpl: uniq([...a.tpl || [], ...b.tpl || []], x => x.n.toLowerCase(), 30) } : {}),
+      ...(a.dino || b.dino ? { dino: a.dino || b.dino } : {}),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
 
@@ -724,6 +725,18 @@ const Calc = (() => {
     return { wk, day: t, today: en[t]?.s || 0, steps: L.reduce((a, e) => a + (e.s || 0), 0), sessions: L.reduce((a, e) => a + daySessions(e).length, 0), prot: L.filter(e => e.p >= state.plan.p).length,
       weigh: L.filter(e => Number.isFinite(e.w)).length, streak: c.streakNow, nb: badges(state, t).filter(b => b.ok).length };
   }
+  /* Mon dino : seules ces clés existent (le dessin vient de tables, jamais de texte reçu). */
+  const DINO = { c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige'],
+    h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole'], y: ['', 'soleil', 'rondes', 'coeur'], k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture'],
+    m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or'] };
+  const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'] };
+  const DINO_DEF = { c: 'vert', h: 'bandeau', y: '', k: '', m: 'haltere' };
+  function cleanDino(d, vip = true) { // sans Premium, un choix Premium redevient celui de base
+    if (!d || typeof d !== 'object') return null;
+    const o = {};
+    for (const s in DINO) if (DINO[s].includes(d[s])) o[s] = vip || DINO_FREE[s].includes(d[s]) ? d[s] : DINO_DEF[s];
+    return Object.keys(o).length ? o : null;
+  }
   function sanitize(raw) {
     const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
     if (!raw || raw.app !== 'palier' || raw.v !== 1) return null;
@@ -757,10 +770,11 @@ const Calc = (() => {
       ...(Array.isArray(raw.tpl) ? { tpl: cleanTpl(raw.tpl) } : {}), // absent tant que les séances types n'ont jamais été créées
       profile: goal === 'recomp' ? base : { ...base, target, pace },
       plan: { kcal: t.kcal, p: t.p, f: t.f, c: t.c, steps: t.steps, tdee: t.tdee, rate: t.rate, weeks: num(t.weeks, 1, 5000) ? t.weeks : null, cv: t.cv === CALC_VERSION ? t.cv : 1 },
+      ...(cleanDino(raw.dino) ? { dino: cleanDino(raw.dino) } : {}),
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

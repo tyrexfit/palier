@@ -91,7 +91,8 @@ function bindGoals() {
       const v = f === 'z' ? Math.round(parseHours(i.value) * 4) / 4 : Math.round(parse(i.value));
       const ok = f === 'z' ? v >= 0 && v <= 16 : v >= 0 && v <= 150000;
       if (!empty && !ok) { toast(f === 'z' ? tx('Entre tes heures de sommeil, par exemple 7,5 ou 7h30.') : tx('Entre un nombre de pas de 0 à 150 000.'), 3500); return renderGoals(); }
-      if (put(day, f, empty ? null : v)) { toast(tx('Enregistré')); renderGoals(); }
+      const was = state.entries[day]?.[f] ?? 0, goal = state.plan?.steps;
+      if (put(day, f, empty ? null : v)) { toast(tx('Enregistré')); renderGoals(); if (f === 's' && goal && !empty && v >= goal && was < goal) dinoReact('dance'); }
     };
     i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); };
   });
@@ -132,7 +133,7 @@ function jour() {
   inp.oninput = () => { const x = parse(inp.value); valid = x >= lo && x <= hi; if (valid) { u = Calc.r1(x); val = toKg(u); } label(); };
   inp.onblur = () => { if (!inp.isConnected) return; if (valid) set(u); else set(toW(state.entries[day]?.w ?? Calc.lastWeight(state.entries, today()) ?? 75)); build(); };
   inp.onkeydown = ev => { if (ev.key === 'Enter' && valid) { inp.blur(); ok.click(); } };
-  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast(tx('Poids enregistré')); } };
+  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast(tx('Poids enregistré')); dinoReact('joy'); } };
   bindGoals();
   bindNav();
 }

@@ -69,7 +69,7 @@ function putFoods(d, items) {
   delete e.f; delete e.k; delete e.p;
   if (items.length) { const T = Calc.foodTotal(items); Object.assign(e, { f: items, k: T.k, p: T.p }); }
   if (Object.keys(e).length) state.entries[d] = e; else delete state.entries[d];
-  if (save()) return true;
+  if (save()) { if (items.length > (before?.f?.length || 0)) dinoReact('eat'); return true; }
   if (before) state.entries[d] = before; else delete state.entries[d];
   return false;
 }

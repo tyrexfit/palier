@@ -274,3 +274,58 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .wph{position:relative;margin-bottom:12px}.wph img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px}
 .wph .del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:50%}
 .wpb{display:flex;align-items:center;justify-content:center;gap:8px}.wpb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+
+/* ---------- Mon dino ---------- */
+.rex .dz{transform-box:view-box;transform-origin:100px 188px;animation:tybreath 3.2s ease-in-out infinite}
+.rex .eye{transform-box:view-box;transform-origin:118px 52px;animation:tyblink 5s infinite}
+.rex.dodo .dz{animation-duration:5s}.rex .zz{animation:tyzz 2.6s ease-in-out infinite}
+.rex .halo{animation:tyhalo 2.4s ease-in-out infinite}
+.rex.hop{animation:tyhop .6s ease}
+@keyframes tybreath{0%,100%{transform:none}50%{transform:scale(1.012,1.028)}}
+@keyframes tyblink{0%,94%,100%{transform:none}96.5%{transform:scaleY(.12)}}
+@keyframes tyzz{0%,100%{opacity:.35;transform:translateY(4px)}50%{opacity:1;transform:none}}
+@keyframes tyhalo{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.dstage{display:flex;justify-content:center;background:var(--wash);border-radius:20px;padding:16px}.dstage .rex{width:168px}
+.dinorow{justify-content:flex-start}.dinorow .rex.mini{width:44px;flex:none;margin:-4px 0}.dinorow span{flex:1}
+.dav{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:var(--wash);display:grid;place-items:center}
+.dav .rex{width:38px;margin-top:2px}
+.dav.vip{background:linear-gradient(var(--wash),var(--wash)) padding-box,conic-gradient(#f5c542,#c99a1c,#ffe58a,#c99a1c,#f5c542) border-box;border:3px solid transparent}
+.dav i{position:absolute;white-space:nowrap;bottom:-7px;left:50%;transform:translateX(-50%);padding:0 5px;border-radius:6px;background:#c99a1c;color:#fff;font:700 .5625rem/1.5 system-ui,sans-serif;font-style:normal;letter-spacing:.04em}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.dtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:44px;padding:8px 4px;border-radius:14px;background:var(--wash);font-size:.75rem;font-weight:600;line-height:1.2;text-align:center}
+.dpic{display:grid;place-items:center;width:100%;height:40px;margin:0 0 2px}.dpic .rex{width:100%;height:100%}.dpic .none{width:26px;height:26px}.dtile .dsw{width:30px;height:30px;border-radius:50%;margin:4px 0}
+.dtile[aria-pressed=true]{outline:2.5px solid var(--acc);outline-offset:-2.5px}.dtile.locked .dpic,.dtile.locked .dsw{opacity:.6}
+.dtile .crown{position:absolute;top:5px;right:5px;width:18px;height:14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.dnote{margin-top:16px;display:flex;align-items:center;gap:6px}.dnote .crown{width:18px;height:14px;flex:none}
+@media (prefers-reduced-motion:reduce){.rex .dz,.rex .eye,.rex .zz,.rex .halo,.rex.hop{animation:none}}
+@media(prefers-color-scheme:dark){.dpic .rex{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55))}}
+
+/* Réactions du dino (repas, séance, poids, pas) */
+#dreact{position:fixed;left:6px;bottom:calc(58px + env(safe-area-inset-bottom));width:92px;pointer-events:none;z-index:55;transform:translateX(-140%);visibility:hidden}
+#dreact::after{content:'';position:absolute;left:22%;right:22%;bottom:4px;height:7px;border-radius:50%;background:rgba(0,0,0,.18);z-index:-1}
+#dreact .dw{display:block}#dreact .rex{width:92px}
+#dreact.in{visibility:visible;animation:tyin .65s ease-out forwards}
+#dreact.in .dw{animation:tystep .16s ease-in-out 4 alternate}
+#dreact.out{visibility:visible;animation:tyaway .8s ease-in forwards}
+#dreact.out .dw{transform:scaleX(-1);animation:tystepb .16s ease-in-out 5 alternate}
+#dreact .rex:not(.go) .fx{visibility:hidden}
+@keyframes tyin{from{transform:translateX(-140%)}to{transform:none}}
+@keyframes tyaway{from{transform:none}to{transform:translateX(-140%)}}
+@keyframes tystep{to{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes tystepb{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-5px) rotate(-3deg)}}
+.rex.wave .dh{animation:tywave .3s ease-in-out 8 alternate}
+@keyframes tywave{from{transform:rotate(-2deg)}to{transform:rotate(-30deg)}}
+.rex .dh{transform-box:view-box;transform-origin:121px 108px}
+.rex.eat .dh{animation:tyeat .8s ease-in-out 3}
+.rex.lift .dh{animation:tylift .7s ease-in-out 4}
+.rex.joy{animation:tyjoy .7s ease 3}
+.rex.dance{transform-origin:50% 95%;animation:tydance .6s ease-in-out 4}
+.rex.dance .dh{animation:tylift .6s ease-in-out 4}
+.rex .fx>*{transform-box:fill-box;transform-origin:center;animation:tyfx 1.1s ease-out infinite}
+.rex .fx>:nth-child(2){animation-delay:.35s}.rex .fx>:nth-child(3){animation-delay:.7s}.rex .fx>:nth-child(4){animation-delay:.2s}
+@keyframes tyeat{0%,100%{transform:none}45%,60%{transform:rotate(-50deg)}}
+@keyframes tylift{0%,100%{transform:none}50%{transform:rotate(-38deg)}}
+@keyframes tyjoy{0%,100%{transform:none}35%{transform:translateY(-14px) scale(1.04)}70%{transform:translateY(0) scale(1.03,.96)}}
+@keyframes tydance{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) translateY(-6px)}75%{transform:rotate(9deg) translateY(-6px)}}
+@keyframes tyfx{0%{opacity:0;transform:scale(.4) translateY(6px)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-16px)}}
+@media (prefers-reduced-motion:reduce){#dreact.in,#dreact.out{animation:none;transform:none}#dreact.out{visibility:hidden}#dreact .dw,.rex.act,.rex.act .dh,.rex .fx>*{animation:none}}
