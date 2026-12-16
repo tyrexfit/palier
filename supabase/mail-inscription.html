@@ -1,0 +1,42 @@
+{{ $en := eq (printf "%v" .Data.lang) "en" }}<!DOCTYPE html>
+<html lang="{{ if $en }}en{{ else }}fr{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>TyFit</title></head>
+<body style="margin:0;padding:0;background:#f2f4f3;">
+<div style="display:none;max-height:0;overflow:hidden;">{{ if $en }}Your code: {{ .Token }} · Welcome to TyFit{{ else }}Ton code : {{ .Token }} · Bienvenue dans TyFit{{ end }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4f3;">
+<tr><td align="center" style="padding:28px 14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:460px;background:#ffffff;border-radius:20px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14201c;">
+
+<tr><td align="center" style="background:#173326;padding:30px 24px 24px;">
+<img src="https://tyrexfit.github.io/palier/icon-192.png" width="88" height="88" alt="Ty" style="display:block;width:88px;height:88px;border-radius:22px;border:0;">
+<div style="margin-top:12px;font-size:22px;font-weight:700;letter-spacing:-0.3px;color:#ffffff;">TyFit</div>
+</td></tr>
+
+<tr><td style="padding:28px 28px 8px;">
+<div style="font-size:22px;font-weight:700;letter-spacing:-0.3px;line-height:1.25;">{{ if $en }}Welcome aboard 👋{{ else }}Bienvenue dans la team 👋{{ end }}</div>
+<div style="margin-top:10px;font-size:16px;line-height:1.5;color:#5a6661;">{{ if $en }}Here’s your code to create your account. Type it in the app:{{ else }}Voici ton code pour créer ton compte. Recopie-le dans l’app :{{ end }}</div>
+</td></tr>
+
+<tr><td style="padding:14px 28px 6px;">
+<div style="background:#e2f1e7;border-radius:16px;padding:20px 10px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#1d7a4c;">{{ .Token }}</div>
+<div style="margin-top:10px;font-size:13px;line-height:1.4;color:#5a6661;text-align:center;">{{ if $en }}It works once and expires in one hour.{{ else }}Il ne sert qu’une fois et expire dans une heure.{{ end }}</div>
+</td></tr>
+
+<tr><td style="padding:22px 28px 6px;">
+<div style="font-size:15px;font-weight:650;margin-bottom:10px;">{{ if $en }}With your account:{{ else }}Avec ton compte :{{ end }}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:1.45;color:#14201c;">
+<tr><td valign="top" style="padding:0 10px 8px 0;color:#1d7a4c;font-weight:700;">✓</td><td style="padding-bottom:8px;">{{ if $en }}your data is backed up, even if you change phones{{ else }}tes données sont sauvegardées, même si tu changes de téléphone{{ end }}</td></tr>
+<tr><td valign="top" style="padding:0 10px 8px 0;color:#1d7a4c;font-weight:700;">✓</td><td style="padding-bottom:8px;">{{ if $en }}you can add friends and motivate each other{{ else }}tu peux ajouter des amis et vous motiver{{ end }}</td></tr>
+<tr><td valign="top" style="padding:0 10px 8px 0;color:#1d7a4c;font-weight:700;">✓</td><td style="padding-bottom:8px;">{{ if $en }}still free, still no ads{{ else }}toujours gratuit, toujours sans pub{{ end }}</td></tr>
+</table>
+</td></tr>
+
+<tr><td style="padding:18px 28px 26px;">
+<div style="border-top:1px solid #dbe0de;padding-top:16px;font-size:13px;line-height:1.5;color:#5a6661;">{{ if $en }}Didn’t ask for this? Just ignore this email, nothing will happen.<br>Ty and the TyFit team 🦖{{ else }}Tu n’as rien demandé ? Ignore ce mail, il ne se passera rien.<br>Ty et l’équipe TyFit 🦖{{ end }}</div>
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
