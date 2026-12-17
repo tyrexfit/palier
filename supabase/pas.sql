@@ -1,4 +1,4 @@
--- TyFit : pas automatiques depuis un Raccourci iPhone.
+-- Dinokal : pas automatiques depuis un Raccourci iPhone.
 -- Le Raccourci appelle la fonction « pas » avec un jeton secret propre à chaque compte ;
 -- l'app relit ensuite les pas reçus.
 

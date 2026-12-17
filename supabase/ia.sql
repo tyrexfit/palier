@@ -1,4 +1,4 @@
--- TyFit : saisie rapide d'un repas par IA (fonction « repas »).
+-- Dinokal : saisie rapide d'un repas par IA (fonction « repas »).
 -- Compteur par compte et par jour, pour limiter le coût : la fonction l'incrémente
 -- avec le jeton de l'utilisateur, avant chaque appel à l'IA.
 

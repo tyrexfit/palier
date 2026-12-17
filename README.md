@@ -1,4 +1,4 @@
-# TyFit
+# Dinokal
 
 App web de suivi du poids, des repas et des mensurations, pour une perte, une prise ou une recomposition.
 

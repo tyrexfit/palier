@@ -1,4 +1,4 @@
-// TyFit : saisie rapide d'un repas, par texte ou par photo. « 3 œufs, un muffin anglais, 200 g de skyr » → [{ q, g, t, k, p, c, f }].
+// Dinokal : saisie rapide d'un repas, par texte ou par photo. « 3 œufs, un muffin anglais, 200 g de skyr » → [{ q, g, t, k, p, c, f }].
 // L'IA donne le nom générique et la quantité ; l'app retrouve ensuite l'aliment dans sa table,
 // et l'estimation de l'IA (pour 100 g) ne sert que de contrôle et de secours.
 // POST /functions/v1/repas  { text, lang, image? }   image = JPEG en base64, déjà réduit par l'app
