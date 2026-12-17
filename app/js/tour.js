@@ -61,7 +61,8 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     try { localStorage.setItem(FLAG, '1'); } catch { /* stockage plein */ }
     removeEventListener('resize', place); removeEventListener('scroll', place);
     box.remove(); document.body.classList.remove('touring'); touring = false;
-    tab = 'jour'; day = today(); render();
+    tab = 'jour'; day = today();
+    if (!(FLAG === TOUR && aboOffer())) render(); // juste après le tour : Premium présenté une fois
   };
   next.onclick = () => { if (++i >= STEPS.length) done(); else show(); };
   box.querySelector('#tskip').onclick = done;

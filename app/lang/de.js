@@ -1260,5 +1260,24 @@
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische Schritte</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schrittzahl aus der Health-App. Sie wird bei deinen anderen Daten gespeichert, als hättest du sie selbst eingetragen.",
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische Schritte</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schrittzahl aus Health Connect. Sie wird bei deinen anderen Daten gespeichert, als hättest du sie selbst eingetragen.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-Abo</b>: Die Zahlung läuft über Apple. RevenueCat, das die Abos für Dinokal verwaltet, erhält eine Konto-ID und den Status deines Abos, nie deine Kartendaten.",
-  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-Abo</b>: Die Zahlung läuft über Google Play. RevenueCat, das die Abos für Dinokal verwaltet, erhält eine Konto-ID und den Status deines Abos, nie deine Kartendaten."
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-Abo</b>: Die Zahlung läuft über Google Play. RevenueCat, das die Abos für Dinokal verwaltet, erhält eine Konto-ID und den Status deines Abos, nie deine Kartendaten.",
+  // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
+  "Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.": "Dein kostenloser Test endet in 2 Tagen. Damit nichts abgebucht wird, kündige ihn in deinen {s}-Kontoeinstellungen.",
+  "{n} jours gratuits pour essayer": "{n} Tage kostenlos testen",
+  "Gratuit": "Gratis",
+  "Ton plan est prêt ! Pour aller plus loin, il y a Premium.": "Dein Plan steht! Wenn du mehr willst, gibt es Premium.",
+  "Essayer {n} jours gratuits": "{n} Tage kostenlos testen",
+  "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} Tage kostenlos, danach {p}. Kündige vor Ende des Tests und du zahlst nichts. Rex erinnert dich 2 Tage vorher, wenn du Mitteilungen erlaubst.",
+  "Tes stats t’attendent": "Deine Statistiken warten auf dich",
+  "Plus d’analyse gratuite aujourd’hui": "Heute keine kostenlose Analyse mehr",
+  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Du hast deine 3 kostenlosen Analysen für heute genutzt. Mit Premium hast du 30 pro Tag. Sonst komm morgen wieder oder füge deine Lebensmittel über die Suche hinzu.",
+  "Encore {n} analyse gratuite aujourd’hui": "Heute noch {n} kostenlose Analyse",
+  "Encore {n} analyses gratuites aujourd’hui": "Heute noch {n} kostenlose Analysen",
+  "Poids, repas, séances et pas": "Gewicht, Mahlzeiten, Training und Schritte",
+  "Analyse des repas par l’IA": "KI-Analyse der Mahlzeiten",
+  "3 par jour": "3 pro Tag",
+  "30 par jour": "30 pro Tag",
+  "Stats mois par mois et dépense réelle": "Monatsstatistiken und echter Verbrauch",
+  "Export en tableur": "Export als Tabelle",
+  "Toutes les couleurs et accessoires du dino": "Alle Farben und Accessoires für den Dino"
 };

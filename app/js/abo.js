@@ -11,12 +11,15 @@ const LEGAL = { // obligatoires sur l'écran d'abonnement (Apple 3.1.2). Pages l
   gerer: OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions',
 };
 const ABO = NATIF && !!RC_KEYS[OS];
-let abo = false, aboOffre = null, aboPick = 'ANNUAL', aboBusy = false, rcUser;
+let abo = false, aboOffre = null, aboPick = 'ANNUAL', aboBusy = false, aboFirst = false, rcUser;
+const ABO_ASK = 'palier.aboask', ESSAI_ID = 50; // offre montrée une fois après le tour ; id du rappel de fin d'essai
+const STORE = () => OS === 'ios' ? 'Apple' : 'Google Play';
 if (ABO) premium = localStorage.getItem(PREM) === '1'; // dernier état connu, en attendant RevenueCat (marche hors ligne)
 
 function aboSet(info) {
-  const on = !!info?.entitlements?.active?.[RC_ENT];
+  const ent = info?.entitlements?.active?.[RC_ENT], on = !!ent;
   localStorage.setItem(PREM, on ? '1' : '0');
+  aboEssai(ent).catch(() => {});
   if (on === premium) return on;
   premium = on;
   if (state) { pushStats().catch(() => {}); render(false); } // la couronne et le look suivent chez les amis
@@ -33,8 +36,35 @@ async function aboRefresh() { // au lancement et à chaque retour dans l'appli
   aboSet((await nat('Purchases', 'getCustomerInfo')).customerInfo);
 }
 
+/* Rappel 2 jours avant la fin de l'essai gratuit, pour ne pas être prélevé par surprise. */
+async function aboEssai(ent) {
+  if (!NATIF) return;
+  await nat('LocalNotifications', 'cancel', { notifications: [{ id: ESSAI_ID }] }).catch(() => {});
+  if (!ent || ent.periodType !== 'TRIAL' || ent.willRenew === false || !ent.expirationDate) return;
+  const at = new Date(new Date(ent.expirationDate).getTime() - 2 * 864e5);
+  if (!(at > new Date())) return;
+  const p = await nat('LocalNotifications', 'checkPermissions').catch(() => ({}));
+  if (p.display !== 'granted') return;
+  await nat('LocalNotifications', 'schedule', { notifications: [{ id: ESSAI_ID, title: 'Dinokal Premium', body: tx('Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.', { s: STORE() }), schedule: { at, allowWhileIdle: true } }] });
+}
+/* Jours d'essai gratuit proposés par le store pour ce produit (0 s'il n'y en a pas). */
+const DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+function essai(pr) {
+  const ip = pr?.introPrice; // Apple (et Google, que RevenueCat ramène au même format)
+  if (ip && ip.price === 0) return (ip.periodNumberOfUnits || 0) * (DAYS[ip.periodUnit] || 0);
+  const fp = pr?.defaultOption?.freePhase?.billingPeriod; // Google : phase gratuite de l'offre par défaut
+  return fp ? (fp.value || 0) * (DAYS[fp.unit] || 0) : 0;
+}
+
 /* ---------- Écran d'abonnement ---------- */
-function aboOpen() { if (!ABO) return; abo = true; aboOffre = null; render(); aboLoad(); }
+function aboOpen(first) { if (!ABO) return; abo = true; aboFirst = first === true; aboOffre = null; render(); aboLoad(); }
+/* Une seule fois, juste après le tour guidé : on présente Premium, avec un « Plus tard » bien visible. */
+function aboOffer() {
+  if (!ABO || premium || localStorage.getItem(ABO_ASK)) return false;
+  localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
+}
+const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Analyse des repas par l’IA', '3 par jour', '30 par jour'], ['Stats mois par mois et dépense réelle', '–', '✓'],
+  ['Programmes tout prêts', '–', '✓'], ['Export en tableur', '–', '✓'], ['Toutes les couleurs et accessoires du dino', '–', '✓']];
 async function aboLoad() {
   try { aboOffre = (await nat('Purchases', 'getOfferings')).current?.availablePackages?.filter(p => ['ANNUAL', 'MONTHLY'].includes(p.packageType)) || []; }
   catch { aboOffre = []; }
@@ -42,18 +72,24 @@ async function aboLoad() {
 }
 const money = (v, cur) => { try { return v.toLocaleString(LOC(), { style: 'currency', currency: cur }); } catch { return ''; } };
 function aboView() {
-  const list = aboOffre, store = OS === 'ios' ? 'Apple' : 'Google Play';
-  const plan = p => { const y = p.packageType === 'ANNUAL', pr = p.product;
-    return `<button type="button" class="card aplan" data-pk="${p.packageType}" aria-pressed="${aboPick === p.packageType}"><span><b>${tx(y ? '{p} par an' : '{p} par mois', { p: pr.priceString })}</b>${y ? `<small>${tx('soit {p} par mois', { p: money(pr.price / 12, pr.currencyCode) })}</small>` : ''}</span>${y ? `<i class="pbadge">${tx('Le meilleur prix')}</i>` : ''}</button>`; };
+  const list = aboOffre, store = STORE();
+  const plan = p => { const y = p.packageType === 'ANNUAL', pr = p.product, e = essai(pr);
+    return `<button type="button" class="card aplan" data-pk="${p.packageType}" aria-pressed="${aboPick === p.packageType}"><span><b>${tx(y ? '{p} par an' : '{p} par mois', { p: pr.priceString })}</b>${e ? `<small class="aess">${tx('{n} jours gratuits pour essayer', { n: e })}</small>` : ''}${y ? `<small>${tx('soit {p} par mois', { p: money(pr.price / 12, pr.currencyCode) })}</small>` : ''}</span>${y ? `<i class="pbadge">${tx('Le meilleur prix')}</i>` : ''}</button>`; };
+  const pick = list?.find(p => p.packageType === aboPick) || list?.[0], e = essai(pick?.product);
+  const cmp = `<table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table>`;
   view.innerHTML = `<div class="row day" style="margin-bottom:4px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div>
     <div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }, true), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
-    <ul class="alist">${['Tes stats mois par mois et ta dépense réelle', 'Les programmes tout prêts, qui te disent quand monter la charge', 'Toutes les couleurs et accessoires de ton dino'].map(t => `<li>${tx(t)}</li>`).join('')}</ul>
+    ${aboFirst ? `<p class="mut" style="text-align:center;margin:0 0 4px">${tx('Ton plan est prêt ! Pour aller plus loin, il y a Premium.')}</p>` : ''}
+    ${cmp}
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`
       : !list.length ? `<p class="mut" style="margin:16px 0">${tx('Les offres ne se chargent pas. Vérifie ta connexion et réessaie.')}</p><button class="btn ghost" id="aretry">${tx('Réessayer')}</button>`
-      : `${list.sort((a, b) => a.packageType === 'ANNUAL' ? -1 : b.packageType === 'ANNUAL' ? 1 : 0).map(plan).join('')}<button class="btn" id="abuy" style="margin-top:14px" ${aboBusy ? 'disabled' : ''}>${tx('S’abonner')}</button>`}
+      : `${list.sort((a, b) => a.packageType === 'ANNUAL' ? -1 : b.packageType === 'ANNUAL' ? 1 : 0).map(plan).join('')}<button class="btn" id="abuy" style="margin-top:14px" ${aboBusy ? 'disabled' : ''}>${e ? tx('Essayer {n} jours gratuits', { n: e }) : tx('S’abonner')}</button>
+        ${e ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.', { n: e, p: tx(pick.packageType === 'ANNUAL' ? '{p} par an' : '{p} par mois', { p: pick.product.priceString }) })}</p>` : ''}`}
+    ${aboFirst ? `<button class="btn ghost" id="alater" style="margin-top:10px">${tx('Plus tard')}</button>` : ''}
     <p class="mut small" style="margin-top:14px">${tx('L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.', { s: store })}</p>
     <div class="row" style="justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:8px"><button class="link" id="arest">${tx('Restaurer mes achats')}</button><button class="link" data-url="cgu">${tx('Conditions d’utilisation')}</button><button class="link" data-url="vie">${tx('Confidentialité')}</button></div>`;
   $('#fb').onclick = () => { abo = false; render(); };
+  if ($('#alater')) $('#alater').onclick = $('#fb').onclick;
   view.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { aboPick = b.dataset.pk; aboView(); });
   view.querySelectorAll('[data-url]').forEach(b => b.onclick = () => window.open(LEGAL[b.dataset.url], '_blank'));
   if ($('#aretry')) $('#aretry').onclick = () => { aboOffre = null; aboView(); aboLoad(); };
@@ -64,6 +100,7 @@ async function aboBuy(pk) {
   if (aboBusy) return; aboBusy = true; aboView();
   try {
     const r = await nat('Purchases', 'purchasePackage', { aPackage: pk });
+    if (essai(pk.product)) await nat('LocalNotifications', 'requestPermissions').catch(() => {}); // pour le rappel de fin d'essai, programmé par aboSet
     if (aboSet(r.customerInfo)) { abo = false; render(); toast(tx('Bienvenue dans Premium ! 👑'), 4000); dinoReact('dance'); }
   } catch (e) {
     if (!(e?.data?.userCancelled || e?.code === '1')) toast(tx('L’achat n’a pas abouti. Réessaie dans un instant.'), 4000); // 1 : annulé par toi, rien à dire
@@ -73,7 +110,7 @@ async function aboRestore() {
   try {
     const r = await nat('Purchases', 'restorePurchases');
     if (aboSet(r.customerInfo)) { abo = false; render(); toast(tx('Achats restaurés')); }
-    else toast(tx('Aucun abonnement à restaurer avec ce compte {s}.', { s: OS === 'ios' ? 'Apple' : 'Google Play' }), 4000);
+    else toast(tx('Aucun abonnement à restaurer avec ce compte {s}.', { s: STORE() }), 4000);
   } catch { toast(tx('L’achat n’a pas abouti. Réessaie dans un instant.'), 4000); }
 }
 /* Ligne du Profil : où en est l'abonnement. */

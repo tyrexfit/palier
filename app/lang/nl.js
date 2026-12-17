@@ -1260,5 +1260,24 @@
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische stappen</b>: met jouw toestemming leest Dinokal alleen je aantal stappen uit de Gezondheid-app. Het wordt bij je andere gegevens bewaard, alsof je het zelf had ingevuld.",
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische stappen</b>: met jouw toestemming leest Dinokal alleen je aantal stappen uit Health Connect. Het wordt bij je andere gegevens bewaard, alsof je het zelf had ingevuld.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-abonnement</b>: de betaling loopt via Apple. RevenueCat, dat de abonnementen voor Dinokal beheert, krijgt een account-ID en de status van je abonnement, nooit je kaartgegevens.",
-  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-abonnement</b>: de betaling loopt via Google Play. RevenueCat, dat de abonnementen voor Dinokal beheert, krijgt een account-ID en de status van je abonnement, nooit je kaartgegevens."
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-abonnement</b>: de betaling loopt via Google Play. RevenueCat, dat de abonnementen voor Dinokal beheert, krijgt een account-ID en de status van je abonnement, nooit je kaartgegevens.",
+  // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
+  "Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.": "Je gratis proefperiode stopt over 2 dagen. Wil je niet betalen, zeg hem dan op in je {s}-accountinstellingen.",
+  "{n} jours gratuits pour essayer": "{n} dagen gratis proberen",
+  "Gratuit": "Gratis",
+  "Ton plan est prêt ! Pour aller plus loin, il y a Premium.": "Je plan staat klaar! Wil je verder gaan? Er is Premium.",
+  "Essayer {n} jours gratuits": "Probeer {n} dagen gratis",
+  "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} dagen gratis, daarna {p}. Zeg op voor het einde van de proefperiode en je betaalt niets. Rex waarschuwt je 2 dagen van tevoren, als je meldingen toestaat.",
+  "Tes stats t’attendent": "Je statistieken wachten op je",
+  "Plus d’analyse gratuite aujourd’hui": "Vandaag geen gratis analyses meer",
+  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Je hebt je 3 gratis analyses van vandaag gebruikt. Met Premium heb je er 30 per dag. Kom anders morgen terug of voeg je eten toe via zoeken.",
+  "Encore {n} analyse gratuite aujourd’hui": "Nog {n} gratis analyse vandaag",
+  "Encore {n} analyses gratuites aujourd’hui": "Nog {n} gratis analyses vandaag",
+  "Poids, repas, séances et pas": "Gewicht, maaltijden, trainingen en stappen",
+  "Analyse des repas par l’IA": "Maaltijdanalyse met AI",
+  "3 par jour": "3 per dag",
+  "30 par jour": "30 per dag",
+  "Stats mois par mois et dépense réelle": "Maandstatistieken en echt verbruik",
+  "Export en tableur": "Exporteren naar spreadsheet",
+  "Toutes les couleurs et accessoires du dino": "Alle kleuren en accessoires voor je dino"
 };

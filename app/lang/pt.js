@@ -1260,5 +1260,24 @@
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no app Saúde. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no Health Connect. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pela Apple. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão.",
-  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pelo Google Play. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão."
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pelo Google Play. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão.",
+  // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
+  "Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.": "Seu teste grátis termina em 2 dias. Para não pagar nada, cancele nas configurações da sua conta {s}.",
+  "{n} jours gratuits pour essayer": "{n} dias grátis para testar",
+  "Gratuit": "Grátis",
+  "Ton plan est prêt ! Pour aller plus loin, il y a Premium.": "Seu plano está pronto! Para ir mais longe, tem o Premium.",
+  "Essayer {n} jours gratuits": "Testar {n} dias grátis",
+  "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Grátis por {n} dias, depois {p}. Cancele antes do fim do teste e você não paga nada. O Rex te avisa 2 dias antes, se você permitir as notificações.",
+  "Tes stats t’attendent": "Suas estatísticas te esperam",
+  "Plus d’analyse gratuite aujourd’hui": "Sem análises grátis hoje",
+  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Você já fez suas 3 análises grátis de hoje. Com o Premium, são 30 por dia. Senão, volte amanhã ou adicione seus alimentos pela busca.",
+  "Encore {n} analyse gratuite aujourd’hui": "Resta {n} análise grátis hoje",
+  "Encore {n} analyses gratuites aujourd’hui": "Restam {n} análises grátis hoje",
+  "Poids, repas, séances et pas": "Peso, refeições, treinos e passos",
+  "Analyse des repas par l’IA": "Análise das refeições por IA",
+  "3 par jour": "3 por dia",
+  "30 par jour": "30 por dia",
+  "Stats mois par mois et dépense réelle": "Estatísticas mês a mês e gasto real",
+  "Export en tableur": "Exportar para planilha",
+  "Toutes les couleurs et accessoires du dino": "Todas as cores e acessórios do dino"
 };

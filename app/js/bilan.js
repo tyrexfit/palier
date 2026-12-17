@@ -48,11 +48,8 @@ function bilan() {
 /* ---------- Mes stats (Premium) ---------- */
 const monthName = m => { const d = new Date(m + '-15T12:00'), y = m.slice(0, 4) !== today().slice(0, 4); return d.toLocaleDateString(LOC(), y ? { month: 'short', year: '2-digit' } : { month: 'long' }); };
 function stats() {
-  if (!premium) {
-    view.innerHTML = `<span class="pbadge soon">${ABO ? `${CROWN} Premium` : tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>${ABO ? `<button class="btn" data-abo style="margin-top:14px">${tx('Découvrir Premium')}</button>` : ''}`;
-    view.querySelector('[data-abo]')?.addEventListener('click', aboOpen);
-    return;
-  }
+  const pitch = tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.');
+  if (!premium && !ABO) { view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${pitch}</p>`; return; }
   const t = today(), R = Calc.realTdee(state, t), M = Calc.months(state, t), G = Calc.regularity(state, t), REC = Calc.records(state, t), pl = state.plan;
   const tdee = R.ok ? `<div class="hero">${nf(R.kcal)} <small>${tx('kcal par jour')}</small></div>
       <p class="small mut">${tx('Sur tes 4 dernières semaines : {k} kcal notées par jour en moyenne, et un poids qui évolue de {w} par semaine.', { k: nf(R.intake), w: sw(R.perWeek, 2) })}${pl.tdee ? ' ' + tx('Ton plan l’estimait à {t} kcal.', { t: nf(pl.tdee) }) : ''}</p>
@@ -62,11 +59,18 @@ function stats() {
       <td>${m.w === null ? '–' : wt(m.w)}${m.dw === null ? '' : `<small class="mut" style="display:block">${sw(m.dw)}</small>`}</td><td>${m.k === null ? '–' : nf(m.k)}</td><td>${m.s === null ? '–' : nf(Math.round(m.s / 100) * 100)}</td><td>${m.ses || '–'}</td></tr>`).join('')}</tbody></table>
       <p class="small mut" style="margin-top:8px">${tx('Moyennes des jours notés. Sous le poids : l’écart avec le mois d’avant.')}</p></section>` : '';
   const rec = REC.length ? `<h2>${tx('Records')}</h2><section class="card list">${REC.map(r => `<div class="frow"><span>${esc(r.n)}<small>${tx('le {d} · force estimée {k} sur 1 répétition', { d: dt(r.d), k: wt(r.e, 0) })}</small></span><b>${r.r} × ${wt(r.k, imperial ? 0 : r.k % 1 ? 1 : 0)}</b></div>`).join('')}</section>` : '';
-  view.innerHTML = `<h2 style="margin-top:0">${tx('Ta dépense réelle')}</h2><section class="card">${tdee}</section>
+  const html = `<h2 style="margin-top:0">${tx('Ta dépense réelle')}</h2><section class="card">${tdee}</section>
     ${months}
     <h2>${tx('Les 30 derniers jours')}</h2><section class="card"><dl><dt>${tx('Pesées')}</dt><dd>${G.w} / 30</dd><dt>${tx('Repas notés')}</dt><dd>${G.k} / 30</dd><dt>${tx('Séances')}</dt><dd>${G.ses}</dd><dt>${tx('Pas par jour')}</dt><dd>${G.s === null ? '–' : nf(Math.round(G.s / 10) * 10)}</dd></dl></section>
     ${rec}
     <h2>${tx('Exporter')}</h2><section class="card"><p>${tx('Une ligne par jour : poids, calories, macros, pas, mensurations et séances. S’ouvre dans Excel, Numbers ou Google Sheets.')}</p><button class="btn" id="csv" style="margin-top:12px">${tx('Exporter en tableur')}</button></section>`;
+  if (!premium) { // tes vraies stats, floutées : on voit ce qu'on gagnerait
+    view.innerHTML = `<div class="peek"><div class="peekin" aria-hidden="true" inert>${html.replace('id="csv"', '')}</div>
+      <section class="card peekcta"><span class="pbadge">${CROWN} Premium</span><h2>${tx('Tes stats t’attendent')}</h2><p class="mut small">${pitch}</p><button class="btn" data-abo style="margin-top:12px">${tx('Découvrir Premium')}</button></section></div>`;
+    view.querySelector('[data-abo]').addEventListener('click', aboOpen);
+    return;
+  }
+  view.innerHTML = html;
   $('#csv').onclick = async () => {
     const comma = DEC() === ',', w = wU(), l = lU();
     const head = [tx('Date'), `${tx('Poids')} (${w})`, tx('Calories'), `${tx('Protéines')} (g)`, `${tx('Glucides')} (g)`, `${tx('Lipides')} (g)`, tx('Pas'),

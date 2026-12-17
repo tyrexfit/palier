@@ -1260,5 +1260,24 @@
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Otomatik adımlar</b>: İznini verirsen Dinokal, Sağlık uygulamasından yalnızca adım sayını okur. Bu sayı, kendin girmişsin gibi diğer verilerinle birlikte saklanır.",
   "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Otomatik adımlar</b>: İznini verirsen Dinokal, Health Connect’ten yalnızca adım sayını okur. Bu sayı, kendin girmişsin gibi diğer verilerinle birlikte saklanır.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium abonelik</b>: Ödeme Apple üzerinden yapılır. Dinokal’ın aboneliklerini yöneten RevenueCat, bir hesap kimliği ve abonelik durumunu alır; kart bilgilerini asla almaz.",
-  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium abonelik</b>: Ödeme Google Play üzerinden yapılır. Dinokal’ın aboneliklerini yöneten RevenueCat, bir hesap kimliği ve abonelik durumunu alır; kart bilgilerini asla almaz."
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium abonelik</b>: Ödeme Google Play üzerinden yapılır. Dinokal’ın aboneliklerini yöneten RevenueCat, bir hesap kimliği ve abonelik durumunu alır; kart bilgilerini asla almaz.",
+  // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
+  "Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.": "Ücretsiz denemen 2 gün sonra bitiyor. Ücret ödememek için {s} hesap ayarlarından iptal et.",
+  "{n} jours gratuits pour essayer": "Denemek için {n} gün ücretsiz",
+  "Gratuit": "Ücretsiz",
+  "Ton plan est prêt ! Pour aller plus loin, il y a Premium.": "Planın hazır! Daha fazlası için Premium var.",
+  "Essayer {n} jours gratuits": "{n} gün ücretsiz dene",
+  "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} gün ücretsiz, sonra {p}. Deneme bitmeden iptal edersen hiçbir şey ödemezsin. Bildirimlere izin verirsen Rex seni 2 gün önce uyarır.",
+  "Tes stats t’attendent": "İstatistiklerin seni bekliyor",
+  "Plus d’analyse gratuite aujourd’hui": "Bugün ücretsiz analiz hakkın kalmadı",
+  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Bugünkü 3 ücretsiz analiz hakkını kullandın. Premium ile günde 30 hakkın olur. Yoksa yarın tekrar gel ya da yiyeceklerini aramayla ekle.",
+  "Encore {n} analyse gratuite aujourd’hui": "Bugün {n} ücretsiz analiz hakkın kaldı",
+  "Encore {n} analyses gratuites aujourd’hui": "Bugün {n} ücretsiz analiz hakkın kaldı",
+  "Poids, repas, séances et pas": "Kilo, öğünler, antrenmanlar ve adımlar",
+  "Analyse des repas par l’IA": "Yapay zekâ ile öğün analizi",
+  "3 par jour": "Günde 3",
+  "30 par jour": "Günde 30",
+  "Stats mois par mois et dépense réelle": "Aylık istatistikler ve gerçek harcama",
+  "Export en tableur": "Tabloya aktarma",
+  "Toutes les couleurs et accessoires du dino": "Dinonun tüm renkleri ve aksesuarları"
 };
