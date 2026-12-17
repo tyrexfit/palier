@@ -39,7 +39,7 @@ async function rappelPlan() { // reprogramme les 7 prochains soirs ; ce soir seu
   for (const id of IDS) {
     const at = new Date(); at.setDate(at.getDate() + id - 1); at.setHours(RAPPEL_H, 0, 0, 0);
     if (at <= new Date() || (id === 1 && !vide)) continue;
-    list.push({ id, title: 'Dinokal', body: tx('Tu as noté ta journée ? Ty t’attend 🦖'), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
+    list.push({ id, title: 'Dinokal', body: tx('Tu as noté ta journée ? Rex t’attend 🦖'), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
   }
   if (list.length) await nat('LocalNotifications', 'schedule', { notifications: list });
 }

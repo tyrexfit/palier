@@ -1,4 +1,4 @@
-/* ---------- Mon dino : Ty dessiné par l'app, aux couleurs et accessoires de chacun ----------
+/* ---------- Mon dino : Rex dessiné par l'app, aux couleurs et accessoires de chacun ----------
    Les animations (respiration, clignement, saut de joie) sont pour tout le monde ; Premium débloque
    les couleurs et accessoires en plus. Les clés valides sont dans Calc.DINO (contrôlées à la sauvegarde). */
 const DINO_COL = { // corps, contour, ventre
@@ -90,7 +90,7 @@ function dinoSvg(d = myDino(), { dodo = false, xmas = noel, cls = '', vb = '-7 -
   if (xmas) add('_', `<g fill="#1d7a4a" stroke="#125234" stroke-width="2.2" stroke-linejoin="round"><path d="M176 148.4Q184.6 153.2 193.1 160.4H158.9Q167.4 153.2 176 148.4ZM176 160.4Q188.8 167.6 201.7 174.8H150.3Q163.2 167.6 176 160.4ZM176 172.4Q193.1 182 210.2 189.2H141.8Q158.9 182 176 172.4Z"/><path d="M16 165.6Q21.7 168.8 27.4 173.6H4.6Q10.3 168.8 16 165.6ZM16 173.6Q24.6 178.4 33.1 183.2H-1.1Q7.4 178.4 16 173.6ZM16 181.6Q27.4 188 38.8 192.8H-6.8Q4.6 188 16 181.6Z"/></g><rect x="170.9" y="189.2" width="10.2" height="10.8" rx="2" fill="#8a5a2b"/><rect x="12.6" y="192.8" width="6.8" height="7.2" rx="2" fill="#8a5a2b"/><g fill="#f2b93b"><circle cx="165.7" cy="171.8" r="3"/><circle cx="195.4" cy="188" r="3"/><circle cx="9.2" cy="181.2" r="2"/><circle cx="28.9" cy="192" r="2"/><path d="M176 142.4l2.1 4.2 4.5.3-3.6 2.7 1.2 4.5-4.2-2.4-4.2 2.4 1.2-4.5-3.6-2.7 4.5-.3zM16 161.6l1.4 2.8 3 .2-2.4 1.8.8 3-2.8-1.6-2.8 1.6.8-3-2.4-1.8 3-.2z"/></g><g fill="#d6303a"><circle cx="187.4" cy="179.6" r="3"/><circle cx="158.9" cy="185" r="3"/><circle cx="23.6" cy="186.4" r="2"/><circle cx="4.6" cy="190" r="2"/></g><circle cx="178.8" cy="162.8" r="3" fill="#fff"/><circle cx="17.9" cy="175.2" r="2" fill="#fff"/>`);
   return s + '</svg>';
 }
-/* Ty partout dans l'app : le dino de l'utilisateur, animé. */
+/* Rex partout dans l'app : le dino de l'utilisateur, animé. */
 const rex = (cls = '', dodo = false) => dinoSvg(myDino(), { cls, dodo });
 /* Saut de joie (objectif atteint, nouveau look) : sur le dino visible à l'écran. */
 function dinoHop(el = view.querySelector('.rex')) { if (!el) return; el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }

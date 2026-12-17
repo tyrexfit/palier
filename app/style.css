@@ -196,7 +196,7 @@ form[role=search]{display:flex;gap:8px;align-items:stretch}form[role=search] .q{
 .link-box{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);font:500 .8125rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .how{padding-left:1.4em;display:grid;gap:10px}.how li{padding-left:4px}
 
-/* Tour guidé : Ty qui parle */
+/* Tour guidé : Rex qui parle */
 #tour{position:fixed;inset:0;z-index:50}
 #tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax #000a;transition:all .3s ease;pointer-events:none}
 #tour .hole.none{left:50%!important;top:40%!important;width:0!important;height:0!important}
@@ -231,7 +231,7 @@ body.touring{overflow:hidden}
 .sprow{margin-top:10px;padding:12px 14px}.sprow .pair{margin-top:8px}.sprow label{font-size:.875rem;color:var(--mut)}
 #spc button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 
-/* Thème de Noël : Ty en bonnet avec ses sapins, et quelques décos légères (guirlande, sapins près des titres, houx). Les couleurs ne changent pas. */
+/* Thème de Noël : Rex en bonnet avec ses sapins, et quelques décos légères (guirlande, sapins près des titres, houx). Les couleurs ne changent pas. */
 .noel main{position:relative;padding-top:calc(30px + env(safe-area-inset-top))}
 .noel main::before{content:"";position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:22px;background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="96" height="22" viewBox="0 0 96 22"%3E%3Cpath d="M0 3Q12 11 24 4T48 4T72 4T96 3" fill="none" stroke="%236b7b73" stroke-width="1.2" opacity=".55"/%3E%3Crect x="10.4" y="6" width="3.2" height="3" rx=".6" fill="%237d8a83"/%3E%3Cellipse cx="12" cy="13" rx="3.6" ry="5" fill="%23d6303a"/%3E%3Cellipse cx="10.8" cy="11.4" rx="1" ry="1.6" fill="%23fff" opacity=".55"/%3E%3Crect x="34.4" y="5.5" width="3.2" height="3" rx=".6" fill="%237d8a83"/%3E%3Cellipse cx="36" cy="12.5" rx="3.6" ry="5" fill="%23f2b93b"/%3E%3Cellipse cx="34.8" cy="10.9" rx="1" ry="1.6" fill="%23fff" opacity=".55"/%3E%3Crect x="58.4" y="6" width="3.2" height="3" rx=".6" fill="%237d8a83"/%3E%3Cellipse cx="60" cy="13" rx="3.6" ry="5" fill="%232f9e63"/%3E%3Cellipse cx="58.8" cy="11.4" rx="1" ry="1.6" fill="%23fff" opacity=".55"/%3E%3Crect x="82.4" y="5.5" width="3.2" height="3" rx=".6" fill="%237d8a83"/%3E%3Cellipse cx="84" cy="12.5" rx="3.6" ry="5" fill="%23e9eef2"/%3E%3Cellipse cx="82.8" cy="10.9" rx="1" ry="1.6" fill="%23fff" opacity=".55"/%3E%3C/svg%3E') repeat-x center top/96px 22px;pointer-events:none;opacity:.9}
 .noel #view > h2::after{content:"";display:inline-block;width:14px;height:16px;margin-left:7px;vertical-align:-2px;background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16"%3E%3Cpath d="M7 1.5L11 6H9.2L12.3 10H10L13 14H1l3-4H1.7L4.8 6H3z" fill="%232f9e63" stroke="%231f7a4a" stroke-width=".8" stroke-linejoin="round"/%3E%3Crect x="6" y="14" width="2" height="2" fill="%238a5a2b"/%3E%3Ccircle cx="7" cy="1.6" r="1.4" fill="%23f2b93b"/%3E%3Ccircle cx="5.4" cy="9" r=".9" fill="%23d6303a"/%3E%3Ccircle cx="8.8" cy="12" r=".9" fill="%23f2b93b"/%3E%3C/svg%3E') no-repeat center/contain}
