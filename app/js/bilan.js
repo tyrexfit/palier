@@ -49,7 +49,8 @@ function bilan() {
 const monthName = m => { const d = new Date(m + '-15T12:00'), y = m.slice(0, 4) !== today().slice(0, 4); return d.toLocaleDateString(LOC(), y ? { month: 'short', year: '2-digit' } : { month: 'long' }); };
 function stats() {
   if (!premium) {
-    view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>`;
+    view.innerHTML = `<span class="pbadge soon">${ABO ? `${CROWN} Premium` : tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>${ABO ? `<button class="btn" data-abo style="margin-top:14px">${tx('Découvrir Premium')}</button>` : ''}`;
+    view.querySelector('[data-abo]')?.addEventListener('click', aboOpen);
     return;
   }
   const t = today(), R = Calc.realTdee(state, t), M = Calc.months(state, t), G = Calc.regularity(state, t), REC = Calc.records(state, t), pl = state.plan;

@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "Um 20 Uhr, an Tagen, an denen du noch nichts eingetragen hast.",
   "Rappel du soir arrêté": "Erinnerung am Abend aus",
   "Rappel du soir activé": "Erinnerung am Abend an",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Erlaube Mitteilungen von Dinokal in den Einstellungen deines Handys."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Erlaube Mitteilungen von Dinokal in den Einstellungen deines Handys.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} pro Jahr",
+  "{p} par mois": "{p} pro Monat",
+  "soit {p} par mois": "nur {p} pro Monat",
+  "Le meilleur prix": "Bester Preis",
+  "Tes stats mois par mois et ta dépense réelle": "Deine Statistik Monat für Monat und dein echter Verbrauch",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Fertige Trainingspläne, die dir sagen, wann du mehr Gewicht nimmst",
+  "Toutes les couleurs et accessoires de ton dino": "Alle Farben und Accessoires für deinen Dino",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "Die Angebote konnten nicht geladen werden. Prüfe deine Verbindung und versuch es noch mal.",
+  "S’abonner": "Abonnieren",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "Das Abo verlängert sich automatisch. Du kannst es jederzeit in den Einstellungen deines {s}-Kontos kündigen, spätestens 24 Stunden vor Ende des laufenden Zeitraums.",
+  "Restaurer mes achats": "Käufe wiederherstellen",
+  "Conditions d’utilisation": "Nutzungsbedingungen",
+  "Confidentialité": "Datenschutz",
+  "Bienvenue dans Premium ! 👑": "Willkommen bei Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "Der Kauf hat nicht geklappt. Versuch es gleich noch mal.",
+  "Achats restaurés": "Käufe wiederhergestellt",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "Kein Abo zum Wiederherstellen in diesem {s}-Konto.",
+  "Actif. Gérer mon abonnement": "Aktiv. Abo verwalten",
+  "Stats, programmes et tout le dino": "Statistik, Trainingspläne und der ganze Dino",
+  "Découvrir Premium": "Premium entdecken"
 };

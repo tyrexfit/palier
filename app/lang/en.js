@@ -1131,5 +1131,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "At 8 pm, on days you haven’t logged anything yet.",
   "Rappel du soir arrêté": "Evening reminder off",
   "Rappel du soir activé": "Evening reminder on",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Allow Dinokal notifications in your phone settings."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Allow Dinokal notifications in your phone settings.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} per year",
+  "{p} par mois": "{p} per month",
+  "soit {p} par mois": "just {p} a month",
+  "Le meilleur prix": "Best value",
+  "Tes stats mois par mois et ta dépense réelle": "Your month-by-month stats and real energy burn",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Ready-made programs that tell you when to go heavier",
+  "Toutes les couleurs et accessoires de ton dino": "Every color and accessory for your dino",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "Couldn’t load the offers. Check your connection and try again.",
+  "S’abonner": "Subscribe",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "Your subscription renews automatically. Cancel anytime in your {s} account settings, at least 24 hours before the current period ends.",
+  "Restaurer mes achats": "Restore purchases",
+  "Conditions d’utilisation": "Terms of Use",
+  "Confidentialité": "Privacy",
+  "Bienvenue dans Premium ! 👑": "Welcome to Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "The purchase didn’t go through. Try again in a moment.",
+  "Achats restaurés": "Purchases restored",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "No subscription to restore on this {s} account.",
+  "Actif. Gérer mon abonnement": "Active. Manage my subscription",
+  "Stats, programmes et tout le dino": "Stats, programs and the whole dino",
+  "Découvrir Premium": "Discover Premium"
 };

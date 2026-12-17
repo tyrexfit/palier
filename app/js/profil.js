@@ -30,6 +30,7 @@ function profil() {
     <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}${sr}</dt><dd>${td ? split('kcal', ' kcal') : `${nf(pl.kcal)} kcal`}</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}${sr}</dt><dd>${td ? split('c', ' g') : `${pl.c} g`}</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl>
       <div class="tdays"><b>${tx('Jours d’entraînement')}</b><div class="seg days" role="group" aria-label="${tx('Jours d’entraînement')}">${WDAYS().map((l, i) => `<button data-td="${i}" aria-pressed="${!!state.tdays?.includes(i)}" aria-label="${l[1]}">${l[0]}</button>`).join('')}</div>
       <p class="small mut">${td ? tx('Plus de glucides les jours de séance, moins les jours de repos. Un jour où tu notes une séance compte aussi. Ta moyenne de la semaine ne change pas.') : tx('Choisis tes jours de séance : tu auras plus de glucides ces jours-là, et moins les jours de repos.')}</p></div></section>
+    ${aboRow()}
     <section class="card list" style="margin-top:12px"><button class="frow dinorow" id="pdin">${dinoSvg(myDino(), { xmas: false, cls: 'mini' })}<span>${tx('Mon dino')}<small>${tx('Couleurs et accessoires, vu par tes amis')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">${tx('Modifier mon objectif')}</button>
     <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
@@ -47,6 +48,7 @@ function profil() {
   $('#ptro').onclick = () => { pview = 'trophees'; render(); };
   $('#pbil').onclick = () => { pview = 'bilan'; render(); };
   $('#pdin').onclick = () => { pview = 'dino'; render(); };
+  aboRowBind();
   $('#pst').onclick = () => { pview = 'stats'; render(); };
   $('#pcon').onclick = () => { pview = 'conseils'; render(); };
   view.querySelectorAll('[data-td]').forEach(b => b.onclick = () => {

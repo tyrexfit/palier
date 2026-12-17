@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "Om 20.00 uur, op dagen dat je nog niets hebt ingevuld.",
   "Rappel du soir arrêté": "Herinnering ’s avonds uit",
   "Rappel du soir activé": "Herinnering ’s avonds aan",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Sta meldingen van Dinokal toe in de instellingen van je telefoon."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Sta meldingen van Dinokal toe in de instellingen van je telefoon.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} per jaar",
+  "{p} par mois": "{p} per maand",
+  "soit {p} par mois": "maar {p} per maand",
+  "Le meilleur prix": "Beste prijs",
+  "Tes stats mois par mois et ta dépense réelle": "Je statistieken per maand en je echte verbruik",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Kant-en-klare schema’s die zeggen wanneer je zwaarder gaat",
+  "Toutes les couleurs et accessoires de ton dino": "Alle kleuren en accessoires voor je dino",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "De aanbiedingen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+  "S’abonner": "Abonneren",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "Het abonnement wordt automatisch verlengd. Je kunt het altijd opzeggen in de instellingen van je {s}-account, uiterlijk 24 uur voor het einde van de lopende periode.",
+  "Restaurer mes achats": "Aankopen herstellen",
+  "Conditions d’utilisation": "Gebruiksvoorwaarden",
+  "Confidentialité": "Privacy",
+  "Bienvenue dans Premium ! 👑": "Welkom bij Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "De aankoop is niet gelukt. Probeer het zo opnieuw.",
+  "Achats restaurés": "Aankopen hersteld",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "Geen abonnement om te herstellen op dit {s}-account.",
+  "Actif. Gérer mon abonnement": "Actief. Mijn abonnement beheren",
+  "Stats, programmes et tout le dino": "Statistieken, schema’s en de hele dino",
+  "Découvrir Premium": "Ontdek Premium"
 };

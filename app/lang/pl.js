@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "O 20:00, w dni, kiedy nic jeszcze nie zostało zapisane.",
   "Rappel du soir arrêté": "Wieczorne przypomnienie wyłączone",
   "Rappel du soir activé": "Wieczorne przypomnienie włączone",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Zezwól na powiadomienia Dinokal w ustawieniach telefonu."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Zezwól na powiadomienia Dinokal w ustawieniach telefonu.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} rocznie",
+  "{p} par mois": "{p} miesięcznie",
+  "soit {p} par mois": "tylko {p} miesięcznie",
+  "Le meilleur prix": "Najlepsza cena",
+  "Tes stats mois par mois et ta dépense réelle": "Statystyki miesiąc po miesiącu i rzeczywiste spalanie",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Gotowe plany, które mówią, kiedy zwiększyć ciężar",
+  "Toutes les couleurs et accessoires de ton dino": "Wszystkie kolory i dodatki dla dinozaura",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "Nie udało się wczytać ofert. Sprawdź połączenie i spróbuj ponownie.",
+  "S’abonner": "Subskrybuj",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "Subskrypcja odnawia się automatycznie. Możesz ją anulować w dowolnej chwili w ustawieniach konta {s}, najpóźniej 24 h przed końcem bieżącego okresu.",
+  "Restaurer mes achats": "Przywróć zakupy",
+  "Conditions d’utilisation": "Warunki korzystania",
+  "Confidentialité": "Prywatność",
+  "Bienvenue dans Premium ! 👑": "Witaj w Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "Zakup się nie udał. Spróbuj ponownie za chwilę.",
+  "Achats restaurés": "Zakupy przywrócone",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "Brak subskrypcji do przywrócenia na tym koncie {s}.",
+  "Actif. Gérer mon abonnement": "Aktywna. Zarządzaj subskrypcją",
+  "Stats, programmes et tout le dino": "Statystyki, plany i cały dinozaur",
+  "Découvrir Premium": "Poznaj Premium"
 };

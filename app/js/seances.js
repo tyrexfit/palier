@@ -229,7 +229,7 @@ function seances() {
   tplInit();
   const t = today(), L = sessions(), T = state.tpl, mine = L.filter(g => g.d === t), nx = new Set(L.flatMap(g => g.x.map(o => exKey(o.n)))).size;
   const both = `<div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" id="tnew">${tx('+ Séance type')}</button><button class="btn ghost" id="gfree">${tx('Séance libre')}</button></div>`
-    + `<button class="aib" id="progs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>${tx('Programmes tout prêts')}${premium ? '' : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Full body, haut / bas, push / pull / legs…')}</small></span></button>`;
+    + `<button class="aib" id="progs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>${tx('Programmes tout prêts')}${premium ? '' : ABO ? ` ${CROWN}` : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Full body, haut / bas, push / pull / legs…')}</small></span></button>`;
   view.innerHTML = !L.length && !T.length ? `<div class="empty">${rex('hi')}<h1>${tx('Note ta première séance')}</h1><p class="mut">${tx('Crée tes séances types (Push, Jambes…) avec leurs exercices. À chaque fois, tu les reprends en un geste et l’app te montre ce que tu as fait la dernière fois.')}</p>${both}</div>`
     : `<h2 style="margin-top:4px">${tx('Mes séances types')}</h2>
       ${T.length ? `<section class="card list">${T.map((p, i) => `<div class="mrow"><button class="frow" data-go="${i}"><span>${esc(p.n)}<small>${esc(p.ex.map(o => exLbl(o.n)).join(', '))}</small></span><b aria-hidden="true">›</b></button><button class="del" data-te="${i}" aria-label="${tx('Modifier {n}', { n: esc(p.n) })}">${PEN}</button></div>`).join('')}</section>`
@@ -329,11 +329,12 @@ function progView() {
   const sesTxt = ex => ex.map(([n, k, a, b]) => `${esc(exLbl(n))} <span class="mut">${a ? a === b ? `${k} × ${a}` : `${k} × ${a}-${b}` : txn(k, '{n} série', '{n} séries')}</span>`).join('<br>');
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Programmes tout prêts')}</h1></div>
     ${premium ? `<p class="mut small" style="margin-bottom:12px">${tx('Choisis un programme : ses séances s’ajoutent à tes séances types. Quand tu fais le haut de la fourchette sur toutes les séries, l’app te propose de monter la charge.')}</p>`
-      : `<p class="pbadge" style="margin-bottom:8px">${tx('Bientôt dans Dinokal Premium')}</p><p class="mut small" style="margin-bottom:12px">${tx('Des programmes prêts à suivre : chaque séance arrive préremplie, et l’app te dit quand monter la charge.')}</p>`}
+      : `<p class="pbadge" style="margin-bottom:8px">${ABO ? `${CROWN} Premium` : tx('Bientôt dans Dinokal Premium')}</p><p class="mut small" style="margin-bottom:12px">${tx('Des programmes prêts à suivre : chaque séance arrive préremplie, et l’app te dit quand monter la charge.')}</p>${ABO ? `<button class="btn" data-abo style="margin-bottom:14px">${tx('Découvrir Premium')}</button>` : ''}`}
     ${PROG_G.map(([g, gl]) => `<h2>${tx(gl)}</h2>` + PROGS.map((p, i) => [p, i]).filter(([p]) => p.g === g).map(([p, i]) => `<section class="card prog"><button class="frow" data-pi="${i}" aria-expanded="${open === i}"><span>${tx(p.n)}<small>${tx(p.d)}</small></span><b aria-hidden="true">${open === i ? '⌃' : '⌄'}</b></button>
       ${open === i ? `${p.s.map(([n, ex]) => `<div class="pses"><b>${tx(n)}</b><p class="small">${sesTxt(ex)}</p></div>`).join('')}
         ${premium ? `<button class="btn" data-pa="${i}" style="margin-top:12px">${tx('Ajouter à mes séances types')}</button>` : ''}` : ''}</section>`).join('')).join('')}`;
   $('#fb').onclick = () => { prog = null; render(); };
+  view.querySelector('[data-abo]')?.addEventListener('click', aboOpen);
   view.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { prog = { i: open === +b.dataset.pi ? null : +b.dataset.pi }; render(false); });
   view.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
     const p = PROGS[b.dataset.pa], have = new Set(T.map(x => x.n.toLowerCase()));

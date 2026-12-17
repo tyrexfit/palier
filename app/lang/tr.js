@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "Saat 20.00’de, henüz hiçbir şey kaydetmediğin günlerde.",
   "Rappel du soir arrêté": "Akşam hatırlatıcısı kapatıldı",
   "Rappel du soir activé": "Akşam hatırlatıcısı açıldı",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Telefon ayarlarından Dinokal bildirimlerine izin ver."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Telefon ayarlarından Dinokal bildirimlerine izin ver.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "Yılda {p}",
+  "{p} par mois": "Ayda {p}",
+  "soit {p} par mois": "ayda yalnızca {p}",
+  "Le meilleur prix": "En iyi fiyat",
+  "Tes stats mois par mois et ta dépense réelle": "Ay ay istatistiklerin ve gerçek harcaman",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Ne zaman ağırlık artıracağını söyleyen hazır programlar",
+  "Toutes les couleurs et accessoires de ton dino": "Dinon için tüm renkler ve aksesuarlar",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "Teklifler yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+  "S’abonner": "Abone ol",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "Abonelik kendiliğinden yenilenir. Dilediğin zaman, mevcut dönem bitmeden en az 24 saat önce {s} hesabının ayarlarından iptal edebilirsin.",
+  "Restaurer mes achats": "Satın alımları geri yükle",
+  "Conditions d’utilisation": "Kullanım koşulları",
+  "Confidentialité": "Gizlilik",
+  "Bienvenue dans Premium ! 👑": "Premium’a hoş geldin! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "Satın alma tamamlanamadı. Birazdan tekrar dene.",
+  "Achats restaurés": "Satın alımlar geri yüklendi",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "Bu {s} hesabında geri yüklenecek abonelik yok.",
+  "Actif. Gérer mon abonnement": "Etkin. Aboneliğimi yönet",
+  "Stats, programmes et tout le dino": "İstatistikler, programlar ve dinonun tamamı",
+  "Découvrir Premium": "Premium’u keşfet"
 };

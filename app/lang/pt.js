@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "Às 20 h, nos dias em que você ainda não anotou nada.",
   "Rappel du soir arrêté": "Lembrete da noite desativado",
   "Rappel du soir activé": "Lembrete da noite ativado",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Permita as notificações do Dinokal nos ajustes do celular."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Permita as notificações do Dinokal nos ajustes do celular.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} por ano",
+  "{p} par mois": "{p} por mês",
+  "soit {p} par mois": "só {p} por mês",
+  "Le meilleur prix": "O melhor preço",
+  "Tes stats mois par mois et ta dépense réelle": "Suas estatísticas mês a mês e seu gasto real",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Programas prontos que dizem quando aumentar a carga",
+  "Toutes les couleurs et accessoires de ton dino": "Todas as cores e acessórios do seu dino",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "Não foi possível carregar as ofertas. Verifique sua conexão e tente de novo.",
+  "S’abonner": "Assinar",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "A assinatura é renovada automaticamente. Você pode cancelar quando quiser nos ajustes da sua conta {s}, até 24 h antes do fim do período atual.",
+  "Restaurer mes achats": "Restaurar compras",
+  "Conditions d’utilisation": "Termos de uso",
+  "Confidentialité": "Privacidade",
+  "Bienvenue dans Premium ! 👑": "Boas-vindas ao Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "A compra não foi concluída. Tente de novo daqui a pouco.",
+  "Achats restaurés": "Compras restauradas",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "Nenhuma assinatura para restaurar nesta conta {s}.",
+  "Actif. Gérer mon abonnement": "Ativa. Gerenciar minha assinatura",
+  "Stats, programmes et tout le dino": "Estatísticas, programas e o dino completo",
+  "Découvrir Premium": "Conhecer o Premium"
 };

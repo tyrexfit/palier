@@ -351,3 +351,10 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 @keyframes sheetin{from{transform:translateY(100%)}}
 @keyframes sheetout{to{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet.out{animation:none}}
+/* Écran d'abonnement Premium (appli iPhone / Android, js/abo.js) */
+.aboh{text-align:center}.aboh .mini{display:block;width:120px;height:120px;margin:0 auto}.aboh h1{margin-top:6px}
+.alist{margin:14px 0 18px;padding:0;list-style:none}.alist li{position:relative;padding:6px 0 6px 30px}
+.alist li::before{content:"✓";position:absolute;left:4px;color:var(--acc);font-weight:800}
+.aplan{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:10px;color:var(--ink)}
+.aplan[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--acc);background:var(--wash)}
+.aplan small{display:block;color:var(--mut);margin-top:2px}

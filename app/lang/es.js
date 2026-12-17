@@ -1228,5 +1228,26 @@
   "À 20 h, les jours où tu n’as encore rien noté.": "A las 20 h, los días en que aún no has anotado nada.",
   "Rappel du soir arrêté": "Recordatorio de la noche desactivado",
   "Rappel du soir activé": "Recordatorio de la noche activado",
-  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Permite las notificaciones de Dinokal en los ajustes del teléfono."
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Permite las notificaciones de Dinokal en los ajustes del teléfono.",
+  // Abonnement Premium (js/abo.js)
+  "{p} par an": "{p} al año",
+  "{p} par mois": "{p} al mes",
+  "soit {p} par mois": "solo {p} al mes",
+  "Le meilleur prix": "El mejor precio",
+  "Tes stats mois par mois et ta dépense réelle": "Tus estadísticas mes a mes y tu gasto real",
+  "Les programmes tout prêts, qui te disent quand monter la charge": "Programas listos que te dicen cuándo subir el peso",
+  "Toutes les couleurs et accessoires de ton dino": "Todos los colores y accesorios de tu dino",
+  "Les offres ne se chargent pas. Vérifie ta connexion et réessaie.": "No se pudieron cargar las ofertas. Revisa tu conexión y vuelve a intentarlo.",
+  "S’abonner": "Suscribirme",
+  "L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.": "La suscripción se renueva sola. Puedes cancelarla cuando quieras en los ajustes de tu cuenta de {s}, como mínimo 24 h antes de que termine el periodo actual.",
+  "Restaurer mes achats": "Restaurar compras",
+  "Conditions d’utilisation": "Condiciones de uso",
+  "Confidentialité": "Privacidad",
+  "Bienvenue dans Premium ! 👑": "¡Bienvenido a Premium! 👑",
+  "L’achat n’a pas abouti. Réessaie dans un instant.": "La compra no se completó. Inténtalo de nuevo en un momento.",
+  "Achats restaurés": "Compras restauradas",
+  "Aucun abonnement à restaurer avec ce compte {s}.": "No hay ninguna suscripción que restaurar en esta cuenta de {s}.",
+  "Actif. Gérer mon abonnement": "Activa. Gestionar mi suscripción",
+  "Stats, programmes et tout le dino": "Estadísticas, programas y todo el dino",
+  "Découvrir Premium": "Descubrir Premium"
 };
