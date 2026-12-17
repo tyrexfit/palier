@@ -1,0 +1,5 @@
+/* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
+"NSHealthShareUsageDescription" = "O Dinokal lê seus passos no app Saúde para preencher sua meta do dia e seu desafio com amigos.";
+"NSHealthUpdateUsageDescription" = "O Dinokal não grava nada no app Saúde.";
+"NSCameraUsageDescription" = "A câmera serve para ler um código de barras ou tirar uma foto da sua refeição.";
+"NSPhotoLibraryUsageDescription" = "Para escolher uma foto da sua refeição.";

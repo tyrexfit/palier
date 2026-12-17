@@ -25,13 +25,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>L’appareil photo sert à scanner un code-barres ou à prendre ton repas en photo.</string>
+	<string>The camera is used to scan a barcode or take a photo of your meal.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Dinokal lit tes pas dans Santé pour remplir ton objectif du jour et ton défi entre amis.</string>
+	<string>Dinokal reads your steps from Health to fill in your daily goal and your challenge with friends.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Dinokal n’écrit rien dans Santé.</string>
+	<string>Dinokal doesn’t write anything to Health.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pour choisir une photo de ton repas.</string>
+	<string>To pick a photo of your meal.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

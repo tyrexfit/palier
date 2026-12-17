@@ -1,0 +1,5 @@
+/* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
+"NSHealthShareUsageDescription" = "Dinokal liest deine Schritte aus Health, um dein Tagesziel und deine Challenge mit Freunden zu füllen.";
+"NSHealthUpdateUsageDescription" = "Dinokal schreibt nichts in Health.";
+"NSCameraUsageDescription" = "Mit der Kamera scannst du einen Barcode oder fotografierst deine Mahlzeit.";
+"NSPhotoLibraryUsageDescription" = "Um ein Foto deiner Mahlzeit auszuwählen.";
