@@ -1218,4 +1218,15 @@
   "Bras-épaules": "Armen en schouders",
   "Full body": "Full body",
   "Pecs-dos": "Borst en rug",
+  // Appli iPhone / Android (js/natif.js)
+  "Lus dans l’app Santé de ton iPhone.": "Gelezen uit de Gezondheid-app op je iPhone.",
+  "Lus dans Health Connect.": "Gelezen uit Health Connect.",
+  "Santé n’est pas disponible sur cet appareil.": "Gezondheid is niet beschikbaar op dit apparaat.",
+  "Installe Health Connect pour lire tes pas.": "Installeer Health Connect om je stappen te lezen.",
+  "Tu as noté ta journée ? Ty t’attend 🦖": "Heb je je dag al ingevuld? Ty wacht op je 🦖",
+  "Rappel du soir": "Herinnering ’s avonds",
+  "À 20 h, les jours où tu n’as encore rien noté.": "Om 20.00 uur, op dagen dat je nog niets hebt ingevuld.",
+  "Rappel du soir arrêté": "Herinnering ’s avonds uit",
+  "Rappel du soir activé": "Herinnering ’s avonds aan",
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Sta meldingen van Dinokal toe in de instellingen van je telefoon."
 };

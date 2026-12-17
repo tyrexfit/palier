@@ -1120,5 +1120,16 @@
   "3 jours par semaine : deux séances bas du corps, une haut du corps": "3 days a week: two lower-body workouts, one upper-body",
   "Fessiers A": "Glutes A",
   "Fessiers B": "Glutes B",
-  "Haut du corps": "Upper body"
+  "Haut du corps": "Upper body",
+  // Appli iPhone / Android (js/natif.js)
+  "Lus dans l’app Santé de ton iPhone.": "Read from the Health app on your iPhone.",
+  "Lus dans Health Connect.": "Read from Health Connect.",
+  "Santé n’est pas disponible sur cet appareil.": "Health isn’t available on this device.",
+  "Installe Health Connect pour lire tes pas.": "Install Health Connect to read your steps.",
+  "Tu as noté ta journée ? Ty t’attend 🦖": "Logged your day? Ty is waiting 🦖",
+  "Rappel du soir": "Evening reminder",
+  "À 20 h, les jours où tu n’as encore rien noté.": "At 8 pm, on days you haven’t logged anything yet.",
+  "Rappel du soir arrêté": "Evening reminder off",
+  "Rappel du soir activé": "Evening reminder on",
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Allow Dinokal notifications in your phone settings."
 };

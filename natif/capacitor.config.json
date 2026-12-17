@@ -1,0 +1,11 @@
+{
+  "appId": "com.dinokal.app",
+  "appName": "Dinokal",
+  "webDir": "../app",
+  "backgroundColor": "#f2f4f3",
+  "ios": { "contentInset": "never", "scheme": "Dinokal" },
+  "android": { "adjustMarginsForEdgeToEdge": "auto" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#2f7d55" }
+  }
+}

@@ -1218,4 +1218,15 @@
   "Bras-épaules": "Ramiona i barki",
   "Full body": "Full body",
   "Pecs-dos": "Klatka i plecy",
+  // Appli iPhone / Android (js/natif.js)
+  "Lus dans l’app Santé de ton iPhone.": "Odczytywane z aplikacji Zdrowie na iPhonie.",
+  "Lus dans Health Connect.": "Odczytywane z Health Connect.",
+  "Santé n’est pas disponible sur cet appareil.": "Aplikacja Zdrowie nie jest dostępna na tym urządzeniu.",
+  "Installe Health Connect pour lire tes pas.": "Zainstaluj Health Connect, aby odczytywać kroki.",
+  "Tu as noté ta journée ? Ty t’attend 🦖": "Dzisiejszy dzień zapisany? Ty czeka 🦖",
+  "Rappel du soir": "Wieczorne przypomnienie",
+  "À 20 h, les jours où tu n’as encore rien noté.": "O 20:00, w dni, kiedy nic jeszcze nie zostało zapisane.",
+  "Rappel du soir arrêté": "Wieczorne przypomnienie wyłączone",
+  "Rappel du soir activé": "Wieczorne przypomnienie włączone",
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Zezwól na powiadomienia Dinokal w ustawieniach telefonu."
 };

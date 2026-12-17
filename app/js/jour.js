@@ -76,7 +76,7 @@ function goals(e, pl) {
   };
   const input = (f, val, unit, mode) => `<span class="field"><input id="i-${f}" data-f="${f}" inputmode="${mode}" autocomplete="off" value="${val}" placeholder="–" aria-label="${f === 's' ? tx('Pas') : tx('Heures de sommeil')}"><span>${unit}</span></span>`;
   const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
-  return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${localStorage.getItem(APAS) ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
+  return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${pasAuto() ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
     + row('z', tx('Sommeil'), tx('Objectif 7 à 9 h'), input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
     + row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }) + (pl.day ? ` · ${pl.day === 'train' ? tx('séance') : tx('repos')}` : ''), shown(e.k, 'kcal'), e.k, pl.kcal, true)
     + row('p', tx('Protéines'), tx('Objectif {x}', { x: `${pl.p} g` }), shown(e.p, 'g'), e.p, pl.p, true);

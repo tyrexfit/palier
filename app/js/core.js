@@ -15,6 +15,8 @@ const parse = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); r
 
 /* Dinokal Premium. Version de test entre potes : tout est ouvert. À brancher sur l'abonnement au lancement sur les stores. */
 let premium = true;
+/* Dans l'appli iPhone / Android (Capacitor) plutôt que dans le navigateur : voir js/natif.js. */
+const NATIF = !!window.Capacitor?.isNativePlatform?.(), OS = NATIF ? Capacitor.getPlatform() : 'web';
 let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, pview = null, info = false, fwhen = 'semaine', draft = null, step = 0, login = null;
 
 function load() {

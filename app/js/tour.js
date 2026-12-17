@@ -2,7 +2,7 @@
    Un voile sombre avec un trou autour de l'élément montré, et Ty qui parle dans une bulle. */
 const TOUR = 'palier.tour', HINT = 'palier.installhint';
 // Le tour ne se lance que dans l'app installée ; dans le navigateur, Ty propose de l'installer.
-const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const APP = NATIF || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
   ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'

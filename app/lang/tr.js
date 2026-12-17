@@ -1218,4 +1218,15 @@
   "Bras-épaules": "Kol ve omuz",
   "Full body": "Full body",
   "Pecs-dos": "Göğüs ve sırt",
+  // Appli iPhone / Android (js/natif.js)
+  "Lus dans l’app Santé de ton iPhone.": "iPhone’undaki Sağlık uygulamasından okunur.",
+  "Lus dans Health Connect.": "Health Connect’ten okunur.",
+  "Santé n’est pas disponible sur cet appareil.": "Sağlık bu cihazda kullanılamıyor.",
+  "Installe Health Connect pour lire tes pas.": "Adımlarını okumak için Health Connect’i yükle.",
+  "Tu as noté ta journée ? Ty t’attend 🦖": "Bugünü kaydettin mi? Ty seni bekliyor 🦖",
+  "Rappel du soir": "Akşam hatırlatıcısı",
+  "À 20 h, les jours où tu n’as encore rien noté.": "Saat 20.00’de, henüz hiçbir şey kaydetmediğin günlerde.",
+  "Rappel du soir arrêté": "Akşam hatırlatıcısı kapatıldı",
+  "Rappel du soir activé": "Akşam hatırlatıcısı açıldı",
+  "Autorise les notifications de Dinokal dans les réglages du téléphone.": "Telefon ayarlarından Dinokal bildirimlerine izin ver."
 };
