@@ -1,14 +1,14 @@
-/* ---------- Tour guidé : Ty, le petit T-rex, présente l'app ----------
-   Un voile sombre avec un trou autour de l'élément montré, et Ty qui parle dans une bulle. */
+/* ---------- Tour guidé : Rex, le petit T-rex, présente l'app ----------
+   Un voile sombre avec un trou autour de l'élément montré, et Rex qui parle dans une bulle. */
 const TOUR = 'palier.tour', HINT = 'palier.installhint';
-// Le tour ne se lance que dans l'app installée ; dans le navigateur, Ty propose de l'installer.
+// Le tour ne se lance que dans l'app installée ; dans le navigateur, Rex propose de l'installer.
 const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
   ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'
   : 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖' }];
 const TOUR_STEPS = [
-  { tab: 'jour', say: 'Salut, moi c’est Ty ! Je vais te faire visiter Dinokal. Ça prend une minute.' },
+  { tab: 'jour', say: 'Salut, moi c’est Rex ! Je vais te faire visiter Dinokal. Ça prend une minute.' },
   { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
   { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
   { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },

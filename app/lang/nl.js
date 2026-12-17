@@ -741,7 +741,7 @@
   "Ho ho ho !": "Ho ho ho!",
   "Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖": "Zet me op je beginscherm, dat is veel beter! Tik in Safari op Deel ⬆︎ en dan op ‘Zet op beginscherm’. Daar laat ik je alles zien 🦖",
   "Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖": "Zet me op je beginscherm, dat is veel beter! Open het menu ⋮ van je browser en dan ‘App installeren’ of ‘Toevoegen aan startscherm’. Daar laat ik je alles zien 🦖",
-  "Salut, moi c’est Ty ! Je vais te faire visiter Dinokal. Ça prend une minute.": "Hoi, ik ben Ty! Ik laat je Dinokal zien. Het duurt een minuutje.",
+  "Salut, moi c’est Rex ! Je vais te faire visiter Dinokal. Ça prend une minute.": "Hoi, ik ben Rex! Ik laat je Dinokal zien. Het duurt een minuutje.",
   "Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.": "Schuif elke ochtend nuchter de liniaal of typ je gewicht. Ik neem het gemiddelde om de schommelingen van dag tot dag glad te strijken.",
   "Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.": "Je doelen voor vandaag: stappen, slaap, calorieën en eiwit. De kleur laat zien waar je staat. Tik op een regel om hem in te vullen.",
   "Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.": "Hier noteer je wat je eet. Ik laat je calorieën, koolhydraten, vet en eiwit zien. Tik op ⇄ om te zien wat je nog over hebt.",
