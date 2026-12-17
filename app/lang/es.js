@@ -1255,5 +1255,10 @@
   "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Para reconocer tus alimentos, tu texto o tu foto pasa por el servidor de Dinokal hasta la IA Claude de Anthropic, que devuelve la lista de alimentos.",
   "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "Dinokal no guarda ni el texto ni la foto, y Anthropic no los usa para entrenar su IA.",
   "J’accepte": "Acepto",
-  "Non merci": "No, gracias"
+  "Non merci": "No, gracias",
+  // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Pasos automáticos</b>: con tu permiso, Dinokal solo lee tu número de pasos en la app Salud. Se guarda con tus demás datos, como si lo hubieras anotado tú.",
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Pasos automáticos</b>: con tu permiso, Dinokal solo lee tu número de pasos en Health Connect. Se guarda con tus demás datos, como si lo hubieras anotado tú.",
+  "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Suscripción Premium</b>: el pago pasa por Apple. RevenueCat, que gestiona las suscripciones de Dinokal, recibe un identificador de cuenta y el estado de tu suscripción, nunca tu tarjeta.",
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Suscripción Premium</b>: el pago pasa por Google Play. RevenueCat, que gestiona las suscripciones de Dinokal, recibe un identificador de cuenta y el estado de tu suscripción, nunca tu tarjeta."
 };

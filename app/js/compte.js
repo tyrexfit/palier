@@ -147,10 +147,12 @@ function infoView() {
     ${sec('Ce que Dinokal garde', ['<b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.',
       '<b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.',
       'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
-      'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.'])}
+      'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.',
+      ...(NATIF ? [OS === 'ios' ? '<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.' : '<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.'] : [])])}
     ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement avec les amis que tu as ajoutés, ton prénom, ton dino, tes pas et des totaux de la semaine (séances, pesées, badges, série). Jamais ton poids, tes repas ni tes mesures.',
       '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
       '<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.',
+      ...(ABO ? [OS === 'ios' ? '<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.' : '<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.'] : []),
       'Pas de publicité, pas de pisteur, rien n’est revendu.'])}
     ${sec('Tes droits', ['<b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».',
       '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',

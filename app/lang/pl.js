@@ -1255,5 +1255,10 @@
   "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Żeby rozpoznać, co jesz, twój tekst albo zdjęcie trafia przez serwer Dinokal do AI Claude firmy Anthropic, która odsyła listę produktów.",
   "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "Dinokal nie zapisuje ani tekstu, ani zdjęcia, a Anthropic nie używa ich do trenowania swojej AI.",
   "J’accepte": "Zgadzam się",
-  "Non merci": "Nie, dziękuję"
+  "Non merci": "Nie, dziękuję",
+  // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatyczne kroki</b>: za twoją zgodą Dinokal odczytuje tylko liczbę twoich kroków z aplikacji Zdrowie. Zapisuje ją z resztą twoich danych, tak jakbyś wpisał ją sam.",
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatyczne kroki</b>: za twoją zgodą Dinokal odczytuje tylko liczbę twoich kroków z Health Connect. Zapisuje ją z resztą twoich danych, tak jakbyś wpisał ją sam.",
+  "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Subskrypcja Premium</b>: płatność idzie przez Apple. RevenueCat, który obsługuje subskrypcje Dinokal, dostaje identyfikator konta i stan twojej subskrypcji, nigdy dane karty.",
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Subskrypcja Premium</b>: płatność idzie przez Google Play. RevenueCat, który obsługuje subskrypcje Dinokal, dostaje identyfikator konta i stan twojej subskrypcji, nigdy dane karty."
 };

@@ -1255,5 +1255,10 @@
   "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Om je eten te herkennen, gaat je tekst of foto via de server van Dinokal naar Claude, de AI van Anthropic, die de lijst met voedingsmiddelen terugstuurt.",
   "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "Dinokal bewaart de tekst en de foto niet, en Anthropic gebruikt ze niet om zijn AI te trainen.",
   "J’accepte": "Ik ga akkoord",
-  "Non merci": "Nee, bedankt"
+  "Non merci": "Nee, bedankt",
+  // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische stappen</b>: met jouw toestemming leest Dinokal alleen je aantal stappen uit de Gezondheid-app. Het wordt bij je andere gegevens bewaard, alsof je het zelf had ingevuld.",
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische stappen</b>: met jouw toestemming leest Dinokal alleen je aantal stappen uit Health Connect. Het wordt bij je andere gegevens bewaard, alsof je het zelf had ingevuld.",
+  "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-abonnement</b>: de betaling loopt via Apple. RevenueCat, dat de abonnementen voor Dinokal beheert, krijgt een account-ID en de status van je abonnement, nooit je kaartgegevens.",
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-abonnement</b>: de betaling loopt via Google Play. RevenueCat, dat de abonnementen voor Dinokal beheert, krijgt een account-ID en de status van je abonnement, nooit je kaartgegevens."
 };

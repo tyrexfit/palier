@@ -1255,5 +1255,10 @@
   "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Para reconhecer seus alimentos, seu texto ou sua foto passa pelo servidor do Dinokal até a IA Claude, da Anthropic, que devolve a lista de alimentos.",
   "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "O Dinokal não guarda nem o texto nem a foto, e a Anthropic não os usa para treinar a IA dela.",
   "J’accepte": "Aceito",
-  "Non merci": "Não, obrigado"
+  "Non merci": "Não, obrigado",
+  // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no app Saúde. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
+  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no Health Connect. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
+  "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pela Apple. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão.",
+  "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pelo Google Play. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão."
 };
