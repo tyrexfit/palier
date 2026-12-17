@@ -1249,5 +1249,11 @@
   "Aucun abonnement à restaurer avec ce compte {s}.": "Bu {s} hesabında geri yüklenecek abonelik yok.",
   "Actif. Gérer mon abonnement": "Etkin. Aboneliğimi yönet",
   "Stats, programmes et tout le dino": "İstatistikler, programlar ve dinonun tamamı",
-  "Découvrir Premium": "Premium’u keşfet"
+  "Découvrir Premium": "Premium’u keşfet",
+  // Accord avant la première analyse par l'IA
+  "Avant ta première analyse": "İlk analizinden önce",
+  "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Yiyeceklerini tanımak için metnin ya da fotoğrafın Dinokal sunucusu üzerinden Anthropic’in yapay zekâsı Claude’a gider, o da yiyecek listesini geri gönderir.",
+  "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "Dinokal ne metni ne de fotoğrafı saklar; Anthropic de bunları yapay zekâsını eğitmek için kullanmaz.",
+  "J’accepte": "Kabul ediyorum",
+  "Non merci": "Hayır, teşekkürler"
 };

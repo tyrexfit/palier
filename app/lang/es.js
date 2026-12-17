@@ -1249,5 +1249,11 @@
   "Aucun abonnement à restaurer avec ce compte {s}.": "No hay ninguna suscripción que restaurar en esta cuenta de {s}.",
   "Actif. Gérer mon abonnement": "Activa. Gestionar mi suscripción",
   "Stats, programmes et tout le dino": "Estadísticas, programas y todo el dino",
-  "Découvrir Premium": "Descubrir Premium"
+  "Découvrir Premium": "Descubrir Premium",
+  // Accord avant la première analyse par l'IA
+  "Avant ta première analyse": "Antes de tu primer análisis",
+  "Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.": "Para reconocer tus alimentos, tu texto o tu foto pasa por el servidor de Dinokal hasta la IA Claude de Anthropic, que devuelve la lista de alimentos.",
+  "Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.": "Dinokal no guarda ni el texto ni la foto, y Anthropic no los usa para entrenar su IA.",
+  "J’accepte": "Acepto",
+  "Non merci": "No, gracias"
 };

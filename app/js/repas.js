@@ -5,6 +5,7 @@ const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz bl
 let index = null, offCtl = null, scanStop = null;
 /* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
 let aiOn = true;
+const IAOK = 'palier.iaok'; // accord donné pour l'envoi à l'IA
 // aliments en plus, portions toutes prêtes et « Courants » de la langue choisie
 const FX = () => lang === 'fr' ? { extra: Calc.EXTRA, common: Calc.COMMON, starters: STARTERS } : lang === 'fr-CA' ? ((q = self.FOODS?.['fr-CA'] || {}) => ({ extra: [...Calc.EXTRA, ...(q.rows || [])], common: { ...Calc.COMMON, ...q.common }, starters: q.starters || STARTERS, tags: q.tags }))() : lang === 'en' ? { extra: Calc.EXTRA_EN, common: Calc.COMMON_EN, starters: STARTERS_EN } : { extra: [], common: {}, starters: [], ...self.FOODS?.[lang] };
 const foodIndex = () => index ||= (Calc.setCommon(FX().common, FX().tags), Calc.foodIndex([...foodTable(), ...FX().extra], Object.keys(FX().common)));
@@ -165,6 +166,16 @@ function foodView() {
         <p style="margin:12px 0 0">${tx('Dinokal retrouve chaque aliment et sa quantité. Tu vérifies, et c’est noté en quelques secondes.')}</p></section>
         <button class="btn" id="wok" style="margin-top:16px">${tx('Compris')}</button>`;
       $('#fb').onclick = $('#wok').onclick = () => leave({ v: 'search', q: '' });
+      return;
+    }
+    // Accord explicite avant le premier envoi à l'IA (règle Apple 5.1.2 : partage avec une IA tierce). Rien ne part avant « J’accepte ».
+    if (Cloud.session() && !localStorage.getItem(IAOK)) {
+      view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card"><h2 style="margin-top:0">${tx('Avant ta première analyse')}</h2>
+        <p style="margin:12px 0">${tx('Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.')}</p>
+        <p style="margin:0">${tx('Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.')}</p></section>
+        <button class="btn" id="iaok" style="margin-top:16px">${tx('J’accepte')}</button><button class="btn ghost" id="iano" style="margin-top:12px">${tx('Non merci')}</button>`;
+      $('#iaok').onclick = () => { localStorage.setItem(IAOK, '1'); fWrite(); };
+      $('#fb').onclick = $('#iano').onclick = () => { delete food.w; leave({ v: 'search', q: '' }); };
       return;
     }
     const w = food.w ||= { text: '', items: null }, unitOf = f => f.u || (Calc.isDrink(f.n) ? 'ml' : 'g');

@@ -372,7 +372,12 @@ async function scenario(name, fn) {
     click('#ia'); await until(() => $('#lin'), 'compte demandé hors connexion'); ok(!$('#wt'), 'pas de saisie sans compte');
     const C = win.eval('Cloud'), real = { session: C.session, mealText: C.mealText };
     C.session = () => ({ uid: 'u', rt: 'r' });
-    click('#fb'); await until(() => $('#ia'), 'retour recherche'); click('#ia'); await until(() => $('#wt'), 'zone de texte');
+    let iaCalls = 0; C.mealText = async () => { iaCalls++; return []; };
+    click('#fb'); await until(() => $('#ia'), 'retour recherche'); click('#ia'); await until(() => $('#iaok'), 'accord demandé avant la première analyse');
+    ok(!$('#wt') && /Anthropic/.test(text('#view')), 'l’IA tierce est nommée, pas encore de saisie');
+    click('#iano'); await until(() => $('#ia'), 'Non merci : retour recherche'); ok(!iaCalls && !win.localStorage.getItem('palier.iaok'), 'refus : rien envoyé, rien retenu');
+    click('#ia'); await until(() => $('#iaok'), 'accord redemandé'); click('#iaok');
+    await until(() => $('#wt'), 'zone de texte'); ok(win.localStorage.getItem('palier.iaok') === '1' && !iaCalls, 'accord retenu, toujours rien envoyé'); C.mealText = real.mealText;
     C.mealText = async () => { throw Object.assign(new Error('rate'), { kind: 'rate' }); };
     type('#wt', '3 oeufs'); $('#wf').requestSubmit(); await until(() => /limite/.test(text('#wres')), 'limite du jour expliquée');
     let asked = '';
