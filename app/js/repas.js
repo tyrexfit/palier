@@ -5,7 +5,9 @@ const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz bl
 let index = null, offCtl = null, scanStop = null;
 /* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
 let aiOn = true;
-const foodIndex = () => index ||= Calc.foodIndex([...foodTable(), ...(lang === 'en' ? Calc.EXTRA_EN : Calc.EXTRA)], Object.keys(lang === 'en' ? Calc.COMMON_EN : Calc.COMMON));
+// aliments en plus, portions toutes prêtes et « Courants » de la langue choisie
+const FX = () => lang === 'fr' ? { extra: Calc.EXTRA, common: Calc.COMMON, starters: STARTERS } : lang === 'fr-CA' ? ((q = self.FOODS?.['fr-CA'] || {}) => ({ extra: [...Calc.EXTRA, ...(q.rows || [])], common: { ...Calc.COMMON, ...q.common }, starters: q.starters || STARTERS, tags: q.tags }))() : lang === 'en' ? { extra: Calc.EXTRA_EN, common: Calc.COMMON_EN, starters: STARTERS_EN } : { extra: [], common: {}, starters: [], ...self.FOODS?.[lang] };
+const foodIndex = () => index ||= (Calc.setCommon(FX().common, FX().tags), Calc.foodIndex([...foodTable(), ...FX().extra], Object.keys(FX().common)));
 const SLOTS = ['Petit-déj', 'Déjeuner', 'Dîner', 'Collations'], TO = ['au petit-déj', 'au déjeuner', 'au dîner', 'aux collations']; // traduits à l'affichage
 /* Photo d'un repas : réduite sur le téléphone (1024 px, JPEG) avant l'envoi, soit 100 à 300 Ko au lieu de plusieurs Mo.
    Renvoie le JPEG en base64, ou null si le navigateur ne sait pas lire l'image. */
@@ -20,7 +22,7 @@ async function shrinkPhoto(file, max = 1024) {
   } catch { return null; } finally { URL.revokeObjectURL(url); }
 }
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */
-const OFF_FIELDS = () => `product_name,product_name_${lang},brands,nutriments,serving_quantity`;
+const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,nutriments,serving_quantity`;
 function repas() {
   if (food) return foodView();
   const pl = Calc.dayPlan(state, day), all = Calc.dayFoods(state.entries[day]).map((it, i) => ({ it, i })), tot = Calc.foodTotal(all.map(x => x.it));
@@ -108,7 +110,7 @@ function foodView() {
         if (recs.length) h += `<h2>${tx('Mes recettes')}</h2><section class="card list">${recs.map((f, i) => `<div class="mrow">${pickRow(f, `data-rc="${i}"`)}<button class="plus" data-re="${i}" aria-label="${tx('Modifier la recette {n}', { n: esc(f.n) })}">✎</button></div>`).join('')}</section>`;
         if (meals.length) h += `<h2>${tx('Mes favoris')}</h2><section class="card list">${meals.map((m, i) => { const t = Calc.foodTotal(m.items); return `<div class="mrow">${`<button class="frow" data-ml="${i}"><span>${esc(m.n)}<small>${pgl(t)}</small></span><b>${nf(t.k)} kcal</b></button>`}<button class="plus" data-ma="${i}" aria-label="${tx('Ajouter {n}', { n: esc(m.n) })}">+</button></div>`; }).join('')}</section>`;
         if (rec.length) h += `<h2>${tx('Récents')}</h2><section class="card list">${rec.slice(0, 15).map((f, i) => `<div class="mrow">${foodRow(f, `data-r="${i}"`)}<button class="plus" data-ra="${i}" aria-label="${tx('Ajouter {n}', { n: `${esc(f.n)}, ${qty(f)}` })}">+</button></div>`).join('')}</section>`;
-        if (rec.length < 5) { basics = (lang === 'en' ? STARTERS_EN : STARTERS).filter(n => !rec.some(r => r.n === n)).map(n => index.find(f => f.n === n)).filter(Boolean); h += `<h2>${tx('Courants')}</h2><section class="card list">${basics.map((f, i) => pickRow(f, `data-b="${i}"`)).join('')}</section>`; }
+        if (rec.length < 5) { basics = FX().starters.filter(n => !rec.some(r => r.n === n)).map(n => index.find(f => f.n === n)).filter(Boolean); h += `<h2>${tx('Courants')}</h2><section class="card list">${basics.map((f, i) => pickRow(f, `data-b="${i}"`)).join('')}</section>`; }
       } else {
         const own = [...recs, ...rec.filter(r => !recs.some(x => x.n === r.n))];
         const mine = Calc.searchFoods(Calc.foodIndex(own.map(f => [f.n, f.k, f.p]), []), s, 4).map(f => own.find(r => r.n === f.n));
@@ -117,7 +119,7 @@ function foodView() {
         h += `<div id="off"><button class="btn ghost" id="go" style="margin-top:16px">${tx('Chercher « {q} » dans les marques', { q: esc(s.slice(0, 30)) })}</button></div>`;
       }
       h += `<div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap"><button class="btn link" id="own" style="background:none;width:auto">${tx('Créer un aliment')}</button>${rd ? '' : `<button class="btn link" id="newrec" style="background:none;width:auto">${tx('Créer une recette')}</button>`}</div>`;
-      if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${lang === 'fr' ? 'fr' : 'world'}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
+      if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
       res.innerHTML = h;
       res.querySelectorAll('[data-h]').forEach(b => b.onclick = () => pick(hits[b.dataset.h]));
       res.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(basics[b.dataset.b]));
@@ -143,7 +145,7 @@ function foodView() {
     offCtl?.abort(); const ctl = offCtl = new AbortController(), timer = setTimeout(() => ctl.abort('lent'), 12000);
     const fail = m => { box.innerHTML = `<p style="padding:20px 0 12px;text-align:center" role="status">${m}</p><button class="btn ghost" id="go">${tx('Réessayer')}</button>`; $('#go').onclick = () => brands(s, pick); };
     try {
-      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang}&page_size=24&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
+      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang.slice(0, 2)}&page_size=24&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
       const seen = new Set(), L = ((await r.json()).hits || []).map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
       if (!box.isConnected) return;
@@ -185,7 +187,7 @@ function foodView() {
     const draw = () => {
       if (!w.items) { res.innerHTML = ''; return; }
       if (!w.items.length) { res.innerHTML = `<p style="margin-top:20px">${w.img ? tx('Je n’ai pas reconnu d’aliment sur la photo. Essaie de plus près et bien éclairé, ou écris ce que tu as mangé.') : tx('Je n’ai pas reconnu d’aliment. Essaie avec des quantités : « 2 œufs, 150 g de riz ».')}</p>`; return; }
-      res.innerHTML = `<h2>${tx('Vérifie avant d’ajouter')}</h2><section class="card list">${w.items.map((x, i) => `<div class="airow"><small class="mut">${lang === 'en' ? `“${esc(x.t)}”` : `« ${esc(x.t)} »`}</small>${x.hits.length ? `
+      res.innerHTML = `<h2>${tx('Vérifie avant d’ajouter')}</h2><section class="card list">${w.items.map((x, i) => `<div class="airow"><small class="mut">${quote(esc(x.t))}</small>${x.hits.length ? `
         <select data-s="${i}" aria-label="${tx('Aliment pour « {t} »', { t: esc(x.t) })}">${x.hits.map((f, j) => `<option value="${j}"${j === x.sel ? ' selected' : ''}>${esc(f.n)}</option>`).join('')}</select>
         <div class="airow-q"><div class="field"><input data-g="${i}" inputmode="decimal" autocomplete="off" aria-label="${tx('Quantité')}" value="${x.g}"><span>${unitOf(x.hits[x.sel])}</span></div><b data-k="${i}">${nf(kc(x))} kcal</b><button type="button" class="del" data-x="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.t) })}">×</button></div>`
         : `<div class="airow-q"><span class="small" style="flex:1">${tx('Pas trouvé dans la table : ajoute-le ensuite avec la recherche.')}</span><button type="button" class="del" data-x="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.t) })}">×</button></div>`}</div>`).join('')}</section>
@@ -284,8 +286,8 @@ function foodView() {
   function fItem() {
     const it = food.it, edit = food.i !== undefined, free = it.g == null, c = Calc.portions(it.n); let slot = m0, unit = it.u || 'g';
     const chips = () => free ? [] : [...(food.serv ? [[tx('1 portion'), food.serv]] : []), ...c.map(([l, g]) => [tx(l), g]), ...(unit === 'ml' ? [100, 250, 330, 500] : Calc.spoony(it.n) ? [10, 20, 50] : c.length ? [100, 200] : [50, 100, 150, 200]).map(g => [`${g} ${unit}`, g])];
-    const chipHtml = () => chips().map(([l, g]) => `<button type="button" data-g="${g}">${l}${/^\d+ (g|ml)$/.test(l) ? '' : ` ≈ ${g} ${unit}`}</button>`).join('');
-    const val = v => Number.isFinite(v) ? String(v).replace('.', lang === 'fr' ? ',' : '.') : '';
+    const chipHtml = () => chips().map(([l, g]) => `<button type="button" data-g="${g}">${tx(l)}${/^\d+ (g|ml)$/.test(l) ? '' : ` ≈ ${g} ${unit}`}</button>`).join('');
+    const val = v => Number.isFinite(v) ? String(v).replace('.', DEC()) : '';
     view.innerHTML = `${head(food.own ? (free ? tx('Noter un total') : tx('Créer un aliment')) : esc(it.n))}<form novalidate>
       ${food.own ? `<div class="q" style="margin-top:0"><label for="xn">${tx('Nom')}</label><div class="field"><input id="xn" autocomplete="off" maxlength="90" value="${esc(it.n)}"></div></div>` : ''}
       ${free ? '' : `<div class="q"><div class="row between" style="margin:0 0 8px"><label for="xg" style="margin:0">${tx('Quantité')}</label><div class="seg unit" role="group" aria-label="${tx('Unité')}">${['g', 'ml'].map(u => `<button type="button" data-u="${u}" aria-pressed="${unit === u}">${u === 'g' ? tx('Grammes') : tx('Millilitres')}</button>`).join('')}</div></div><div class="field"><input id="xg" inputmode="decimal" autocomplete="off" value="${val(it.g)}"><span id="xu">${unit}</span></div><div class="chips" id="xc">${chipHtml()}</div><p class="small mut" id="xml" ${unit === 'ml' ? '' : 'hidden'} style="margin-top:8px">${tx('1 ml est compté comme 1 g : c’est presque exact pour les boissons.')}</p></div>`}
@@ -331,7 +333,7 @@ function foodView() {
   /* Recette maison : ingrédients pesés crus, puis poids total une fois cuit ; portions facultatives. */
   function fRecipe() {
     const r = rd, old = r.at === undefined ? null : state.recipes[r.at], raw = r.items.reduce((a, x) => a + x.g, 0), T = Calc.foodTotal(r.items);
-    const val = v => Number.isFinite(v) ? String(v).replace('.', lang === 'fr' ? ',' : '.') : '';
+    const val = v => Number.isFinite(v) ? String(v).replace('.', DEC()) : '';
     view.innerHTML = `${head(old ? tx('Modifier la recette') : tx('Nouvelle recette'))}<form novalidate>
       <div class="q" style="margin-top:0"><label for="rn">${tx('Nom de la recette')}</label><div class="field"><input id="rn" autocomplete="off" maxlength="60" placeholder="${tx('Pâtes bolognaise')}" value="${esc(r.n || '')}"></div></div>
       <fieldset><legend>${tx('Ingrédients')} <span class="mut small" style="font-weight:400">${tx('pesés crus')}</span></legend>${r.items.length ? `<section class="card list">${r.items.map((x, i) => `<div class="mrow">${foodRow(x, 'tabindex="-1" disabled')}<button type="button" class="del" data-rx="${i}" aria-label="${tx('Retirer {n}', { n: esc(x.n) })}">×</button></div>`).join('')}</section><p class="small mut" style="margin-top:8px">${tx('Total : {k} kcal · {g} g crus', { k: nf(T.k), g: nf(raw) })}</p>` : `<p class="small mut">${tx('Ajoute chaque ingrédient avec son poids, comme pour un repas.')}</p>`}

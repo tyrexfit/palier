@@ -24,13 +24,15 @@ function load() {
 /* Table des aliments (foods.js, 215 Ko) : chargée à part, pour que l'app s'ouvre vite.
    start.js la demande juste après le premier affichage ; la recherche l'attend si besoin. */
 let foodsP = null;
-const FOODS_FILE = lang === 'en' ? 'foods-en.js' : 'foods.js'; // table de la langue choisie : Ciqual (Anses) ou USDA
-const foodTable = () => lang === 'en' ? (typeof FOODS_EN !== 'undefined' ? FOODS_EN : null) : (typeof CIQUAL !== 'undefined' ? CIQUAL : null);
-const foodsReady = () => !!foodTable();
+// table de la langue choisie : Ciqual (Anses), USDA, ou la liste du pays (foods-xx.js : self.FOODS.xx = { rows, common, starters })
+const FOODS_FILES = lang === 'fr' ? ['foods.js'] : lang === 'fr-CA' ? ['foods.js', 'foods-fr-CA.js'] : lang === 'en' ? ['foods-en.js'] : [`foods-${lang}.js`];
+const foodTable = () => isFr() ? (typeof CIQUAL !== 'undefined' ? CIQUAL : null) : lang === 'en' ? (typeof FOODS_EN !== 'undefined' ? FOODS_EN : null) : self.FOODS?.[lang]?.rows ?? null;
+const foodsReady = () => !!foodTable() && (lang !== 'fr-CA' || !!self.FOODS?.['fr-CA']);
 function loadFoods() {
   return foodsP ||= new Promise((ok, ko) => {
     if (foodsReady()) return ok();
-    const s = document.createElement('script'); s.src = FOODS_FILE; s.onload = ok; s.onerror = () => { s.remove(); foodsP = null; ko(new Error('foods')); }; document.head.append(s);
+    let left = FOODS_FILES.length;
+    for (const src of FOODS_FILES) { const s = document.createElement('script'); s.src = src; s.onload = () => --left || ok(); s.onerror = () => { s.remove(); foodsP = null; ko(new Error('foods')); }; document.head.append(s); }
   }).then(() => { if (state && fillMacros()) save(); });
 }
 /* Aliments notés avant le suivi des glucides et lipides : on les complète depuis la table Ciqual (même nom, mêmes calories). */

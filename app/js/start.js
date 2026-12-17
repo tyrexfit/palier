@@ -21,7 +21,10 @@ if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque r
 noelApply();
 langLoad().then(() => { // la langue d'abord, pour que le premier écran soit dans la bonne langue
   tStatic();
-  load(); gymRestore(); if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; } render(); if (Cloud.session()) queueSync(0);
-  if (state && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
+  load(); gymRestore(); let retour = null; try { retour = sessionStorage.getItem('palier.retour'); sessionStorage.removeItem('palier.retour'); } catch { /* navigation privée */ }
+  if (state && retour === 'reglages') { tab = 'profil'; pview = 'reglages'; } // on vient de changer de langue : on reste dans Réglages
+  else if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; }
+  render(); if (Cloud.session()) queueSync(0);
+  if (state && !retour && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
   setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
 });

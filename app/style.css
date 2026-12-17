@@ -336,3 +336,18 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .seg.days [aria-pressed=true]{background:var(--acc);color:var(--on)}
 dt small.sr{display:block;font-size:.75rem;color:var(--mut);font-weight:400}
 .dtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--wash);font-size:.75rem;font-weight:600;color:var(--mut)}
+
+/* Langue : une ligne, puis un menu qui monte du bas (tient avec autant de langues qu'on veut) */
+.langrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:8px;padding:0 14px;border-radius:12px;background:var(--wash);font-size:.9375rem;font-weight:600}
+.langrow svg{color:var(--mut)}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:8px 20px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;animation:sheetin .25s ease-out}
+dialog.sheet.out{animation:sheetout .2s ease-in forwards}
+dialog.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+dialog.sheet>b{display:block;font-size:1.0625rem;margin-bottom:4px}
+dialog.sheet [role=option]{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:left;font-size:1rem;font-weight:600}
+dialog.sheet [role=option]:last-child{border-bottom:0}
+dialog.sheet small{display:block;font-size:.8125rem;font-weight:400;color:var(--mut)}
+dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
+@keyframes sheetin{from{transform:translateY(100%)}}
+@keyframes sheetout{to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet.out{animation:none}}

@@ -16,9 +16,9 @@ const modeOf = o => Calc.exMode(o?.m);
 // Mode deviné d'après le nom, pour un exercice jamais fait.
 function autoMode(n) {
   const k = Calc.norm(n);
-  if (/\b(fente|lunge)/.test(k)) return 'r';
-  if (/\b(gainage|plank|planche|chaise|wall sit|hollow|l sit|suspension|dead hang)/.test(k)) return 't';
-  if (/\b(course|courir|footing|jogging|run|running|velo|bike|cycling|spinning|rameur|rower|rowing machine|elliptique|elliptical|corde a sauter|jump rope|natation|swim|danse|dance|zumba|tapis|treadmill|escalier|stair|marche|walk|hiit|cardio)/.test(k)) return 'c';
+  if (/\b(fente|lunge|zancada|afundo|avanco|ausfallschritt|split squat|affondi|affondo|uitvalspas|lunge|wykrok|przysiad bułgarski|lunge|bulgarian)/.test(k)) return 'r';
+  if (/\b(gainage|plank|planche|chaise|wall sit|hollow|l sit|suspension|dead hang|plancha|prancha|cadeirinha|isometri|unterarmstutz|seitstutz|wandsitzen|sedia al muro|plank laterale|tenuta|zijplank|wall sit|deska|krzesełko|plank|duvarda oturma)/.test(k)) return 't';
+  if (/\b(course|courir|footing|jogging|run|running|velo|bike|cycling|spinning|rameur|rower|rowing machine|elliptique|elliptical|corde a sauter|jump rope|natation|swim|danse|dance|zumba|tapis|treadmill|escalier|stair|marche|walk|hiit|cardio|correr|carrera|bici|ciclismo|eliptica|comba|natacion|nadar|baile|cinta|escalera|caminar|caminata|maquina de remo|corrida|caminhada|bicicleta|natacao|danca|esteira|escada|pular corda|eliptico|remo ergometro|laufen|lauf|joggen|gehen|spazier|radfahren|fahrrad|heimtrainer|rudergerat|crosstrainer|seilspringen|schwimmen|tanzen|laufband|treppe|wandern|corsa|camminata|cyclette|bici|vogatore|ellittica|scale|salto della corda|nuoto|danza|tapis roulant|nuotare|correre|hardlopen|wandelen|lopen|fietsen|hometrainer|roeimachine|crosstrainer|traplopen|touwtjespringen|zwemmen|dansen|loopband|bieganie|bieżnia|chodzenie|rowerek|rower|wioślarz|orbitrek|schody|skakanka|pływanie|taniec|koşu|yürüyüş|bisiklet|kürek|eliptik|merdiven|ip atlama|yüzme|dans)/.test(k)) return 'c';
   return 'r';
 }
 const TYPES_EN = ['Push', 'Pull', 'Legs', 'Upper body', 'Lower body', 'Full body', 'Chest and back', 'Arms and shoulders', 'Cardio'];
@@ -26,7 +26,7 @@ const TYPES = ['Push', 'Pull', 'Jambes', 'Haut du corps', 'Bas du corps', 'Full 
 // Toutes les séances, de la plus récente à la plus ancienne : { d, i (rang dans le jour), t, x }.
 const sessions = () => Object.keys(state.entries).sort().reverse().flatMap(d => Calc.daySessions(state.entries[d]).map((g, i) => ({ d, i, t: g.t, x: g.x })).reverse());
 const typeOf = g => g.t || tx('Séance');
-const exoNames = () => [...new Map([...sessions().flatMap(g => g.x.map(o => o.n)), ...(state.exo || []).map(o => o.n), ...(state.tpl || []).flatMap(p => p.ex.map(o => o.n)), ...EXO_LIST.map(o => lang === 'en' ? o.en : o.fr)].map(n => [exKey(n), exLbl(n)])).values()];
+const exoNames = () => [...new Map([...sessions().flatMap(g => g.x.map(o => o.n)), ...(state.exo || []).map(o => o.n), ...(state.tpl || []).flatMap(p => p.ex.map(o => o.n)), ...EXO_LIST.map(o => lx(o.fr, o.en))].map(n => [exKey(n), exLbl(n)])).values()];
 /* Liste d'exercices (dans ce fichier, pour qu'elle arrive toujours avec le code qui s'en sert).
    Une ligne : nom français | nom anglais | mode (r répétitions, t durée, c cardio) | muscles surtout | muscles aussi.
    Muscles (Calc.MUSCLES) : pec pecs, dos dos (trapèzes et lombaires compris), epa épaules, bic biceps, tri triceps,
@@ -131,15 +131,16 @@ Danse|Dance|c||
 HIIT|HIIT|c||`.split('\n').map(l => { const [fr, en, m, p, s] = l.split('|'), mus = v => v ? v.split(',') : []; return { fr, en, m, p: mus(p), s: mus(s) }; });
 /* Muscles d'un exercice : d'abord ce que l'utilisateur a précisé (state.exo), sinon la liste (exos.js). */
 const MUS = () => ({ pec: tx('Pecs'), dos: tx('Dos'), epa: tx('Épaules'), bic: tx('Biceps'), tri: tx('Triceps'), avb: tx('Avant-bras'), qua: tx('Quadriceps'), isc: tx('Ischios'), fes: tx('Fessiers'), mol: tx('Mollets'), abs: tx('Abdos') });
-const EXO_IX = new Map(EXO_LIST.flatMap(o => [[Calc.norm(o.fr), o], [Calc.norm(o.en), o]]));
+// noms français, anglais et de la langue choisie (construit au premier usage, une fois la langue chargée)
+let exIx = null; const EXO_IX = { get: k => (exIx ||= new Map(EXO_LIST.flatMap(o => [[Calc.norm(o.fr), o], [Calc.norm(o.en), o], [Calc.norm(lx(o.fr, o.en)), o]]))).get(k) };
 // Un exercice de la liste a deux noms (français, anglais) : même clé pour l'historique, nom affiché dans la langue choisie.
 const exKey = n => { const k = Calc.norm(String(n ?? '').trim()), o = EXO_IX.get(k); return o ? Calc.norm(o.fr) : k; };
-const exLbl = n => { const o = (state.exo || []).some(x => Calc.norm(x.n) === Calc.norm(String(n ?? '').trim())) ? null : EXO_IX.get(Calc.norm(String(n ?? '').trim())); return o ? (lang === 'en' ? o.en : o.fr) : n; };
+const exLbl = n => { const o = (state.exo || []).some(x => Calc.norm(x.n) === Calc.norm(String(n ?? '').trim())) ? null : EXO_IX.get(Calc.norm(String(n ?? '').trim())); return o ? lx(o.fr, o.en) : n; };
 const lastEx = (n, d, i) => Calc.lastEx(state.entries, n, d, i, exKey);
 function exoInfo(n) {
   const k = Calc.norm(String(n ?? '').trim()); if (!k) return null;
   const c = (state.exo || []).find(o => Calc.norm(o.n) === k); if (c) return { ...c, m: modeOf(c), mine: true };
-  const o = EXO_IX.get(k); return o ? { n: lang === 'en' ? o.en : o.fr, m: o.m, p: o.p, s: o.s } : null;
+  const o = EXO_IX.get(k); return o ? { n: lx(o.fr, o.en), m: o.m, p: o.p, s: o.s } : null;
 }
 // Mode d'un exercice : celui de son historique, sinon de la liste, sinon deviné d'après le nom.
 const guessMode = n => { const p = lastEx(n, today(), 99); return p ? modeOf(p) : exoInfo(n)?.m || autoMode(n); };
@@ -176,8 +177,8 @@ function gymRestore() {
     if (!state || !g || !Calc.isDate(g.d) || !Array.isArray(g.ex)) return;
     g.ex.forEach(o => { o.n = String(o.n ?? ''); o.s = (o.s || []).map(z => [z[0] ?? NaN, z[1] ?? NaN]); });
     if (g.edit && g.i === undefined) g.i = 0; // brouillon d'avant les séances multiples
-    gym = g; tab = 'seances';
-    if (g.dirty) setTimeout(() => toast(tx('Séance reprise là où tu l’avais laissée')), 600);
+    if (!g.dirty) return localStorage.removeItem(GYMK); // ouverte mais rien noté : on l'oublie
+    gym = g; // l'app s'ouvre toujours sur Jour ; la séance attend dans l'onglet Séances
   } catch { localStorage.removeItem(GYMK); }
 }
 
@@ -337,7 +338,7 @@ function progView() {
   view.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
     const p = PROGS[b.dataset.pa], have = new Set(T.map(x => x.n.toLowerCase()));
     const add = p.s.map(([n, ex]) => { let name = tx(n), j = 2; while (have.has(name.toLowerCase())) name = `${tx(n)} ${j++}`; have.add(name.toLowerCase());
-      return { n: name, ex: ex.map(([e, k, a, c]) => { const m = exoInfo(e)?.m || 'r'; return { n: lang === 'en' ? exLbl(e) : e, k, ...(m === 'r' ? {} : { m }), ...(a ? { r: [a, c] } : {}) }; }) }; });
+      return { n: name, ex: ex.map(([e, k, a, c]) => { const m = exoInfo(e)?.m || 'r'; return { n: lang === 'fr' ? e : exLbl(e), k, ...(m === 'r' ? {} : { m }), ...(a ? { r: [a, c] } : {}) }; }) }; });
     if (T.length + add.length > 30) return toast(tx('30 séances types au maximum.'));
     const before = state.tpl; state.tpl = Calc.cleanTpl([...T, ...add]);
     if (save()) { toast(txn(add.length, '{n} séance type ajoutée', '{n} séances types ajoutées')); prog = null; render(); } else state.tpl = before;
@@ -412,7 +413,7 @@ function tplView() {
 }
 
 function gymView() {
-  const val = v => Number.isFinite(v) ? String(v).replace('.', lang === 'fr' ? ',' : '.') : '';
+  const val = v => Number.isFinite(v) ? String(v).replace('.', DEC()) : '';
   const showB = (v, m) => Number.isFinite(v) ? val(Calc.r1(FD(m).toB(v))) : ''; // 2e champ (kg, km) -> unité affichée
   const goal = o => gym.edit ? null : progress(o.old, modeOf(o), o.r);
   // Ce que propose chaque série : l'objectif du jour, sinon la série d'au-dessus.
@@ -436,7 +437,7 @@ function gymView() {
     <div class="row between"><button type="button" class="link small" data-as="${j}">${tx('+ Série')}</button>${o.s.length > 1 ? `<button type="button" class="link small mut" data-rs="${j}">${tx('Retirer la dernière')}</button>` : ''}</div></section>`; };
   const isT = gym.d === today();
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${isT ? tx('Séance du jour') : tx('Séance du {d}', { d: dt(gym.d) })}</h1></div><form novalidate>
-    <div class="q" style="margin-top:0"><label for="gt">${tx('Type de séance')}</label><div class="field"><input id="gt" list="gtl" autocomplete="off" maxlength="40" placeholder="${tx('Push, jambes, haut du corps…')}" value="${esc(gym.t)}"></div><datalist id="gtl">${[...new Set([...(state.tpl || []).map(p => p.n), ...sessions().map(g => g.t).filter(Boolean), ...(lang === 'en' ? TYPES_EN : TYPES)])].map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div class="q" style="margin-top:0"><label for="gt">${tx('Type de séance')}</label><div class="field"><input id="gt" list="gtl" autocomplete="off" maxlength="40" placeholder="${tx('Push, jambes, haut du corps…')}" value="${esc(gym.t)}"></div><datalist id="gtl">${[...new Set([...(state.tpl || []).map(p => p.n), ...sessions().map(g => g.t).filter(Boolean), ...TYPES.map((t, i) => lx(t, TYPES_EN[i]))])].map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
     <p class="small mut" style="margin:16px 0 8px">${gym.edit ? tx('▲ tu fais mieux que la fois d’avant. 0 {u} pour le poids du corps.', { u: wU() }) : !gym.ex.some(o => o.old) ? tx('Note chaque série (poids et répétitions, ou durée), puis touche ✓. La prochaine fois, ton objectif du jour s’affichera en gris. 0 {u} pour le poids du corps.', { u: wU() }) : tx('En gris : ton objectif du jour. Touche ✓ quand la série est faite, ou ajuste avec − et +. ▲ tu fais mieux que la dernière fois. 0 {u} pour le poids du corps.', { u: wU() })}</p>
     <div id="gex">${gym.ex.map(exo).join('')}</div>
     <button type="button" class="btn ghost" id="gadd">${tx('Ajouter un exercice')}</button>
@@ -532,7 +533,7 @@ function exoHist() {
 
 /* Choisir ses exercices : recherche, groupes de muscles, plusieurs à la fois, ou en créer un. */
 function pickView() {
-  const N = n => lang === 'en' ? n.en : n.fr;
+  const N = n => lx(n.fr, n.en);
   const mine = [...new Map([...(state.exo || []).map(o => o.n), ...sessions().flatMap(g => g.x.map(o => o.n))].map(n => [exKey(n), exLbl(n)])).values()];
   const all = [...new Map([...mine, ...EXO_LIST.map(N)].reverse().map(n => [exKey(n), n])).values()].reverse();
   const groups = [...(mine.length ? [['mine', tx('Mes exercices')]] : []), ...Object.entries(MUS()), ['car', tx('Cardio')]];

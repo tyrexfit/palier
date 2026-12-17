@@ -67,10 +67,10 @@ function stats() {
     ${rec}
     <h2>${tx('Exporter')}</h2><section class="card"><p>${tx('Une ligne par jour : poids, calories, macros, pas, mensurations et séances. S’ouvre dans Excel, Numbers ou Google Sheets.')}</p><button class="btn" id="csv" style="margin-top:12px">${tx('Exporter en tableur')}</button></section>`;
   $('#csv').onclick = async () => {
-    const fr = lang === 'fr', w = wU(), l = lU();
+    const comma = DEC() === ',', w = wU(), l = lU();
     const head = [tx('Date'), `${tx('Poids')} (${w})`, tx('Calories'), `${tx('Protéines')} (g)`, `${tx('Glucides')} (g)`, `${tx('Lipides')} (g)`, tx('Pas'),
       `${tx('Tour de taille')} (${l})`, `${tx('Tour de cou')} (${l})`, `${tx('Tour de hanches')} (${l})`, tx('Séance'), tx('Séries'), `${tx('Volume')} (${w})`];
-    const text = Calc.csv(state, t, { sep: fr ? ';' : ',', dec: fr ? ',' : '.', head, w: toW, l: toL });
+    const text = Calc.csv(state, t, { sep: comma ? ';' : ',', dec: DEC(), head, w: toW, l: toL });
     if (await giveFile(new File([text], `dinokal-${t}.csv`, { type: 'text/csv' }))) toast(tx('Tableur exporté'));
   };
 }

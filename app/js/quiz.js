@@ -26,7 +26,7 @@ const ACT_DAILY = { faible: 'assis', moyen: 'assis', actif: 'debout', tres: 'phy
 const opts = (name, map, title, cls = '') => `<fieldset><legend>${title}</legend><div class="opts ${cls}">${Object.entries(map).map(([v, [a, b]]) =>
   `<label class="opt"><input type="radio" name="${name}" value="${v}" ${draft[name] === v ? 'checked' : ''}><span>${tx(a)}${b ? `<small>${tx(b)}</small>` : ''}</span></label>`).join('')}</div><p class="err" id="e-${name}"></p></fieldset>`;
 const W_FIELDS = ['weight', 'target']; // poids : affichés et saisis dans l'unité choisie, gardés en kg
-const shownVal = (name, v) => !Number.isFinite(v) ? '' : W_FIELDS.includes(name) ? nf(Calc.r1(toW(v)), toW(v) % 1 ? 1 : 0).replace(/\s/g, '') : String(v).replace('.', lang === 'fr' ? ',' : '.');
+const shownVal = (name, v) => !Number.isFinite(v) ? '' : W_FIELDS.includes(name) ? nf(Calc.r1(toW(v)), toW(v) % 1 ? 1 : 0).replace(/\s/g, '') : String(v).replace('.', DEC());
 const num = (name, label, unit, mode = 'numeric') => `<div class="q"><label for="f-${name}">${label}</label><div class="field"><input id="f-${name}" name="${name}" inputmode="${mode}" autocomplete="off" value="${shownVal(name, draft[name])}" aria-describedby="e-${name}"><span>${unit}</span></div><p class="err" id="e-${name}"></p></div>`;
 /* Taille : un champ en cm, ou deux champs pieds + pouces. */
 const heightField = () => {

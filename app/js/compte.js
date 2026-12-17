@@ -157,7 +157,7 @@ function infoView() {
       'Une question ou une demande : {c}. Tu peux aussi saisir la CNIL.'])}
     ${sec('Ta santé', ['Dinokal donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
-    ${sec('Sources', [lang === 'fr' ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
+    ${sec('Sources', [isFr() ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
       'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
     ${sec('Qui publie Dinokal', ['Dinokal est un projet personnel, gratuit et sans but commercial. Contact : {c}.',

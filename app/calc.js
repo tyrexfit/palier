@@ -213,7 +213,7 @@ const Calc = (() => {
   /* ---------- Aliments ----------
      item : { n, g, k, p, c?, f? }. c glucides, f lipides (facultatifs : absents des anciens aliments).
      Avec g (grammes), k, p, c et f valent pour 100 g ; sans g, ce sont des totaux. */
-  const norm = s => String(s).toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
+  const norm = s => String(s).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/ı/g, 'i').replace(/ø/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
   const stem = w => w.length > 3 ? w.replace(/[sx]$/, '') : w;
   const itemTotal = it => { const r = it.g == null ? 1 : it.g / 100, x = v => v == null ? null : v * r; return { k: it.k * r, p: it.p * r, c: x(it.c), f: x(it.f) }; };
   /* Totaux ; nc = nombre d'aliments sans glucides ou lipides connus (non comptés). */
@@ -404,16 +404,17 @@ const Calc = (() => {
   ];
   const spoon = n => { for (const [r, s, c, small] of SPOON) if (r.test(n)) { const L = [['1 c. à soupe', s], ['1 c. à café', c], ['2 c. à soupe', 2 * s]]; return small ? [L[1], L[0], L[2]] : L; } return null; };
   // Portions toutes prêtes ; les cuillères s'ajoutent si l'aliment n'en a pas déjà.
-  const portions = n => { const a = COMMON[n] || COMMON_EN[n] || [], s = spoon(n); return !s || a.some(([l]) => /c\. à|tbsp|tsp/.test(l)) ? a : [...a, ...s]; };
+  let LOCAL = {}, LTAGS = {}; const setCommon = (o, t) => { LOCAL = o || {}; LTAGS = t || {}; };
+  const portions = n => { const a = LOCAL[n] || COMMON[n] || COMMON_EN[n] || [], s = spoon(n); return !s || a.some(([l]) => /c\. à|tbsp|tsp|cuchar/.test(l)) ? a : [...a, ...s]; };
   const spoony = n => !!spoon(n);
 
   /* Tous les mots doivent correspondre à un début de mot. `index` : [{ n, t (mots), b (bonus) }] */
   const foodIndex = (rows, common = Object.keys(COMMON)) => {
     const top = new Map(common.map((n, i) => [n, i]));
-    return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm((TAGS[n] ? TAGS[n] + ' ' : '') + n).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
+    return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm([TAGS[n], LTAGS[n], n].filter(Boolean).join(' ')).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
   };
   function searchFoods(index, query, limit = 12) {
-    const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en'].includes(w)).map(stem);
+    const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en', 'del', 'el', 'los', 'las', 'y'].includes(w)).map(stem);
     if (!q.length) return [];
     const out = [];
     for (const f of index) {
@@ -431,7 +432,7 @@ const Calc = (() => {
      1. Recherche stricte (tous les mots) ; sinon recherche souple : les mots rares (poulet) comptent plus que les mots courants (blanc, cuit).
      2. Abats et poudres passent après, sauf si le nom les demande.
      3. Avec l'estimation de l'IA (est = { k } pour 100 g) : un aliment aux calories invraisemblables passe après. */
-  const STOP = ['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en', 'avec', 'sans', 'of', 'the', 'with', 'and', 'in'];
+  const STOP = ['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en', 'avec', 'sans', 'of', 'the', 'with', 'and', 'in', 'del', 'el', 'los', 'las', 'y', 'con', 'sin', 'al'];
   const SYN = [[/\b(blanc|escalope|aiguillette|supreme)s? (de |d )?(poulet|volaille)\b/g, 'poulet filet'], [/\b(blanc|aiguillette)s? (de |d )?dinde\b/g, 'dinde escalope'],
     [/\bcreme fraiche( epaisse)?\b/g, 'creme 30 epaisse'], [/\bcreme fraiche (legere|allegee)\b/g, 'creme legere epaisse'], [/\bchips\b(?! (de )?mais| tortilla| crevette)/g, 'chips pommes terre'], [/\bporridge\b/g, 'flocons avoine cuits'], [/\bgranola\b/g, 'muesli croustillant'], [/\bchicken breast\b/g, 'chicken breast']];
   const LATE = /\b(foie|coeur|gesier|rognon|langue|abat|cervelle|tripe|liver|heart|gizzard|kidney|tongue|giblets)\b|poudre|deshydrat|lyophilis|powder|dehydrated|dry mix/;
@@ -795,6 +796,6 @@ const Calc = (() => {
     };
   }
 
-  return { dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

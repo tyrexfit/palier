@@ -58,9 +58,20 @@ function profil() {
 }
 function reglages() {
   const seg = (k, cur, list, label) => `<div class="setrow"><b>${label}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${label}">${list.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>`;
-  view.innerHTML = `${subHead(tx('Réglages'))}<section class="card">${seg('lang', lang, Object.entries(LANGS), tx('Langue'))}${seg('units', imperial ? 'imperial' : 'metric', [['metric', 'kg · cm'], ['imperial', 'lb · ft']], tx('Unités'))}</section>
+  view.innerHTML = `${subHead(tx('Réglages'))}<section class="card"><div class="setrow"><b>${tx('Langue')}</b><button class="langrow" id="langb" aria-haspopup="dialog">${LANGS[lang]}<svg aria-hidden="true" width="14" height="9" viewBox="0 0 14 9"><path d="M1.5 1.5l5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${seg('units', imperial ? 'imperial' : 'metric', [['metric', 'kg · cm'], ['imperial', 'lb · ft']], tx('Unités'))}</section>
     <section class="card" style="margin-top:12px"><label class="switch"><span><b>${tx('Pas automatiques')}</b><small>${tx('Sur iPhone : un Raccourci envoie tes pas de l’app Santé.')}</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? `<button class="link small" id="aset" style="padding:0">${tx('Revoir le mode d’emploi')}</button>` : ''}<div class="noelset"><b>${tx('Thème de Noël')}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${tx('Thème de Noël')}">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${tx(l)}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">${tx('Auto : du 1er décembre au 6 janvier.')}</p></section>${APP ? `<button class="btn ghost" id="tourb" style="margin-top:12px">${tx('Revoir le tour guidé')}</button>` : ''}`;
-  view.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); });
+  // Langue : un menu qui monte du bas (tient avec autant de langues qu'on veut). Le petit nom en dessous est écrit par le téléphone dans la langue de l'app.
+  $('#langb').onclick = () => {
+    let dn = null; try { dn = new Intl.DisplayNames([LOCS[lang] || lang], { type: 'language' }); } catch { /* vieux navigateur */ }
+    const d = document.createElement('dialog'); d.className = 'sheet'; d.setAttribute('aria-label', tx('Langue'));
+    d.innerHTML = `<div class="grab" aria-hidden="true"></div><b>${tx('Langue')}</b><div role="listbox">${Object.entries(LANGS).map(([v, l]) => { const sub = dn?.of(v); return `<button role="option" data-lang="${v}" aria-selected="${v === lang}"><span lang="${v}">${l}${sub && sub.toLowerCase() !== l.toLowerCase() ? `<small>${sub}</small>` : ''}</span>${v === lang ? '<i aria-hidden="true">✓</i>' : ''}</button>`; }).join('')}</div>`;
+    document.body.append(d); d.showModal();
+    const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 200); };
+    d.onclick = e => { if (e.target === d) return close(); const b = e.target.closest('[data-lang]'); if (!b) return; if (b.dataset.lang === lang) return close();
+      // la page se recharge pour charger la langue : on revient ensuite ici, dans Réglages
+      try { sessionStorage.setItem('palier.retour', 'reglages'); } catch { /* navigation privée */ } setLang(b.dataset.lang); };
+    d.oncancel = e => { e.preventDefault(); close(); };
+  };
   view.querySelectorAll('[data-units]').forEach(b => b.onclick = () => { setUnits(b.dataset.units); render(false); });
   $('#pb').onclick = () => { pview = null; render(); };
   view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
