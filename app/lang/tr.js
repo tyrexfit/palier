@@ -413,7 +413,7 @@
   "Chercher « {q} » dans les marques": "“{q}” için markalarda ara",
   "Créer un aliment": "Besin oluştur",
   "Créer une recette": "Tarif oluştur",
-  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Temel besinler: USDA FoodData Central. Markalar: gönüllülerin oluşturduğu {off}. Sadece aradığın kelime gönderilir.",
+  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Temel besinler: İsviçre gıda veritabanı (BLV) ve USDA FoodData Central. Markalar: gönüllülerin oluşturduğu {off}. Sadece aradığın kelime gönderilir.",
   "Ajouté à la recette": "Tarife eklendi",
   "Recherche en cours…": "Aranıyor…",
   "Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.": "Değerleri tam olan ürün yok. Başka bir ad dene ya da besini etiketinden oluştur.",

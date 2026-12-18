@@ -413,7 +413,7 @@
   "Chercher « {q} » dans les marques": "Buscar «{q}» en las marcas",
   "Créer un aliment": "Crear un alimento",
   "Créer une recette": "Crear una receta",
-  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Alimentos básicos: valores de USDA FoodData Central y de la tabla Ciqual (Anses). Marcas: {off}, creada por voluntarios. Solo se envía la palabra que buscas.",
+  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Alimentos básicos: valores de la base de datos suiza (BLV), de USDA FoodData Central y de la tabla Ciqual (Anses). Marcas: {off}, creada por voluntarios. Solo se envía la palabra que buscas.",
   "Ajouté à la recette": "Añadido a la receta",
   "Recherche en cours…": "Buscando…",
   "Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.": "Ningún producto con los valores completos. Prueba con otro nombre o crea el alimento con su etiqueta.",

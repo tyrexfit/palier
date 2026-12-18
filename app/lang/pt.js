@@ -413,7 +413,7 @@
   "Chercher « {q} » dans les marques": "Buscar “{q}” nas marcas",
   "Créer un aliment": "Criar um alimento",
   "Créer une recette": "Criar uma receita",
-  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Alimentos básicos: valores da tabela TACO (Unicamp), do USDA FoodData Central e da tabela Ciqual (Anses). Marcas: {off}, feita por voluntários. Só a palavra buscada é enviada.",
+  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Alimentos básicos: valores da tabela TACO (Unicamp), do banco de dados suíço (BLV), do USDA FoodData Central e da tabela Ciqual (Anses). Marcas: {off}, feita por voluntários. Só a palavra buscada é enviada.",
   "Ajouté à la recette": "Adicionado à receita",
   "Recherche en cours…": "Buscando…",
   "Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.": "Nenhum produto com valores completos. Tente outro nome ou crie o alimento com o rótulo.",

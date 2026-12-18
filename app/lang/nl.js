@@ -413,7 +413,7 @@
   "Chercher « {q} » dans les marques": "Merken zoeken voor ‘{q}’",
   "Créer un aliment": "Een product maken",
   "Créer une recette": "Een recept maken",
-  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Basisproducten: USDA FoodData Central en Ciqual-tabel (Anses). Merken: {off}, gemaakt door vrijwilligers. Alleen je zoekwoord wordt verstuurd.",
+  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Basisproducten: Zwitserse voedingsdatabank (BLV), USDA FoodData Central en Ciqual-tabel (Anses). Merken: {off}, gemaakt door vrijwilligers. Alleen je zoekwoord wordt verstuurd.",
   "Ajouté à la recette": "Toegevoegd aan recept",
   "Recherche en cours…": "Zoeken…",
   "Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.": "Geen product met volledige waarden. Probeer een andere naam, of maak het product aan met het etiket.",
