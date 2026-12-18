@@ -413,7 +413,7 @@
   "Chercher « {q} » dans les marques": "„{q}“ bei den Marken suchen",
   "Créer un aliment": "Lebensmittel anlegen",
   "Créer une recette": "Rezept anlegen",
-  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Grundnahrungsmittel: USDA FoodData Central und Ciqual-Tabelle (Anses). Marken: {off}, gepflegt von Freiwilligen. Nur das Suchwort wird gesendet.",
+  "Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.": "Grundnahrungsmittel: Schweizer Nährwertdatenbank (BLV), USDA FoodData Central und Ciqual-Tabelle (Anses). Marken: {off}, gepflegt von Freiwilligen. Nur das Suchwort wird gesendet.",
   "Ajouté à la recette": "Zum Rezept hinzugefügt",
   "Recherche en cours…": "Suche läuft …",
   "Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.": "Kein Produkt mit vollständigen Werten. Probier einen anderen Namen oder leg das Lebensmittel mit seinem Etikett an.",
