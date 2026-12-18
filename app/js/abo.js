@@ -63,7 +63,7 @@ function aboOffer() {
   if (!ABO || premium || localStorage.getItem(ABO_ASK)) return false;
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
-const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Analyse des repas par l’IA', '3 par jour', '30 par jour'], ['Stats mois par mois et dépense réelle', '–', '✓'],
+const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Stats mois par mois et dépense réelle', '–', '✓'],
   ['Programmes tout prêts', '–', '✓'], ['Export en tableur', '–', '✓'], ['Toutes les couleurs et accessoires du dino', '–', '✓']];
 async function aboLoad() {
   try { aboOffre = (await nat('Purchases', 'getOfferings')).current?.availablePackages?.filter(p => ['ANNUAL', 'MONTHLY'].includes(p.packageType)) || []; }

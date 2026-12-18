@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "Probeer {n} dagen gratis",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} dagen gratis, daarna {p}. Zeg op voor het einde van de proefperiode en je betaalt niets. Rex waarschuwt je 2 dagen van tevoren, als je meldingen toestaat.",
   "Tes stats t’attendent": "Je statistieken wachten op je",
-  "Plus d’analyse gratuite aujourd’hui": "Vandaag geen gratis analyses meer",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Je hebt je 3 gratis analyses van vandaag gebruikt. Met Premium heb je er 30 per dag. Kom anders morgen terug of voeg je eten toe via zoeken.",
-  "Encore {n} analyse gratuite aujourd’hui": "Nog {n} gratis analyse vandaag",
-  "Encore {n} analyses gratuites aujourd’hui": "Nog {n} gratis analyses vandaag",
   "Poids, repas, séances et pas": "Gewicht, maaltijden, trainingen en stappen",
   "Analyse des repas par l’IA": "Maaltijdanalyse met AI",
-  "3 par jour": "3 per dag",
   "30 par jour": "30 per dag",
   "Stats mois par mois et dépense réelle": "Maandstatistieken en echt verbruik",
   "Export en tableur": "Exporteren naar spreadsheet",
-  "Toutes les couleurs et accessoires du dino": "Alle kleuren en accessoires voor je dino"
+  "Toutes les couleurs et accessoires du dino": "Alle kleuren en accessoires voor je dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Je gratis analyses zijn op",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Je hebt je 10 gratis analyses gebruikt. Met Premium heb je er 30 per dag. Voeg anders je eten toe via zoeken of de barcodescanner.",
+  "Encore {n} analyse offerte": "Nog {n} gratis analyse",
+  "Encore {n} analyses offertes": "Nog {n} gratis analyses",
+  "10 offertes": "10 gratis"
 };

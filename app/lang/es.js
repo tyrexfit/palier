@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "Probar {n} días gratis",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Gratis durante {n} días, luego {p}. Cancela antes de que termine la prueba y no pagas nada. Rex te avisa 2 días antes, si permites las notificaciones.",
   "Tes stats t’attendent": "Tus estadísticas te esperan",
-  "Plus d’analyse gratuite aujourd’hui": "No te quedan análisis gratis hoy",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Ya hiciste tus 3 análisis gratis de hoy. Con Premium tienes 30 al día. Si no, vuelve mañana o añade tus alimentos con la búsqueda.",
-  "Encore {n} analyse gratuite aujourd’hui": "Te queda {n} análisis gratis hoy",
-  "Encore {n} analyses gratuites aujourd’hui": "Te quedan {n} análisis gratis hoy",
   "Poids, repas, séances et pas": "Peso, comidas, entrenos y pasos",
   "Analyse des repas par l’IA": "Análisis de comidas con IA",
-  "3 par jour": "3 al día",
   "30 par jour": "30 al día",
   "Stats mois par mois et dépense réelle": "Estadísticas mes a mes y gasto real",
   "Export en tableur": "Exportar a hoja de cálculo",
-  "Toutes les couleurs et accessoires du dino": "Todos los colores y accesorios del dino"
+  "Toutes les couleurs et accessoires du dino": "Todos los colores y accesorios del dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Ya usaste tus análisis de regalo",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Ya usaste tus 10 análisis de regalo. Con Premium tienes 30 al día. Si no, añade tus alimentos con la búsqueda o el escáner de código de barras.",
+  "Encore {n} analyse offerte": "Te queda {n} análisis de regalo",
+  "Encore {n} analyses offertes": "Te quedan {n} análisis de regalo",
+  "10 offertes": "10 de regalo"
 };

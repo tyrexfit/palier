@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "Testar {n} dias grátis",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Grátis por {n} dias, depois {p}. Cancele antes do fim do teste e você não paga nada. O Rex te avisa 2 dias antes, se você permitir as notificações.",
   "Tes stats t’attendent": "Suas estatísticas te esperam",
-  "Plus d’analyse gratuite aujourd’hui": "Sem análises grátis hoje",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Você já fez suas 3 análises grátis de hoje. Com o Premium, são 30 por dia. Senão, volte amanhã ou adicione seus alimentos pela busca.",
-  "Encore {n} analyse gratuite aujourd’hui": "Resta {n} análise grátis hoje",
-  "Encore {n} analyses gratuites aujourd’hui": "Restam {n} análises grátis hoje",
   "Poids, repas, séances et pas": "Peso, refeições, treinos e passos",
   "Analyse des repas par l’IA": "Análise das refeições por IA",
-  "3 par jour": "3 por dia",
   "30 par jour": "30 por dia",
   "Stats mois par mois et dépense réelle": "Estatísticas mês a mês e gasto real",
   "Export en tableur": "Exportar para planilha",
-  "Toutes les couleurs et accessoires du dino": "Todas as cores e acessórios do dino"
+  "Toutes les couleurs et accessoires du dino": "Todas as cores e acessórios do dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Suas análises de presente acabaram",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Você usou suas 10 análises de presente. Com o Premium, são 30 por dia. Senão, adicione seus alimentos pela busca ou pelo leitor de código de barras.",
+  "Encore {n} analyse offerte": "Resta {n} análise de presente",
+  "Encore {n} analyses offertes": "Restam {n} análises de presente",
+  "10 offertes": "10 de presente"
 };

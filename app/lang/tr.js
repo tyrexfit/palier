@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "{n} gün ücretsiz dene",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} gün ücretsiz, sonra {p}. Deneme bitmeden iptal edersen hiçbir şey ödemezsin. Bildirimlere izin verirsen Rex seni 2 gün önce uyarır.",
   "Tes stats t’attendent": "İstatistiklerin seni bekliyor",
-  "Plus d’analyse gratuite aujourd’hui": "Bugün ücretsiz analiz hakkın kalmadı",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Bugünkü 3 ücretsiz analiz hakkını kullandın. Premium ile günde 30 hakkın olur. Yoksa yarın tekrar gel ya da yiyeceklerini aramayla ekle.",
-  "Encore {n} analyse gratuite aujourd’hui": "Bugün {n} ücretsiz analiz hakkın kaldı",
-  "Encore {n} analyses gratuites aujourd’hui": "Bugün {n} ücretsiz analiz hakkın kaldı",
   "Poids, repas, séances et pas": "Kilo, öğünler, antrenmanlar ve adımlar",
   "Analyse des repas par l’IA": "Yapay zekâ ile öğün analizi",
-  "3 par jour": "Günde 3",
   "30 par jour": "Günde 30",
   "Stats mois par mois et dépense réelle": "Aylık istatistikler ve gerçek harcama",
   "Export en tableur": "Tabloya aktarma",
-  "Toutes les couleurs et accessoires du dino": "Dinonun tüm renkleri ve aksesuarları"
+  "Toutes les couleurs et accessoires du dino": "Dinonun tüm renkleri ve aksesuarları",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Hediye analizlerin bitti",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "10 hediye analizini kullandın. Premium ile günde 30 hakkın olur. Yoksa yiyeceklerini arama ya da barkod tarayıcıyla ekle.",
+  "Encore {n} analyse offerte": "{n} hediye analizin kaldı",
+  "Encore {n} analyses offertes": "{n} hediye analizin kaldı",
+  "10 offertes": "10 hediye"
 };

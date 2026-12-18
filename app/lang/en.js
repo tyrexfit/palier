@@ -1172,15 +1172,16 @@
   "Essayer {n} jours gratuits": "Try {n} days free",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Free for {n} days, then {p}. Cancel before the trial ends and you pay nothing. Rex will remind you 2 days before, if you allow notifications.",
   "Tes stats t’attendent": "Your stats are waiting",
-  "Plus d’analyse gratuite aujourd’hui": "No free analyses left today",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "You’ve used your 3 free analyses for today. With Premium, you get 30 a day. Otherwise, come back tomorrow or add your foods with search.",
-  "Encore {n} analyse gratuite aujourd’hui": "{n} free analysis left today",
-  "Encore {n} analyses gratuites aujourd’hui": "{n} free analyses left today",
   "Poids, repas, séances et pas": "Weight, meals, workouts and steps",
   "Analyse des repas par l’IA": "AI meal analysis",
-  "3 par jour": "3 a day",
   "30 par jour": "30 a day",
   "Stats mois par mois et dépense réelle": "Monthly stats and real energy use",
   "Export en tableur": "Spreadsheet export",
-  "Toutes les couleurs et accessoires du dino": "Every dino color and accessory"
+  "Toutes les couleurs et accessoires du dino": "Every dino color and accessory",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Your free analyses are used up",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "You’ve used your 10 free analyses. With Premium, you get 30 a day. Otherwise, add your foods with search or the barcode scanner.",
+  "Encore {n} analyse offerte": "{n} free analysis left",
+  "Encore {n} analyses offertes": "{n} free analyses left",
+  "10 offertes": "10 free"
 };

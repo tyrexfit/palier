@@ -6,11 +6,11 @@ let index = null, offCtl = null, scanStop = null;
 /* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
 let aiOn = true;
 const IAOK = 'palier.iaok'; // accord donné pour l'envoi à l'IA
-// Sans Premium (dans l'appli des stores), 3 analyses par jour ; avec Premium, la limite du serveur (30).
-const IAJ = 'palier.iajour', IA_FREE = 3;
-const iaLeft = () => { if (!ABO || premium) return Infinity; const j = JSON.parse(localStorage.getItem(IAJ) || 'null'); return j?.d === today() ? Math.max(0, IA_FREE - j.n) : IA_FREE; };
-const iaLeftTxt = () => { const n = iaLeft(); return n ? txn(n, 'Encore {n} analyse gratuite aujourd’hui', 'Encore {n} analyses gratuites aujourd’hui') : tx('Plus d’analyse gratuite aujourd’hui'); };
-const iaUse = () => { if (!ABO || premium) return; localStorage.setItem(IAJ, JSON.stringify({ d: today(), n: IA_FREE - iaLeft() + 1 })); const l = $('#wleft'); if (l) l.textContent = iaLeftTxt(); };
+// L'IA est réservée à Premium (dans l'appli des stores) : 10 analyses offertes pour la découvrir, puis la limite du serveur (30 par jour) avec Premium.
+const IAN = 'palier.iaoffert', IA_FREE = 10;
+const iaLeft = () => !ABO || premium ? Infinity : Math.max(0, IA_FREE - (+localStorage.getItem(IAN) || 0));
+const iaLeftTxt = () => { const n = iaLeft(); return n ? txn(n, 'Encore {n} analyse offerte', 'Encore {n} analyses offertes') : tx('Tes analyses offertes sont utilisées'); };
+const iaUse = () => { if (!ABO || premium) return; localStorage.setItem(IAN, String(IA_FREE - iaLeft() + 1)); const l = $('#wleft'); if (l) l.textContent = iaLeftTxt(); };
 // aliments en plus, portions toutes prêtes et « Courants » de la langue choisie
 const FX = () => lang === 'fr' ? { extra: Calc.EXTRA, common: Calc.COMMON, starters: STARTERS } : lang === 'fr-CA' ? ((q = self.FOODS?.['fr-CA'] || {}) => ({ extra: [...Calc.EXTRA, ...(q.rows || [])], common: { ...Calc.COMMON, ...q.common }, starters: q.starters || STARTERS, tags: q.tags }))() : lang === 'en' ? { extra: Calc.EXTRA_EN, common: Calc.COMMON_EN, starters: STARTERS_EN } : { extra: [], common: {}, starters: [], ...self.FOODS?.[lang] };
 const foodIndex = () => index ||= (Calc.setCommon(FX().common, FX().tags), Calc.foodIndex([...foodTable(), ...FX().extra], Object.keys(FX().common)));
@@ -219,8 +219,8 @@ function foodView() {
     };
     $('#wf').onsubmit = async e => {
       e.preventDefault(); const t = ta.value.trim(); if (!t && !w.img) return ta.focus();
-      if (!iaLeft()) { // les 3 analyses gratuites du jour sont faites
-        res.innerHTML = `<section class="card" style="margin-top:20px"><span class="pbadge">${CROWN} Premium</span><p style="margin:8px 0">${tx('Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.')}</p><button class="btn" data-abo>${tx('Découvrir Premium')}</button></section>`;
+      if (!iaLeft()) { // les 10 analyses offertes sont faites
+        res.innerHTML = `<section class="card" style="margin-top:20px"><span class="pbadge">${CROWN} Premium</span><p style="margin:8px 0">${tx('Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.')}</p><button class="btn" data-abo>${tx('Découvrir Premium')}</button></section>`;
         res.querySelector('[data-abo]').onclick = aboOpen; return;
       }
       ta.blur(); go.disabled = true; go.textContent = tx('Analyse en cours…');

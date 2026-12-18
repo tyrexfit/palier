@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "Prova {n} giorni gratis",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Gratis per {n} giorni, poi {p}. Annulla prima della fine della prova e non paghi nulla. Rex ti avvisa 2 giorni prima, se permetti le notifiche.",
   "Tes stats t’attendent": "Le tue statistiche ti aspettano",
-  "Plus d’analyse gratuite aujourd’hui": "Nessuna analisi gratuita rimasta oggi",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Hai fatto le tue 3 analisi gratuite di oggi. Con Premium ne hai 30 al giorno. Altrimenti torna domani o aggiungi i tuoi alimenti con la ricerca.",
-  "Encore {n} analyse gratuite aujourd’hui": "Ti resta {n} analisi gratuita oggi",
-  "Encore {n} analyses gratuites aujourd’hui": "Ti restano {n} analisi gratuite oggi",
   "Poids, repas, séances et pas": "Peso, pasti, allenamenti e passi",
   "Analyse des repas par l’IA": "Analisi dei pasti con l’IA",
-  "3 par jour": "3 al giorno",
   "30 par jour": "30 al giorno",
   "Stats mois par mois et dépense réelle": "Statistiche mese per mese e consumo reale",
   "Export en tableur": "Esportazione in foglio di calcolo",
-  "Toutes les couleurs et accessoires du dino": "Tutti i colori e gli accessori del dino"
+  "Toutes les couleurs et accessoires du dino": "Tutti i colori e gli accessori del dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Le analisi in regalo sono finite",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Hai usato le tue 10 analisi in regalo. Con Premium ne hai 30 al giorno. Altrimenti aggiungi i tuoi alimenti con la ricerca o lo scanner del codice a barre.",
+  "Encore {n} analyse offerte": "Ti resta {n} analisi in regalo",
+  "Encore {n} analyses offertes": "Ti restano {n} analisi in regalo",
+  "10 offertes": "10 in regalo"
 };

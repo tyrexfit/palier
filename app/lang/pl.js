@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "Wypróbuj {n} dni za darmo",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Za darmo przez {n} dni, potem {p}. Anuluj przed końcem okresu próbnego, a nic nie zapłacisz. Rex przypomni ci 2 dni wcześniej, jeśli zezwolisz na powiadomienia.",
   "Tes stats t’attendent": "Twoje statystyki czekają",
-  "Plus d’analyse gratuite aujourd’hui": "Dziś nie masz już darmowych analiz",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Wykorzystałeś dziś 3 darmowe analizy. Z Premium masz ich 30 dziennie. Albo wróć jutro, albo dodaj produkty przez wyszukiwarkę.",
-  "Encore {n} analyse gratuite aujourd’hui": "Została ci dziś {n} darmowa analiza",
-  "Encore {n} analyses gratuites aujourd’hui": {"one": "Została ci dziś {n} darmowa analiza", "few": "Zostały ci dziś {n} darmowe analizy", "many": "Zostało ci dziś {n} darmowych analiz", "other": "Zostało ci dziś {n} darmowej analizy"},
   "Poids, repas, séances et pas": "Waga, posiłki, treningi i kroki",
   "Analyse des repas par l’IA": "Analiza posiłków przez AI",
-  "3 par jour": "3 dziennie",
   "30 par jour": "30 dziennie",
   "Stats mois par mois et dépense réelle": "Statystyki miesiąc po miesiącu i prawdziwe spalanie",
   "Export en tableur": "Eksport do arkusza",
-  "Toutes les couleurs et accessoires du dino": "Wszystkie kolory i dodatki dla dino"
+  "Toutes les couleurs et accessoires du dino": "Wszystkie kolory i dodatki dla dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Darmowe analizy się skończyły",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Wykorzystałeś 10 darmowych analiz. Z Premium masz ich 30 dziennie. Albo dodawaj produkty przez wyszukiwarkę lub skaner kodów kreskowych.",
+  "Encore {n} analyse offerte": "Została ci {n} darmowa analiza",
+  "Encore {n} analyses offertes": {"one": "Została ci {n} darmowa analiza", "few": "Zostały ci {n} darmowe analizy", "many": "Zostało ci {n} darmowych analiz", "other": "Zostało ci {n} darmowej analizy"},
+  "10 offertes": "10 w prezencie"
 };

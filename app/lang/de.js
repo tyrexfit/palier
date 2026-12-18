@@ -1269,15 +1269,16 @@
   "Essayer {n} jours gratuits": "{n} Tage kostenlos testen",
   "Gratuit pendant {n} jours, puis {p}. Arrête avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "{n} Tage kostenlos, danach {p}. Kündige vor Ende des Tests und du zahlst nichts. Rex erinnert dich 2 Tage vorher, wenn du Mitteilungen erlaubst.",
   "Tes stats t’attendent": "Deine Statistiken warten auf dich",
-  "Plus d’analyse gratuite aujourd’hui": "Heute keine kostenlose Analyse mehr",
-  "Tu as fait tes 3 analyses gratuites du jour. Avec Premium, tu en as 30 par jour. Sinon, reviens demain ou ajoute tes aliments avec la recherche.": "Du hast deine 3 kostenlosen Analysen für heute genutzt. Mit Premium hast du 30 pro Tag. Sonst komm morgen wieder oder füge deine Lebensmittel über die Suche hinzu.",
-  "Encore {n} analyse gratuite aujourd’hui": "Heute noch {n} kostenlose Analyse",
-  "Encore {n} analyses gratuites aujourd’hui": "Heute noch {n} kostenlose Analysen",
   "Poids, repas, séances et pas": "Gewicht, Mahlzeiten, Training und Schritte",
   "Analyse des repas par l’IA": "KI-Analyse der Mahlzeiten",
-  "3 par jour": "3 pro Tag",
   "30 par jour": "30 pro Tag",
   "Stats mois par mois et dépense réelle": "Monatsstatistiken und echter Verbrauch",
   "Export en tableur": "Export als Tabelle",
-  "Toutes les couleurs et accessoires du dino": "Alle Farben und Accessoires für den Dino"
+  "Toutes les couleurs et accessoires du dino": "Alle Farben und Accessoires für den Dino",
+  // IA des repas : 10 analyses offertes, puis Premium
+  "Tes analyses offertes sont utilisées": "Deine Gratis-Analysen sind aufgebraucht",
+  "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Du hast deine 10 Gratis-Analysen genutzt. Mit Premium hast du 30 pro Tag. Sonst füge deine Lebensmittel über die Suche oder den Barcode-Scanner hinzu.",
+  "Encore {n} analyse offerte": "Noch {n} Gratis-Analyse",
+  "Encore {n} analyses offertes": "Noch {n} Gratis-Analysen",
+  "10 offertes": "10 gratis"
 };
