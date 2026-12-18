@@ -1287,5 +1287,9 @@
   "Poids et cardio automatiques activés": "Peso e cardio automáticos ativados",
   "Installe Health Connect pour lire ton poids et tes séances.": "Instale o Health Connect para ler seu peso e seus treinos.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Saúde</b>: com sua permissão, o Dinokal só lê seus passos e, se você ativar, seu peso e seus treinos de cardio no app Saúde. Nada é escrito lá. Esses dados ficam guardados com os outros, como se você os tivesse anotado.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: com sua permissão, o Dinokal só lê seus passos e, se você ativar, seu peso e seus treinos de cardio no Health Connect. Nada é escrito lá. Esses dados ficam guardados com os outros, como se você os tivesse anotado."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: com sua permissão, o Dinokal só lê seus passos e, se você ativar, seu peso e seus treinos de cardio no Health Connect. Nada é escrito lá. Esses dados ficam guardados com os outros, como se você os tivesse anotado.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Adicionar ao Open Food Facts",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Com uma conta grátis: você fotografa o rótulo, e a próxima pessoa que escanear este produto vai encontrá-lo.",
+  "Le compléter sur Open Food Facts": "Completar no Open Food Facts"
 };

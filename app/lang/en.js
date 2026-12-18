@@ -1190,5 +1190,9 @@
   "Poids et cardio automatiques activés": "Automatic weight and cardio turned on",
   "Installe Health Connect pour lire ton poids et tes séances.": "Install Health Connect to read your weight and workouts.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health</b>: with your permission, Dinokal only reads your steps and, if you turn it on, your weight and cardio workouts in the Health app. Nothing is written there. This data is stored with the rest, as if you had logged it.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: with your permission, Dinokal only reads your steps and, if you turn it on, your weight and cardio workouts in Health Connect. Nothing is written there. This data is stored with the rest, as if you had logged it."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: with your permission, Dinokal only reads your steps and, if you turn it on, your weight and cardio workouts in Health Connect. Nothing is written there. This data is stored with the rest, as if you had logged it.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Add it to Open Food Facts",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "With a free account: snap the label, and the next person who scans this product will find it.",
+  "Le compléter sur Open Food Facts": "Complete it on Open Food Facts"
 };

@@ -1287,5 +1287,9 @@
   "Poids et cardio automatiques activés": "Automatyczna waga i cardio włączone",
   "Installe Health Connect pour lire ton poids et tes séances.": "Zainstaluj Health Connect, aby odczytywać wagę i treningi.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Zdrowie</b>: za twoją zgodą Dinokal odczytuje tylko kroki oraz, jeśli to włączysz, wagę i treningi cardio z aplikacji Zdrowie. Niczego tam nie zapisuje. Te dane są przechowywane razem z resztą, tak jakbyś wpisał je sam.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: za twoją zgodą Dinokal odczytuje tylko kroki oraz, jeśli to włączysz, wagę i treningi cardio z Health Connect. Niczego tam nie zapisuje. Te dane są przechowywane razem z resztą, tak jakbyś wpisał je sam."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: za twoją zgodą Dinokal odczytuje tylko kroki oraz, jeśli to włączysz, wagę i treningi cardio z Health Connect. Niczego tam nie zapisuje. Te dane są przechowywane razem z resztą, tak jakbyś wpisał je sam.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Dodaj do Open Food Facts",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Z darmowym kontem: robisz zdjęcie etykiety, a następna osoba, która zeskanuje ten produkt, go znajdzie.",
+  "Le compléter sur Open Food Facts": "Uzupełnij w Open Food Facts"
 };

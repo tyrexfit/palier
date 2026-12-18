@@ -280,7 +280,11 @@ function foodView() {
         const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(r.status), f = j.status === 1 ? Calc.offItem(j.product, lang) : null;
         if (f) return pick({ ...f, serv: f.g });
         msg(j.status === 1 ? tx('Ce produit est connu, mais ses valeurs sont incomplètes.') : tx('Le code {c} n’est pas dans la base.', { c: code }));
-        $('#sx').innerHTML = `<button type="button" class="btn" id="own" style="margin-top:12px">${tx('Créer l’aliment avec son étiquette')}</button>`;
+        // Le produit manque (ou ses valeurs) : on propose aussi de le compléter sur Open Food Facts, pour le prochain qui le scannera
+        const site = `https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org/cgi/product.pl?type=${j.status === 1 ? 'edit' : 'add'}&code=${code}`;
+        $('#sx').innerHTML = `<button type="button" class="btn" id="own" style="margin-top:12px">${tx('Créer l’aliment avec son étiquette')}</button>
+          <a class="btn ghost" href="${site}" target="_blank" rel="noopener" style="margin-top:8px">${j.status === 1 ? tx('Le compléter sur Open Food Facts') : tx('L’ajouter à Open Food Facts')}</a>
+          <p class="mut small" style="margin-top:6px;text-align:center">${tx('Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.')}</p>`;
         $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: j.product?.['product_name_' + lang] || j.product?.product_name || '', g: 100, k: NaN, p: NaN } });
       } catch { if (alive) msg(navigator.onLine ? tx('La base des produits ne répond pas. Réessaie.') : tx('Il faut internet pour chercher un produit.')); }
       finally { busy = false; if (alive) setTimeout(() => { if (alive && !busy) loop(); }, 2500); }

@@ -1287,5 +1287,9 @@
   "Poids et cardio automatiques activés": "Peso e cardio automatici attivati",
   "Installe Health Connect pour lire ton poids et tes séances.": "Installa Health Connect per leggere il tuo peso e i tuoi allenamenti.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Salute</b>: con il tuo consenso, Dinokal legge solo i tuoi passi e, se lo attivi, il tuo peso e i tuoi allenamenti cardio nell’app Salute. Lì non viene scritto nulla. Questi dati sono salvati con gli altri, come se li avessi annotati tu.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: con il tuo consenso, Dinokal legge solo i tuoi passi e, se lo attivi, il tuo peso e i tuoi allenamenti cardio in Health Connect. Lì non viene scritto nulla. Questi dati sono salvati con gli altri, come se li avessi annotati tu."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: con il tuo consenso, Dinokal legge solo i tuoi passi e, se lo attivi, il tuo peso e i tuoi allenamenti cardio in Health Connect. Lì non viene scritto nulla. Questi dati sono salvati con gli altri, come se li avessi annotati tu.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Aggiungilo a Open Food Facts",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Con un account gratuito: fotografi l’etichetta e la prossima persona che scansiona questo prodotto lo troverà.",
+  "Le compléter sur Open Food Facts": "Completalo su Open Food Facts"
 };

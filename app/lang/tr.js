@@ -1287,5 +1287,9 @@
   "Poids et cardio automatiques activés": "Otomatik kilo ve kardiyo açıldı",
   "Installe Health Connect pour lire ton poids et tes séances.": "Kilonu ve antrenmanlarını okumak için Health Connect’i yükle.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Sağlık</b>: izninle Dinokal yalnızca adımlarını ve, açarsan, kilonu ve kardiyo antrenmanlarını Sağlık uygulamasından okur. Oraya hiçbir şey yazılmaz. Bu veriler, sen girmişsin gibi diğerleriyle birlikte saklanır.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: izninle Dinokal yalnızca adımlarını ve, açarsan, kilonu ve kardiyo antrenmanlarını Health Connect’ten okur. Oraya hiçbir şey yazılmaz. Bu veriler, sen girmişsin gibi diğerleriyle birlikte saklanır."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: izninle Dinokal yalnızca adımlarını ve, açarsan, kilonu ve kardiyo antrenmanlarını Health Connect’ten okur. Oraya hiçbir şey yazılmaz. Bu veriler, sen girmişsin gibi diğerleriyle birlikte saklanır.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Open Food Facts’e ekle",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Ücretsiz bir hesapla: etiketin fotoğrafını çekersin, bu ürünü bir sonraki tarayan kişi onu bulur.",
+  "Le compléter sur Open Food Facts": "Open Food Facts’te tamamla"
 };

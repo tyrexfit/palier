@@ -1287,5 +1287,9 @@
   "Poids et cardio automatiques activés": "Gewicht en cardio automatisch aangezet",
   "Installe Health Connect pour lire ton poids et tes séances.": "Installeer Health Connect om je gewicht en trainingen te lezen.",
   "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Gezondheid</b>: met je toestemming leest Dinokal alleen je stappen en, als je het aanzet, je gewicht en cardiotrainingen in de Gezondheid-app. Er wordt niets in geschreven. Deze gegevens worden bij de rest bewaard, alsof je ze zelf had ingevoerd.",
-  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: met je toestemming leest Dinokal alleen je stappen en, als je het aanzet, je gewicht en cardiotrainingen in Health Connect. Er wordt niets in geschreven. Deze gegevens worden bij de rest bewaard, alsof je ze zelf had ingevoerd."
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: met je toestemming leest Dinokal alleen je stappen en, als je het aanzet, je gewicht en cardiotrainingen in Health Connect. Er wordt niets in geschreven. Deze gegevens worden bij de rest bewaard, alsof je ze zelf had ingevoerd.",
+  // Scan : compléter Open Food Facts
+  "L’ajouter à Open Food Facts": "Toevoegen aan Open Food Facts",
+  "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Met een gratis account: je fotografeert het etiket, en wie dit product hierna scant, vindt het.",
+  "Le compléter sur Open Food Facts": "Aanvullen op Open Food Facts"
 };
