@@ -1336,4 +1336,5 @@
   "Semaine légère : {k} pour récupérer.": "Lichte week: {k} om te herstellen.",
   "Semaine légère": "Lichte week",
   "6 semaines d’entraînement d’affilée, bravo ! Jusqu’au {d}, tes charges baissent de 10 % pour laisser ton corps récupérer. La progression reprend juste après.": "6 weken achter elkaar getraind, top! Tot {d} gaan je gewichten 10 % omlaag zodat je lichaam kan herstellen. Daarna gaat de opbouw gewoon verder.",
+  "Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.": "Een account dat 3 jaar niet wordt gebruikt, wordt automatisch verwijderd, samen met de online kopie. Je gegevens blijven op je telefoon.",
 };

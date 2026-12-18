@@ -1336,4 +1336,5 @@
   "Semaine légère : {k} pour récupérer.": "Semana leve: {k} para recuperar.",
   "Semaine légère": "Semana leve",
   "6 semaines d’entraînement d’affilée, bravo ! Jusqu’au {d}, tes charges baissent de 10 % pour laisser ton corps récupérer. La progression reprend juste après.": "6 semanas seguidas de treino, parabéns! Até {d}, suas cargas caem 10 % para o corpo se recuperar. A progressão volta logo depois.",
+  "Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.": "Uma conta que não é usada durante 3 anos é apagada automaticamente, junto com a cópia online. Seus dados ficam no seu celular.",
 };

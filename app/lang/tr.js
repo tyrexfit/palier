@@ -1336,4 +1336,5 @@
   "Semaine légère : {k} pour récupérer.": "Hafif hafta: toparlanmak için {k}.",
   "Semaine légère": "Hafif hafta",
   "6 semaines d’entraînement d’affilée, bravo ! Jusqu’au {d}, tes charges baissent de 10 % pour laisser ton corps récupérer. La progression reprend juste après.": "Üst üste 6 hafta antrenman, tebrikler! {d} tarihine kadar ağırlıkların %10 düşüyor, vücudun toparlansın. Ardından ilerleme devam ediyor.",
+  "Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.": "3 yıl boyunca kullanılmayan bir hesap, çevrimiçi kopyasıyla birlikte otomatik olarak silinir. Verilerin telefonunda kalır.",
 };

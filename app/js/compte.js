@@ -156,6 +156,7 @@ function infoView() {
       'Pas de publicité, pas de pisteur, rien n’est revendu.'])}
     ${sec('Tes droits', ['<b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».',
       '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',
+      'Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.',
       'Une question ou une demande : {c}. Tu peux aussi saisir la CNIL.'])}
     ${sec('Ta santé', ['Dinokal donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}

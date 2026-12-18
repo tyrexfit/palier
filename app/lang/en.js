@@ -1239,4 +1239,5 @@
   "Semaine légère : {k} pour récupérer.": "Light week: {k} to recover.",
   "Semaine légère": "Light week",
   "6 semaines d’entraînement d’affilée, bravo ! Jusqu’au {d}, tes charges baissent de 10 % pour laisser ton corps récupérer. La progression reprend juste après.": "6 weeks of training in a row, well done! Until {d}, your weights drop by 10% to let your body recover. Progress picks up right after.",
+  "Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.": "An account unused for 3 years is deleted automatically, along with its online copy. Your data stays on your phone.",
 };

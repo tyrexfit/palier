@@ -1336,4 +1336,5 @@
   "Semaine légère : {k} pour récupérer.": "Leichte Woche: {k} zur Erholung.",
   "Semaine légère": "Leichte Woche",
   "6 semaines d’entraînement d’affilée, bravo ! Jusqu’au {d}, tes charges baissent de 10 % pour laisser ton corps récupérer. La progression reprend juste après.": "6 Wochen Training am Stück, stark! Bis {d} sinken deine Gewichte um 10 %, damit dein Körper sich erholt. Danach geht die Steigerung weiter.",
+  "Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.": "Ein Konto, das 3 Jahre lang nicht genutzt wird, wird automatisch gelöscht, samt Online-Kopie. Deine Daten bleiben auf deinem Handy.",
 };
