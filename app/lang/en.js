@@ -1160,8 +1160,6 @@
   "J’accepte": "I agree",
   "Non merci": "No thanks",
   // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatic steps</b>: with your permission, Dinokal reads only your step count from the Health app. It’s stored with your other data, as if you’d logged it yourself.",
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatic steps</b>: with your permission, Dinokal reads only your step count from Health Connect. It’s stored with your other data, as if you’d logged it yourself.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium subscription</b>: payment goes through Apple. RevenueCat, which manages subscriptions for Dinokal, receives an account ID and your subscription status, never your card details.",
   "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium subscription</b>: payment goes through Google Play. RevenueCat, which manages subscriptions for Dinokal, receives an account ID and your subscription status, never your card details.",
   // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
@@ -1183,5 +1181,14 @@
   "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "You’ve used your 10 free analyses. With Premium, you get 30 a day. Otherwise, add your foods with search or the barcode scanner.",
   "Encore {n} analyse offerte": "{n} free analysis left",
   "Encore {n} analyses offertes": "{n} free analyses left",
-  "10 offertes": "10 free"
+  "10 offertes": "10 free",
+  // Santé : poids et cardio automatiques
+  "Poids et cardio automatiques": "Automatic weight and cardio",
+  "Lus dans l’app Santé : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Read from the Health app: weight from your smart scale and cardio from your watch. What you log yourself always comes first.",
+  "Lus dans Health Connect : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Read from Health Connect: weight from your smart scale and cardio from your watch. What you log yourself always comes first.",
+  "Poids et cardio automatiques arrêtés": "Automatic weight and cardio turned off",
+  "Poids et cardio automatiques activés": "Automatic weight and cardio turned on",
+  "Installe Health Connect pour lire ton poids et tes séances.": "Install Health Connect to read your weight and workouts.",
+  "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health</b>: with your permission, Dinokal only reads your steps and, if you turn it on, your weight and cardio workouts in the Health app. Nothing is written there. This data is stored with the rest, as if you had logged it.",
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: with your permission, Dinokal only reads your steps and, if you turn it on, your weight and cardio workouts in Health Connect. Nothing is written there. This data is stored with the rest, as if you had logged it."
 };

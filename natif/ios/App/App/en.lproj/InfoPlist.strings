@@ -1,5 +1,5 @@
 /* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
-"NSHealthShareUsageDescription" = "Dinokal reads your steps from Health to fill in your daily goal and your challenge with friends.";
+"NSHealthShareUsageDescription" = "Dinokal reads your steps, weight and cardio workouts from Health to fill in your log, your daily goal and your challenge with friends.";
 "NSHealthUpdateUsageDescription" = "Dinokal doesn’t write anything to Health.";
 "NSCameraUsageDescription" = "The camera is used to scan a barcode or take a photo of your meal.";
 "NSPhotoLibraryUsageDescription" = "To pick a photo of your meal.";

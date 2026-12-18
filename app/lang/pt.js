@@ -1257,8 +1257,6 @@
   "J’accepte": "Aceito",
   "Non merci": "Não, obrigado",
   // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no app Saúde. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Passos automáticos</b>: com sua permissão, o Dinokal lê só o seu número de passos no Health Connect. Ele fica junto dos seus outros dados, como se você tivesse anotado.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pela Apple. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão.",
   "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Assinatura Premium</b>: o pagamento passa pelo Google Play. A RevenueCat, que gerencia as assinaturas do Dinokal, recebe um identificador de conta e o status da sua assinatura, nunca o seu cartão.",
   // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
@@ -1280,5 +1278,14 @@
   "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Você usou suas 10 análises de presente. Com o Premium, são 30 por dia. Senão, adicione seus alimentos pela busca ou pelo leitor de código de barras.",
   "Encore {n} analyse offerte": "Resta {n} análise de presente",
   "Encore {n} analyses offertes": "Restam {n} análises de presente",
-  "10 offertes": "10 de presente"
+  "10 offertes": "10 de presente",
+  // Santé : poids et cardio automatiques
+  "Poids et cardio automatiques": "Peso e cardio automáticos",
+  "Lus dans l’app Santé : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Lidos no app Saúde: o peso da sua balança conectada e o cardio do seu relógio. O que você anota sempre vem primeiro.",
+  "Lus dans Health Connect : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Lidos no Health Connect: o peso da sua balança conectada e o cardio do seu relógio. O que você anota sempre vem primeiro.",
+  "Poids et cardio automatiques arrêtés": "Peso e cardio automáticos desativados",
+  "Poids et cardio automatiques activés": "Peso e cardio automáticos ativados",
+  "Installe Health Connect pour lire ton poids et tes séances.": "Instale o Health Connect para ler seu peso e seus treinos.",
+  "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Saúde</b>: com sua permissão, o Dinokal só lê seus passos e, se você ativar, seu peso e seus treinos de cardio no app Saúde. Nada é escrito lá. Esses dados ficam guardados com os outros, como se você os tivesse anotado.",
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: com sua permissão, o Dinokal só lê seus passos e, se você ativar, seu peso e seus treinos de cardio no Health Connect. Nada é escrito lá. Esses dados ficam guardados com os outros, como se você os tivesse anotado."
 };

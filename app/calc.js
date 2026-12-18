@@ -613,7 +613,7 @@ const Calc = (() => {
       .filter(o => o.n && o.s.length);
   }
   /* Plusieurs séances par jour : la première dans x / xt (comme avant), les suivantes dans x2 = [{ t, x }]. */
-  const daySessions = e => !e?.x?.length ? [] : [{ t: e.xt || '', x: e.x }, ...(Array.isArray(e.x2) ? e.x2 : [])];
+  const daySessions = e => !e?.x?.length ? [] : [{ t: e.xt || '', x: e.x }, ...(Array.isArray(e.x2) ? e.x2 : []).map(g => ({ t: g.t || '', x: g.x }))];
   function setSessions(e, L) {
     delete e.x; delete e.xt; delete e.x2;
     L = L.filter(g => g.x?.length); if (!L.length) return e;

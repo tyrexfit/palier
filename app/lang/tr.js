@@ -1257,8 +1257,6 @@
   "J’accepte": "Kabul ediyorum",
   "Non merci": "Hayır, teşekkürler",
   // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Otomatik adımlar</b>: İznini verirsen Dinokal, Sağlık uygulamasından yalnızca adım sayını okur. Bu sayı, kendin girmişsin gibi diğer verilerinle birlikte saklanır.",
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Otomatik adımlar</b>: İznini verirsen Dinokal, Health Connect’ten yalnızca adım sayını okur. Bu sayı, kendin girmişsin gibi diğer verilerinle birlikte saklanır.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium abonelik</b>: Ödeme Apple üzerinden yapılır. Dinokal’ın aboneliklerini yöneten RevenueCat, bir hesap kimliği ve abonelik durumunu alır; kart bilgilerini asla almaz.",
   "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium abonelik</b>: Ödeme Google Play üzerinden yapılır. Dinokal’ın aboneliklerini yöneten RevenueCat, bir hesap kimliği ve abonelik durumunu alır; kart bilgilerini asla almaz.",
   // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
@@ -1280,5 +1278,14 @@
   "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "10 hediye analizini kullandın. Premium ile günde 30 hakkın olur. Yoksa yiyeceklerini arama ya da barkod tarayıcıyla ekle.",
   "Encore {n} analyse offerte": "{n} hediye analizin kaldı",
   "Encore {n} analyses offertes": "{n} hediye analizin kaldı",
-  "10 offertes": "10 hediye"
+  "10 offertes": "10 hediye",
+  // Santé : poids et cardio automatiques
+  "Poids et cardio automatiques": "Otomatik kilo ve kardiyo",
+  "Lus dans l’app Santé : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Sağlık uygulamasından okunur: akıllı tartının kilosu ve saatinin kardiyosu. Kendi girdiğin her zaman önce gelir.",
+  "Lus dans Health Connect : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Health Connect’ten okunur: akıllı tartının kilosu ve saatinin kardiyosu. Kendi girdiğin her zaman önce gelir.",
+  "Poids et cardio automatiques arrêtés": "Otomatik kilo ve kardiyo kapatıldı",
+  "Poids et cardio automatiques activés": "Otomatik kilo ve kardiyo açıldı",
+  "Installe Health Connect pour lire ton poids et tes séances.": "Kilonu ve antrenmanlarını okumak için Health Connect’i yükle.",
+  "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Sağlık</b>: izninle Dinokal yalnızca adımlarını ve, açarsan, kilonu ve kardiyo antrenmanlarını Sağlık uygulamasından okur. Oraya hiçbir şey yazılmaz. Bu veriler, sen girmişsin gibi diğerleriyle birlikte saklanır.",
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: izninle Dinokal yalnızca adımlarını ve, açarsan, kilonu ve kardiyo antrenmanlarını Health Connect’ten okur. Oraya hiçbir şey yazılmaz. Bu veriler, sen girmişsin gibi diğerleriyle birlikte saklanır."
 };

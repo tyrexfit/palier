@@ -27,7 +27,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to scan a barcode or take a photo of your meal.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Dinokal reads your steps from Health to fill in your daily goal and your challenge with friends.</string>
+	<string>Dinokal reads your steps, weight and cardio workouts from Health to fill in your log, your daily goal and your challenge with friends.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Dinokal doesn’t write anything to Health.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

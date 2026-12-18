@@ -26,6 +26,6 @@ langLoad().then(() => { // la langue d'abord, pour que le premier écran soit da
   else if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; }
   render(); if (Cloud.session()) queueSync(0);
   if (state && !retour && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
-  if (NATIF) { santePull().catch(() => {}); rappelPlan().catch(() => {}); aboRefresh().catch(() => {}); }
+  if (NATIF) { santeSync().catch(() => {}); rappelPlan().catch(() => {}); aboRefresh().catch(() => {}); }
   setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
 });

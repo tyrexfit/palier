@@ -1257,8 +1257,6 @@
   "J’accepte": "Ich stimme zu",
   "Non merci": "Nein danke",
   // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische Schritte</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schrittzahl aus der Health-App. Sie wird bei deinen anderen Daten gespeichert, als hättest du sie selbst eingetragen.",
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Automatische Schritte</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schrittzahl aus Health Connect. Sie wird bei deinen anderen Daten gespeichert, als hättest du sie selbst eingetragen.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-Abo</b>: Die Zahlung läuft über Apple. RevenueCat, das die Abos für Dinokal verwaltet, erhält eine Konto-ID und den Status deines Abos, nie deine Kartendaten.",
   "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Premium-Abo</b>: Die Zahlung läuft über Google Play. RevenueCat, das die Abos für Dinokal verwaltet, erhält eine Konto-ID und den Status deines Abos, nie deine Kartendaten.",
   // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
@@ -1280,5 +1278,14 @@
   "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Du hast deine 10 Gratis-Analysen genutzt. Mit Premium hast du 30 pro Tag. Sonst füge deine Lebensmittel über die Suche oder den Barcode-Scanner hinzu.",
   "Encore {n} analyse offerte": "Noch {n} Gratis-Analyse",
   "Encore {n} analyses offertes": "Noch {n} Gratis-Analysen",
-  "10 offertes": "10 gratis"
+  "10 offertes": "10 gratis",
+  // Santé : poids et cardio automatiques
+  "Poids et cardio automatiques": "Gewicht und Cardio automatisch",
+  "Lus dans l’app Santé : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Aus der Health-App: das Gewicht deiner smarten Waage und das Cardio deiner Uhr. Was du selbst einträgst, hat immer Vorrang.",
+  "Lus dans Health Connect : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Aus Health Connect: das Gewicht deiner smarten Waage und das Cardio deiner Uhr. Was du selbst einträgst, hat immer Vorrang.",
+  "Poids et cardio automatiques arrêtés": "Gewicht und Cardio automatisch ausgeschaltet",
+  "Poids et cardio automatiques activés": "Gewicht und Cardio automatisch eingeschaltet",
+  "Installe Health Connect pour lire ton poids et tes séances.": "Installiere Health Connect, um dein Gewicht und deine Trainings zu lesen.",
+  "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schritte und, wenn du es einschaltest, dein Gewicht und deine Cardio-Trainings in der Health-App. Dort wird nichts geschrieben. Diese Daten werden mit den anderen gespeichert, als hättest du sie selbst eingetragen.",
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: Mit deiner Erlaubnis liest Dinokal nur deine Schritte und, wenn du es einschaltest, dein Gewicht und deine Cardio-Trainings in Health Connect. Dort wird nichts geschrieben. Diese Daten werden mit den anderen gespeichert, als hättest du sie selbst eingetragen."
 };

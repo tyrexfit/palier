@@ -1257,8 +1257,6 @@
   "J’accepte": "Acepto",
   "Non merci": "No, gracias",
   // Confidentialité dans l'appli : pas lus dans Santé / Health Connect, abonnement par RevenueCat
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans l’app Santé. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Pasos automáticos</b>: con tu permiso, Dinokal solo lee tu número de pasos en la app Salud. Se guarda con tus demás datos, como si lo hubieras anotado tú.",
-  "<b>Pas automatiques</b> : avec ton accord, Dinokal lit seulement ton nombre de pas dans Health Connect. Il est rangé avec tes autres données, comme si tu l’avais noté.": "<b>Pasos automáticos</b>: con tu permiso, Dinokal solo lee tu número de pasos en Health Connect. Se guarda con tus demás datos, como si lo hubieras anotado tú.",
   "<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Suscripción Premium</b>: el pago pasa por Apple. RevenueCat, que gestiona las suscripciones de Dinokal, recibe un identificador de cuenta y el estado de tu suscripción, nunca tu tarjeta.",
   "<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.": "<b>Suscripción Premium</b>: el pago pasa por Google Play. RevenueCat, que gestiona las suscripciones de Dinokal, recibe un identificador de cuenta y el estado de tu suscripción, nunca tu tarjeta.",
   // Premium : essai gratuit, comparatif, stats floutées, 3 analyses IA gratuites par jour
@@ -1280,5 +1278,14 @@
   "Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.": "Ya usaste tus 10 análisis de regalo. Con Premium tienes 30 al día. Si no, añade tus alimentos con la búsqueda o el escáner de código de barras.",
   "Encore {n} analyse offerte": "Te queda {n} análisis de regalo",
   "Encore {n} analyses offertes": "Te quedan {n} análisis de regalo",
-  "10 offertes": "10 de regalo"
+  "10 offertes": "10 de regalo",
+  // Santé : poids et cardio automatiques
+  "Poids et cardio automatiques": "Peso y cardio automáticos",
+  "Lus dans l’app Santé : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Se leen en la app Salud: el peso de tu báscula conectada y el cardio de tu reloj. Lo que anotas tú siempre va primero.",
+  "Lus dans Health Connect : le poids de ta balance connectée et le cardio de ta montre. Ce que tu notes toi-même passe en premier.": "Se leen en Health Connect: el peso de tu báscula conectada y el cardio de tu reloj. Lo que anotas tú siempre va primero.",
+  "Poids et cardio automatiques arrêtés": "Peso y cardio automáticos desactivados",
+  "Poids et cardio automatiques activés": "Peso y cardio automáticos activados",
+  "Installe Health Connect pour lire ton poids et tes séances.": "Instala Health Connect para leer tu peso y tus sesiones.",
+  "<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Salud</b>: con tu permiso, Dinokal solo lee tus pasos y, si lo activas, tu peso y tus sesiones de cardio en la app Salud. No escribe nada allí. Estos datos se guardan con los demás, como si los hubieras anotado tú.",
+  "<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.": "<b>Health Connect</b>: con tu permiso, Dinokal solo lee tus pasos y, si lo activas, tu peso y tus sesiones de cardio en Health Connect. No escribe nada allí. Estos datos se guardan con los demás, como si los hubieras anotado tú."
 };
