@@ -2,7 +2,7 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); // noms venus d'une base ouverte ou d'un fichier
 const STARTERS_EN = ["Egg, whole, cooked, hard-boiled", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", "Rice, white, long-grain, regular, enriched, cooked", "Pasta, cooked, enriched, without added salt", "Cereals, oats, regular and quick, not fortified, dry", "Yogurt, Greek, plain, nonfat", "Bananas, raw", "Fish, tuna, light, canned in water, drained solids"];
 const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Pâtes sèches, standard, cuites, sans sel ajouté", "Flocons d'avoine", "Fromage blanc, nature, 0% MG", "Banane, chair sans peau, crue", "Thon, au naturel, appertisé, égoutté"];
-let index = null, offCtl = null, scanStop = null;
+let index = null, offCtl = null, offAuto = 0, scanStop = null;
 /* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
 let aiOn = true;
 const IAOK = 'palier.iaok'; // accord donné pour l'envoi à l'IA
@@ -28,7 +28,16 @@ async function shrinkPhoto(file, max = 1024) {
   } catch { return null; } finally { URL.revokeObjectURL(url); }
 }
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */
-const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,nutriments,serving_quantity`;
+const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,nutriments,serving_quantity,countries`;
+// Pays de la personne au format d'Open Food Facts (« en:france ») : ses produits passent en premier dans les marques.
+let offPays;
+const offCountry = () => offPays !== undefined ? offPays : (offPays = (() => {
+  const r = (navigator.languages || [navigator.language]).map(l => /-([A-Za-z]{2})$/.exec(l || '')?.[1]?.toUpperCase()).find(Boolean)
+    || { fr: 'FR', 'fr-CA': 'CA', es: 'ES', pt: 'BR', de: 'DE', it: 'IT', nl: 'NL', pl: 'PL', tr: 'TR' }[lang];
+  if (!r) return null;
+  const x = { TR: 'turkey', CZ: 'czech-republic' }[r]; if (x) return 'en:' + x;
+  try { return 'en:' + new Intl.DisplayNames(['en'], { type: 'region' }).of(r).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); } catch { return null; }
+})());
 function repas() {
   if (food) return foodView();
   const pl = Calc.dayPlan(state, day), all = Calc.dayFoods(state.entries[day]).map((it, i) => ({ it, i })), tot = Calc.foodTotal(all.map(x => x.it));
@@ -85,7 +94,7 @@ function foodView() {
   const head = t => `<div class="row day" style="margin-bottom:16px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${t}</h1></div>`;
   const m0 = food.m, withM = x => m0 === undefined ? x : { ...x, m: m0 };
   const rd = food.rd; // recette en cours : la recherche ajoute à la recette, pas à la journée
-  const leave = f => { offCtl?.abort(); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
+  const leave = f => { offCtl?.abort(); clearTimeout(offAuto); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
   const list = Calc.dayFoods(state.entries[day]);
   // Quantité proposée : celle de la dernière fois, sinon la première portion toute prête, sinon 100 g (250 ml pour une boisson)
   const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (state.recents || []).find(r => r.n === f.n)?.g ?? Calc.portions(f.n)[0]?.[1] ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
@@ -98,6 +107,7 @@ function foodView() {
     $('#fb').onclick = () => leave(null);
     $('#scan').onclick = () => leave({ v: 'scan', q: food.q });
     const draw = () => {
+      clearTimeout(offAuto);
       food.q = q.value; const s = q.value.trim(); let h = '', hits = [], basics = [];
       if (!foodsReady()) {
         res.innerHTML = `<p class="mut" role="status" style="padding:20px 0;text-align:center">${tx('Chargement des aliments…')}</p>`;
@@ -123,6 +133,8 @@ function foodView() {
         hits = [...mine, ...Calc.searchFoods(index, s).filter(f => !mine.some(m => m.n === f.n))];
         if (hits.length) h += `<p class="mut small" style="margin:16px 0 8px">${tx('Choisis cru ou cuit, comme tu l’as pesé.')}</p><section class="card list">${hits.map((f, i) => pickRow(f, `data-h="${i}"`)).join('')}</section>`;
         h += `<div id="off"><button class="btn ghost" id="go" style="margin-top:16px">${tx('Chercher « {q} » dans les marques', { q: esc(s.slice(0, 30)) })}</button></div>`;
+        // La table de base ne trouve presque rien (une marque, un produit précis) : on cherche dans les marques sans attendre le bouton
+        if (s.length >= 3 && hits.length < 3 && navigator.onLine) offAuto = setTimeout(() => $('#go')?.click(), 700);
       }
       h += `<div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap"><button class="btn link" id="own" style="background:none;width:auto">${tx('Créer un aliment')}</button>${rd ? '' : `<button class="btn link" id="newrec" style="background:none;width:auto">${tx('Créer une recette')}</button>`}</div>`;
       if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
@@ -151,9 +163,11 @@ function foodView() {
     offCtl?.abort(); const ctl = offCtl = new AbortController(), timer = setTimeout(() => ctl.abort('lent'), 12000);
     const fail = m => { box.innerHTML = `<p style="padding:20px 0 12px;text-align:center" role="status">${m}</p><button class="btn ghost" id="go">${tx('Réessayer')}</button>`; $('#go').onclick = () => brands(s, pick); };
     try {
-      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang.slice(0, 2)}&page_size=24&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
+      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang.slice(0, 2)}&page_size=40&sort_by=-unique_scans_n&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
-      const seen = new Set(), L = ((await r.json()).hits || []).map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
+      // Les plus scannés d'abord (les produits connus), et parmi eux ceux vendus dans le pays de la personne
+      const P = offCountry(), H = ((await r.json()).hits || []).sort((a, b) => !!b.countries?.includes(P) - !!a.countries?.includes(P));
+      const seen = new Set(), L = H.map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
       if (!box.isConnected) return;
       if (!L.length) return fail(tx('Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.'));
       box.innerHTML = `<h2>${tx('Marques')}</h2><section class="card list">${L.map((f, i) => pickRow(f, `data-o="${i}"`)).join('')}</section>`;
