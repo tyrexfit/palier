@@ -1270,7 +1270,6 @@
   "Poids, repas, séances et pas": "Kilo, öğünler, antrenmanlar ve adımlar",
   "Analyse des repas par l’IA": "Yapay zekâ ile öğün analizi",
   "30 par jour": "Günde 30",
-  "Stats mois par mois et dépense réelle": "Aylık istatistikler ve gerçek harcama",
   "Export en tableur": "Tabloya aktarma",
   "Toutes les couleurs et accessoires du dino": "Dinonun tüm renkleri ve aksesuarları",
   // IA des repas : 10 analyses offertes, puis Premium
@@ -1291,5 +1290,13 @@
   // Scan : compléter Open Food Facts
   "L’ajouter à Open Food Facts": "Open Food Facts’e ekle",
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Ücretsiz bir hesapla: etiketin fotoğrafını çekersin, bu ürünü bir sonraki tarayan kişi onu bulur.",
-  "Le compléter sur Open Food Facts": "Open Food Facts’te tamamla"
+  "Le compléter sur Open Food Facts": "Open Food Facts’te tamamla",
+  // Premium : dépense réelle et recalage
+  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal, kilona ve öğünlerine bakarak vücudunun gerçekte ne kadar yaktığını hesaplar ve planını buna göre ayarlar.",
+  "Ta dépense réelle et ton plan recalé dessus": "Gerçek kalori harcaman ve ona göre ayarlanan planın",
+  "Stats mois par mois et records": "Ay ay istatistikler ve rekorlar",
+  "Recaler mon plan sur {k} kcal par jour": "Planımı günde {k} kcal olarak ayarla",
+  "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Hedeflediğin tempoyu korursun, kaloriler gerçekte ne kadar yaktığına göre belirlenir.",
+  "Plan recalé": "Plan ayarlandı",
+  "Recaler d’un coup sur ta dépense réelle avec Premium": "Premium ile tek seferde gerçek harcamana göre ayarla",
 };

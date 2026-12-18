@@ -63,8 +63,8 @@ function aboOffer() {
   if (!ABO || premium || localStorage.getItem(ABO_ASK)) return false;
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
-const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Stats mois par mois et dépense réelle', '–', '✓'],
-  ['Programmes tout prêts', '–', '✓'], ['Export en tableur', '–', '✓'], ['Toutes les couleurs et accessoires du dino', '–', '✓']];
+const CMP = [['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Ta dépense réelle et ton plan recalé dessus', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
+  ['Stats mois par mois et records', '–', '✓'], ['Toutes les couleurs et accessoires du dino', '–', '✓'], ['Export en tableur', '–', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
 async function aboLoad() {
   try { aboOffre = (await nat('Purchases', 'getOfferings')).current?.availablePackages?.filter(p => ['ANNUAL', 'MONTHLY'].includes(p.packageType)) || []; }
   catch { aboOffre = []; }
@@ -80,6 +80,7 @@ function aboView() {
   view.innerHTML = `<div class="row day" style="margin-bottom:4px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div>
     <div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }, true), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
     ${aboFirst ? `<p class="mut" style="text-align:center;margin:0 0 4px">${tx('Ton plan est prêt ! Pour aller plus loin, il y a Premium.')}</p>` : ''}
+    <p style="text-align:center;margin:4px 0 10px"><b>${tx('Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.')}</b></p>
     ${cmp}
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`
       : !list.length ? `<p class="mut" style="margin:16px 0">${tx('Les offres ne se chargent pas. Vérifie ta connexion et réessaie.')}</p><button class="btn ghost" id="aretry">${tx('Réessayer')}</button>`

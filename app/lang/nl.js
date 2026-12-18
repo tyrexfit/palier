@@ -1270,7 +1270,6 @@
   "Poids, repas, séances et pas": "Gewicht, maaltijden, trainingen en stappen",
   "Analyse des repas par l’IA": "Maaltijdanalyse met AI",
   "30 par jour": "30 per dag",
-  "Stats mois par mois et dépense réelle": "Maandstatistieken en echt verbruik",
   "Export en tableur": "Exporteren naar spreadsheet",
   "Toutes les couleurs et accessoires du dino": "Alle kleuren en accessoires voor je dino",
   // IA des repas : 10 analyses offertes, puis Premium
@@ -1291,5 +1290,13 @@
   // Scan : compléter Open Food Facts
   "L’ajouter à Open Food Facts": "Toevoegen aan Open Food Facts",
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Met een gratis account: je fotografeert het etiket, en wie dit product hierna scant, vindt het.",
-  "Le compléter sur Open Food Facts": "Aanvullen op Open Food Facts"
+  "Le compléter sur Open Food Facts": "Aanvullen op Open Food Facts",
+  // Premium : dépense réelle et recalage
+  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal berekent wat je lichaam echt verbruikt, op basis van je gewicht en je maaltijden, en stelt je plan daarop af.",
+  "Ta dépense réelle et ton plan recalé dessus": "Je echte verbruik en je plan daarop afgestemd",
+  "Stats mois par mois et records": "Statistieken per maand en records",
+  "Recaler mon plan sur {k} kcal par jour": "Mijn plan afstemmen op {k} kcal per dag",
+  "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Je houdt je gekozen tempo, met calorieën op basis van wat je echt verbruikt.",
+  "Plan recalé": "Plan bijgesteld",
+  "Recaler d’un coup sur ta dépense réelle avec Premium": "Stem het in één keer af op je echte verbruik met Premium",
 };

@@ -1270,7 +1270,6 @@
   "Poids, repas, séances et pas": "Gewicht, Mahlzeiten, Training und Schritte",
   "Analyse des repas par l’IA": "KI-Analyse der Mahlzeiten",
   "30 par jour": "30 pro Tag",
-  "Stats mois par mois et dépense réelle": "Monatsstatistiken und echter Verbrauch",
   "Export en tableur": "Export als Tabelle",
   "Toutes les couleurs et accessoires du dino": "Alle Farben und Accessoires für den Dino",
   // IA des repas : 10 analyses offertes, puis Premium
@@ -1291,5 +1290,13 @@
   // Scan : compléter Open Food Facts
   "L’ajouter à Open Food Facts": "Zu Open Food Facts hinzufügen",
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Mit einem kostenlosen Konto: Du fotografierst das Etikett, und wer das Produkt als Nächstes scannt, findet es.",
-  "Le compléter sur Open Food Facts": "Auf Open Food Facts ergänzen"
+  "Le compléter sur Open Food Facts": "Auf Open Food Facts ergänzen",
+  // Premium : dépense réelle et recalage
+  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal berechnet, was dein Körper wirklich verbraucht – aus deinem Gewicht und deinen Mahlzeiten – und stellt deinen Plan darauf ein.",
+  "Ta dépense réelle et ton plan recalé dessus": "Dein echter Verbrauch und dein Plan darauf eingestellt",
+  "Stats mois par mois et records": "Statistiken Monat für Monat und Rekorde",
+  "Recaler mon plan sur {k} kcal par jour": "Meinen Plan auf {k} kcal pro Tag einstellen",
+  "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Du behältst dein Wunschtempo, mit Kalorien nach deinem echten Verbrauch.",
+  "Plan recalé": "Plan angepasst",
+  "Recaler d’un coup sur ta dépense réelle avec Premium": "Mit Premium auf einen Schlag an deinen echten Verbrauch anpassen",
 };

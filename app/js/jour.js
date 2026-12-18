@@ -22,7 +22,8 @@ const weekKey = () => { const t = today(); return Calc.addDays(t, -((new Date(t 
 const bilanDue = () => { if (localStorage.getItem(BILSEEN) === weekKey()) return null; const b = Calc.weekly(state, today()); return ['ok', 'ajuster', 'plancher'].includes(b.status) ? b : null; };
 function bilanCard(b) {
   const V = verdictOf(b), seen = () => { try { localStorage.setItem(BILSEEN, weekKey()); } catch { /* stockage plein */ } };
-  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) }) : V[1]}</p><button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button></section>`);
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) }) : V[1]}</p><button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>${ABO && !premium && b.status === 'ajuster' ? `<button class="link" id="bilP" style="margin-top:10px">${CROWN} ${tx('Recaler d’un coup sur ta dépense réelle avec Premium')}</button>` : ''}</section>`);
+  if ($('#bilP')) $('#bilP').onclick = () => { seen(); aboOpen(); };
   $('#bilY').onclick = () => { seen(); tab = 'profil'; pview = 'bilan'; render(); };
   $('#bilN').onclick = () => { seen(); $('#bilc').remove(); };
 }

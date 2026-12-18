@@ -1173,7 +1173,6 @@
   "Poids, repas, séances et pas": "Weight, meals, workouts and steps",
   "Analyse des repas par l’IA": "AI meal analysis",
   "30 par jour": "30 a day",
-  "Stats mois par mois et dépense réelle": "Monthly stats and real energy use",
   "Export en tableur": "Spreadsheet export",
   "Toutes les couleurs et accessoires du dino": "Every dino color and accessory",
   // IA des repas : 10 analyses offertes, puis Premium
@@ -1194,5 +1193,13 @@
   // Scan : compléter Open Food Facts
   "L’ajouter à Open Food Facts": "Add it to Open Food Facts",
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "With a free account: snap the label, and the next person who scans this product will find it.",
-  "Le compléter sur Open Food Facts": "Complete it on Open Food Facts"
+  "Le compléter sur Open Food Facts": "Complete it on Open Food Facts",
+  // Premium : dépense réelle et recalage
+  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal works out what your body really burns, from your weight and your meals, and resets your plan to match.",
+  "Ta dépense réelle et ton plan recalé dessus": "Your real expenditure, with your plan reset to it",
+  "Stats mois par mois et records": "Month-by-month stats and records",
+  "Recaler mon plan sur {k} kcal par jour": "Reset my plan to {k} kcal a day",
+  "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "You keep your target pace, with calories based on what you really burn.",
+  "Plan recalé": "Plan reset",
+  "Recaler d’un coup sur ta dépense réelle avec Premium": "Reset it in one go to your real expenditure with Premium",
 };
