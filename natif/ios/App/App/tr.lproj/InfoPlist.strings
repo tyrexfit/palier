@@ -1,0 +1,5 @@
+/* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
+"NSHealthShareUsageDescription" = "Dinokal, günlüğünü, günlük hedefini ve arkadaşlarınla yarışmanı doldurmak için adımlarını, kilonu ve kardiyo antrenmanlarını Sağlık’tan okur.";
+"NSHealthUpdateUsageDescription" = "Dinokal, Sağlık’a hiçbir şey yazmaz.";
+"NSCameraUsageDescription" = "Kamera, barkod taramak veya yemeğinin fotoğrafını çekmek için kullanılır.";
+"NSPhotoLibraryUsageDescription" = "Yemeğinin fotoğrafını seçmek için.";

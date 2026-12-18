@@ -2,9 +2,15 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); // noms venus d'une base ouverte ou d'un fichier
 const STARTERS_EN = ["Egg, whole, cooked, hard-boiled", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", "Rice, white, long-grain, regular, enriched, cooked", "Pasta, cooked, enriched, without added salt", "Cereals, oats, regular and quick, not fortified, dry", "Yogurt, Greek, plain, nonfat", "Bananas, raw", "Fish, tuna, light, canned in water, drained solids"];
 const STARTERS = ["Oeuf dur", "Poulet, filet sans peau grillé/poêlé", "Riz blanc, cuit, sans sel ajouté", "Pâtes sèches, standard, cuites, sans sel ajouté", "Flocons d'avoine", "Fromage blanc, nature, 0% MG", "Banane, chair sans peau, crue", "Thon, au naturel, appertisé, égoutté"];
-let index = null, offCtl = null, scanStop = null;
+let index = null, offCtl = null, offAuto = 0, scanStop = null;
 /* Saisie rapide par IA (fonction serveur « repas », déployée le 2026-12-16). Au lancement Premium : réservée aux abonnés. */
 let aiOn = true;
+const IAOK = 'palier.iaok'; // accord donné pour l'envoi à l'IA
+// L'IA est réservée à Premium (dans l'appli des stores) : 10 analyses offertes pour la découvrir, puis la limite du serveur (30 par jour) avec Premium.
+const IAN = 'palier.iaoffert', IA_FREE = 10;
+const iaLeft = () => !ABO || premium ? Infinity : Math.max(0, IA_FREE - (+localStorage.getItem(IAN) || 0));
+const iaLeftTxt = () => { const n = iaLeft(); return n ? txn(n, 'Encore {n} analyse offerte', 'Encore {n} analyses offertes') : tx('Tes analyses offertes sont utilisées'); };
+const iaUse = () => { if (!ABO || premium) return; localStorage.setItem(IAN, String(IA_FREE - iaLeft() + 1)); const l = $('#wleft'); if (l) l.textContent = iaLeftTxt(); };
 // aliments en plus, portions toutes prêtes et « Courants » de la langue choisie
 const FX = () => lang === 'fr' ? { extra: Calc.EXTRA, common: Calc.COMMON, starters: STARTERS } : lang === 'fr-CA' ? ((q = self.FOODS?.['fr-CA'] || {}) => ({ extra: [...Calc.EXTRA, ...(q.rows || [])], common: { ...Calc.COMMON, ...q.common }, starters: q.starters || STARTERS, tags: q.tags }))() : lang === 'en' ? { extra: Calc.EXTRA_EN, common: Calc.COMMON_EN, starters: STARTERS_EN } : { extra: [], common: {}, starters: [], ...self.FOODS?.[lang] };
 const foodIndex = () => index ||= (Calc.setCommon(FX().common, FX().tags), Calc.foodIndex([...foodTable(), ...FX().extra], Object.keys(FX().common)));
@@ -22,7 +28,16 @@ async function shrinkPhoto(file, max = 1024) {
   } catch { return null; } finally { URL.revokeObjectURL(url); }
 }
 /* Open Food Facts : nom du produit et site dans la langue de l'app. */
-const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,nutriments,serving_quantity`;
+const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,nutriments,serving_quantity,countries`;
+// Pays de la personne au format d'Open Food Facts (« en:france ») : ses produits passent en premier dans les marques.
+let offPays;
+const offCountry = () => offPays !== undefined ? offPays : (offPays = (() => {
+  const r = (navigator.languages || [navigator.language]).map(l => /-([A-Za-z]{2})$/.exec(l || '')?.[1]?.toUpperCase()).find(Boolean)
+    || { fr: 'FR', 'fr-CA': 'CA', es: 'ES', pt: 'BR', de: 'DE', it: 'IT', nl: 'NL', pl: 'PL', tr: 'TR' }[lang];
+  if (!r) return null;
+  const x = { TR: 'turkey', CZ: 'czech-republic' }[r]; if (x) return 'en:' + x;
+  try { return 'en:' + new Intl.DisplayNames(['en'], { type: 'region' }).of(r).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); } catch { return null; }
+})());
 function repas() {
   if (food) return foodView();
   const pl = Calc.dayPlan(state, day), all = Calc.dayFoods(state.entries[day]).map((it, i) => ({ it, i })), tot = Calc.foodTotal(all.map(x => x.it));
@@ -79,7 +94,7 @@ function foodView() {
   const head = t => `<div class="row day" style="margin-bottom:16px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${t}</h1></div>`;
   const m0 = food.m, withM = x => m0 === undefined ? x : { ...x, m: m0 };
   const rd = food.rd; // recette en cours : la recherche ajoute à la recette, pas à la journée
-  const leave = f => { offCtl?.abort(); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
+  const leave = f => { offCtl?.abort(); clearTimeout(offAuto); scanStop?.(); if (rd && !f) f = { v: 'recipe' }; food = f && { m: m0, ...(rd && !f.out ? { rd } : {}), ...f }; render(); if (!f) $(`[data-slot="${m0}"]`)?.scrollIntoView({ block: 'center' }); };
   const list = Calc.dayFoods(state.entries[day]);
   // Quantité proposée : celle de la dernière fois, sinon la première portion toute prête, sinon 100 g (250 ml pour une boisson)
   const pick = f => leave({ v: 'item', q: food.q, it: { n: f.n, g: f.g ?? (state.recents || []).find(r => r.n === f.n)?.g ?? Calc.portions(f.n)[0]?.[1] ?? (Calc.isDrink(f.n) ? 250 : 100), k: f.k, p: f.p, ...(f.c != null ? { c: f.c } : {}), ...(f.f != null ? { f: f.f } : {}), ...(f.u || (f.g == null && Calc.isDrink(f.n)) ? { u: 'ml' } : {}) }, doubt: f.doubt, serv: f.serv });
@@ -92,6 +107,7 @@ function foodView() {
     $('#fb').onclick = () => leave(null);
     $('#scan').onclick = () => leave({ v: 'scan', q: food.q });
     const draw = () => {
+      clearTimeout(offAuto);
       food.q = q.value; const s = q.value.trim(); let h = '', hits = [], basics = [];
       if (!foodsReady()) {
         res.innerHTML = `<p class="mut" role="status" style="padding:20px 0;text-align:center">${tx('Chargement des aliments…')}</p>`;
@@ -117,6 +133,8 @@ function foodView() {
         hits = [...mine, ...Calc.searchFoods(index, s).filter(f => !mine.some(m => m.n === f.n))];
         if (hits.length) h += `<p class="mut small" style="margin:16px 0 8px">${tx('Choisis cru ou cuit, comme tu l’as pesé.')}</p><section class="card list">${hits.map((f, i) => pickRow(f, `data-h="${i}"`)).join('')}</section>`;
         h += `<div id="off"><button class="btn ghost" id="go" style="margin-top:16px">${tx('Chercher « {q} » dans les marques', { q: esc(s.slice(0, 30)) })}</button></div>`;
+        // La table de base ne trouve presque rien (une marque, un produit précis) : on cherche dans les marques sans attendre le bouton
+        if (s.length >= 3 && hits.length < 3 && navigator.onLine) offAuto = setTimeout(() => $('#go')?.click(), 700);
       }
       h += `<div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap"><button class="btn link" id="own" style="background:none;width:auto">${tx('Créer un aliment')}</button>${rd ? '' : `<button class="btn link" id="newrec" style="background:none;width:auto">${tx('Créer une recette')}</button>`}</div>`;
       if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
@@ -145,9 +163,11 @@ function foodView() {
     offCtl?.abort(); const ctl = offCtl = new AbortController(), timer = setTimeout(() => ctl.abort('lent'), 12000);
     const fail = m => { box.innerHTML = `<p style="padding:20px 0 12px;text-align:center" role="status">${m}</p><button class="btn ghost" id="go">${tx('Réessayer')}</button>`; $('#go').onclick = () => brands(s, pick); };
     try {
-      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang.slice(0, 2)}&page_size=24&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
+      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(s.replace(/[^\p{L}\p{N}%' -]/gu, ' '))}&langs=${lang.slice(0, 2)}&page_size=40&sort_by=-unique_scans_n&fields=${OFF_FIELDS()}`, { signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
-      const seen = new Set(), L = ((await r.json()).hits || []).map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
+      // Les plus scannés d'abord (les produits connus), et parmi eux ceux vendus dans le pays de la personne
+      const P = offCountry(), H = ((await r.json()).hits || []).sort((a, b) => !!b.countries?.includes(P) - !!a.countries?.includes(P));
+      const seen = new Set(), L = H.map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
       if (!box.isConnected) return;
       if (!L.length) return fail(tx('Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.'));
       box.innerHTML = `<h2>${tx('Marques')}</h2><section class="card list">${L.map((f, i) => pickRow(f, `data-o="${i}"`)).join('')}</section>`;
@@ -167,13 +187,23 @@ function foodView() {
       $('#fb').onclick = $('#wok').onclick = () => leave({ v: 'search', q: '' });
       return;
     }
+    // Accord explicite avant le premier envoi à l'IA (règle Apple 5.1.2 : partage avec une IA tierce). Rien ne part avant « J’accepte ».
+    if (Cloud.session() && !localStorage.getItem(IAOK)) {
+      view.innerHTML = `${head(tx('Décrire mon repas'))}<section class="card"><h2 style="margin-top:0">${tx('Avant ta première analyse')}</h2>
+        <p style="margin:12px 0">${tx('Pour reconnaître tes aliments, ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments.')}</p>
+        <p style="margin:0">${tx('Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.')}</p></section>
+        <button class="btn" id="iaok" style="margin-top:16px">${tx('J’accepte')}</button><button class="btn ghost" id="iano" style="margin-top:12px">${tx('Non merci')}</button>`;
+      $('#iaok').onclick = () => { localStorage.setItem(IAOK, '1'); fWrite(); };
+      $('#fb').onclick = $('#iano').onclick = () => { delete food.w; leave({ v: 'search', q: '' }); };
+      return;
+    }
     const w = food.w ||= { text: '', items: null }, unitOf = f => f.u || (Calc.isDrink(f.n) ? 'ml' : 'g');
     view.innerHTML = `${head(tx('Décrire mon repas'))}${Cloud.session() ? `<form novalidate id="wf">
       ${w.img ? `<div class="wph"><img src="data:image/jpeg;base64,${w.img}" alt="${tx('Photo de ton repas')}"><button type="button" class="del" id="wpx" aria-label="${tx('Retirer la photo')}">×</button></div>` : ''}
       <div class="field area"><textarea id="wt" rows="${w.img ? 2 : 3}" maxlength="500" aria-label="${w.img ? tx('Précisions sur la photo') : tx('Ce que tu as mangé')}" placeholder="${w.img ? tx('Précisions si tu veux : « 200 g de riz », « sans sauce »') : tx('Ex. : 3 œufs brouillés, 2 tartines de pain complet beurrées, un café au lait')}">${esc(w.text)}</textarea></div>
       <p class="small mut" style="margin:8px 0 16px">${w.img ? tx('Les quantités sont estimées sur la photo : tu les vérifies ensuite.') : tx('Écris-le, ou dicte-le avec le micro du clavier. Les quantités aident : « 150 g de riz ».')}</p>
       ${w.img ? '' : `<label class="btn ghost wpb" style="margin-bottom:12px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg>${tx('Prendre une photo')}<input type="file" accept="image/*" id="wpf" hidden></label>`}
-      <button class="btn" id="wgo">${tx('Analyser')}</button></form><div id="wres" aria-live="polite"></div>`
+      <button class="btn" id="wgo">${tx('Analyser')}</button>${iaLeft() < Infinity ? `<p class="small mut" id="wleft" style="text-align:center;margin-top:8px">${iaLeftTxt()}</p>` : ''}</form><div id="wres" aria-live="polite"></div>`
       : `<p style="margin-bottom:16px">${tx('La saisie rapide a besoin d’un compte Dinokal, pour éviter les abus. Il est gratuit et sauvegarde aussi tes données.')}</p><button class="btn" id="lin">${tx('Créer un compte ou me connecter')}</button>`}`;
     $('#fb').onclick = () => leave({ v: 'search', q: '' });
     if ($('#lin')) { $('#lin').onclick = () => { login = { step: 'email' }; render(); }; return; }
@@ -203,9 +233,14 @@ function foodView() {
     };
     $('#wf').onsubmit = async e => {
       e.preventDefault(); const t = ta.value.trim(); if (!t && !w.img) return ta.focus();
+      if (!iaLeft()) { // les 10 analyses offertes sont faites
+        res.innerHTML = `<section class="card" style="margin-top:20px"><span class="pbadge">${CROWN} Premium</span><p style="margin:8px 0">${tx('Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.')}</p><button class="btn" data-abo>${tx('Découvrir Premium')}</button></section>`;
+        res.querySelector('[data-abo]').onclick = aboOpen; return;
+      }
       ta.blur(); go.disabled = true; go.textContent = tx('Analyse en cours…');
       try {
         const [got] = await Promise.all([Cloud.mealText(t, lang, w.img), foodsReady() ? null : loadFoods()]);
+        iaUse();
         if (!go.isConnected) return;
         // Mes aliments récents d'abord (ce que je mange vraiment), puis la table
         const rec = state.recents || [], mine = Calc.foodIndex(rec.map(f => [f.n, f.k, f.p]), []), idx = foodIndex();
@@ -245,7 +280,11 @@ function foodView() {
         const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(r.status), f = j.status === 1 ? Calc.offItem(j.product, lang) : null;
         if (f) return pick({ ...f, serv: f.g });
         msg(j.status === 1 ? tx('Ce produit est connu, mais ses valeurs sont incomplètes.') : tx('Le code {c} n’est pas dans la base.', { c: code }));
-        $('#sx').innerHTML = `<button type="button" class="btn" id="own" style="margin-top:12px">${tx('Créer l’aliment avec son étiquette')}</button>`;
+        // Le produit manque (ou ses valeurs) : on propose aussi de le compléter sur Open Food Facts, pour le prochain qui le scannera
+        const site = `https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org/cgi/product.pl?type=${j.status === 1 ? 'edit' : 'add'}&code=${code}`;
+        $('#sx').innerHTML = `<button type="button" class="btn" id="own" style="margin-top:12px">${tx('Créer l’aliment avec son étiquette')}</button>
+          <a class="btn ghost" href="${site}" target="_blank" rel="noopener" style="margin-top:8px">${j.status === 1 ? tx('Le compléter sur Open Food Facts') : tx('L’ajouter à Open Food Facts')}</a>
+          <p class="mut small" style="margin-top:6px;text-align:center">${tx('Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.')}</p>`;
         $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: j.product?.['product_name_' + lang] || j.product?.product_name || '', g: 100, k: NaN, p: NaN } });
       } catch { if (alive) msg(navigator.onLine ? tx('La base des produits ne répond pas. Réessaie.') : tx('Il faut internet pour chercher un produit.')); }
       finally { busy = false; if (alive) setTimeout(() => { if (alive && !busy) loop(); }, 2500); }

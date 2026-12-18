@@ -5,7 +5,7 @@ const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => ALPHA[b % 32]).join('');
 /* Ce que voient mes amis : les scores, plus mon dino et si je suis VIP (Premium). */
 const shared = () => ({ ...Calc.friendStats(state, today()), dino: myDino(), vip: !!premium });
-const inviteUrl = code => `${location.origin}${location.pathname}#ami=${code}`;
+const inviteUrl = code => `${NATIF ? 'https://dinokal.com/' : location.origin + location.pathname}#ami=${code}`; // l'appli n'a pas d'adresse web à elle
 async function pushStats(force) { // envoyé seulement quand ça change
   if (!localStorage.getItem(FON) || !Cloud.session() || !state) return;
   const st = shared(), j = JSON.stringify(st);

@@ -30,12 +30,13 @@ function profil() {
     <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}${sr}</dt><dd>${td ? split('kcal', ' kcal') : `${nf(pl.kcal)} kcal`}</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}${sr}</dt><dd>${td ? split('c', ' g') : `${pl.c} g`}</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl>
       <div class="tdays"><b>${tx('Jours d’entraînement')}</b><div class="seg days" role="group" aria-label="${tx('Jours d’entraînement')}">${WDAYS().map((l, i) => `<button data-td="${i}" aria-pressed="${!!state.tdays?.includes(i)}" aria-label="${l[1]}">${l[0]}</button>`).join('')}</div>
       <p class="small mut">${td ? tx('Plus de glucides les jours de séance, moins les jours de repos. Un jour où tu notes une séance compte aussi. Ta moyenne de la semaine ne change pas.') : tx('Choisis tes jours de séance : tu auras plus de glucides ces jours-là, et moins les jours de repos.')}</p></div></section>
+    ${aboRow()}
     <section class="card list" style="margin-top:12px"><button class="frow dinorow" id="pdin">${dinoSvg(myDino(), { xmas: false, cls: 'mini' })}<span>${tx('Mon dino')}<small>${tx('Couleurs et accessoires, vu par tes amis')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">${tx('Modifier mon objectif')}</button>
     <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
     <h2>${tx('Trophées')}</h2><section class="card list"><button class="frow" id="ptro"><span>${tx('{a} sur {b} débloqués', { a: won.length, b: B.length })}<small class="medals">${won.length ? won.slice(-8).map(b => b.icon).join(' ') : tx('Pèse-toi, note tes repas, marche : ils arrivent vite.')}</small></span><b aria-hidden="true">›</b></button></section>
     <section class="card list" id="prow" style="margin-top:24px">
-      <button class="frow" id="preg"><span>${tx('Réglages')}<small>${[localStorage.getItem(APAS) ? tx('Pas automatiques activés') : tx('Pas automatiques'), tx('langue'), tx('unités'), tx('thème de Noël'), ...(APP ? [tx('tour guidé')] : [])].join(', ')}</small></span><b aria-hidden="true">›</b></button>
+      <button class="frow" id="preg"><span>${tx('Réglages')}<small>${[pasAuto() ? tx('Pas automatiques activés') : tx('Pas automatiques'), tx('langue'), tx('unités'), tx('thème de Noël'), ...(APP ? [tx('tour guidé')] : [])].join(', ')}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pacc"><span>${tx('Compte et sauvegarde')}<small>${saveTxt}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pinf"><span>${tx('Vie privée et infos')}<small>${tx('Tes données, tes droits, les sources')}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pcon"><span>${tx('Conseils')}<small>${tx('Calories, protéines, rythme : avec les sources')}</small></span><b aria-hidden="true">›</b></button>
@@ -47,6 +48,7 @@ function profil() {
   $('#ptro').onclick = () => { pview = 'trophees'; render(); };
   $('#pbil').onclick = () => { pview = 'bilan'; render(); };
   $('#pdin').onclick = () => { pview = 'dino'; render(); };
+  aboRowBind();
   $('#pst').onclick = () => { pview = 'stats'; render(); };
   $('#pcon').onclick = () => { pview = 'conseils'; render(); };
   view.querySelectorAll('[data-td]').forEach(b => b.onclick = () => {
@@ -59,7 +61,7 @@ function profil() {
 function reglages() {
   const seg = (k, cur, list, label) => `<div class="setrow"><b>${label}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${label}">${list.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>`;
   view.innerHTML = `${subHead(tx('Réglages'))}<section class="card"><div class="setrow"><b>${tx('Langue')}</b><button class="langrow" id="langb" aria-haspopup="dialog">${LANGS[lang]}<svg aria-hidden="true" width="14" height="9" viewBox="0 0 14 9"><path d="M1.5 1.5l5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${seg('units', imperial ? 'imperial' : 'metric', [['metric', 'kg · cm'], ['imperial', 'lb · ft']], tx('Unités'))}</section>
-    <section class="card" style="margin-top:12px"><label class="switch"><span><b>${tx('Pas automatiques')}</b><small>${tx('Sur iPhone : un Raccourci envoie tes pas de l’app Santé.')}</small></span><input type="checkbox" role="switch" id="apas" ${localStorage.getItem(APAS) ? 'checked' : ''}></label>${localStorage.getItem(APAS) ? `<button class="link small" id="aset" style="padding:0">${tx('Revoir le mode d’emploi')}</button>` : ''}<div class="noelset"><b>${tx('Thème de Noël')}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${tx('Thème de Noël')}">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${tx(l)}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">${tx('Auto : du 1er décembre au 6 janvier.')}</p></section>${APP ? `<button class="btn ghost" id="tourb" style="margin-top:12px">${tx('Revoir le tour guidé')}</button>` : ''}`;
+    <section class="card" style="margin-top:12px"><label class="switch"><span><b>${tx('Pas automatiques')}</b><small>${NATIF ? tx(OS === 'ios' ? 'Lus dans l’app Santé de ton iPhone.' : 'Lus dans Health Connect.') : tx('Sur iPhone : un Raccourci envoie tes pas de l’app Santé.')}</small></span><input type="checkbox" role="switch" id="apas" ${pasAuto() ? 'checked' : ''}></label>${NATIF ? natifReglages() : ''}${!NATIF && localStorage.getItem(APAS) ? `<button class="link small" id="aset" style="padding:0">${tx('Revoir le mode d’emploi')}</button>` : ''}<div class="noelset"><b>${tx('Thème de Noël')}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${tx('Thème de Noël')}">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${tx(l)}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">${tx('Auto : du 1er décembre au 6 janvier.')}</p></section>${APP ? `<button class="btn ghost" id="tourb" style="margin-top:12px">${tx('Revoir le tour guidé')}</button>` : ''}`;
   // Langue : un menu qui monte du bas (tient avec autant de langues qu'on veut). Le petit nom en dessous est écrit par le téléphone dans la langue de l'app.
   $('#langb').onclick = () => {
     let dn = null; try { dn = new Intl.DisplayNames([LOCS[lang] || lang], { type: 'language' }); } catch { /* vieux navigateur */ }
@@ -76,7 +78,13 @@ function reglages() {
   $('#pb').onclick = () => { pview = null; render(); };
   view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
   if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); pview = null; tourStart(); };
-  $('#apas').onchange = e => {
+  natifBind();
+  $('#apas').onchange = async e => {
+    if (NATIF) { // Santé / Health Connect : rien à installer, juste l'autorisation
+      if (!e.target.checked) { localStorage.removeItem(SANTE); toast(tx('Pas automatiques arrêtés')); return render(false); }
+      if (await santeOn()) { toast(tx('Pas automatiques activés')); return render(false); }
+      e.target.checked = false; return toast(tx(OS === 'ios' ? 'Santé n’est pas disponible sur cet appareil.' : 'Installe Health Connect pour lire tes pas.'), 5000);
+    }
     if (e.target.checked) { aview = true; return render(); }
     e.target.checked = true;
     ask(tx('Arrêter les pas automatiques ? Ton lien ne marchera plus. Les pas déjà notés restent.'), tx('Arrêter'), async () => {

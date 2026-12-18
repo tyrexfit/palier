@@ -22,7 +22,8 @@ const weekKey = () => { const t = today(); return Calc.addDays(t, -((new Date(t 
 const bilanDue = () => { if (localStorage.getItem(BILSEEN) === weekKey()) return null; const b = Calc.weekly(state, today()); return ['ok', 'ajuster', 'plancher'].includes(b.status) ? b : null; };
 function bilanCard(b) {
   const V = verdictOf(b), seen = () => { try { localStorage.setItem(BILSEEN, weekKey()); } catch { /* stockage plein */ } };
-  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) }) : V[1]}</p><button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button></section>`);
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? (lockAdj() ? tx('Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.') : tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) })) : V[1]}</p>${b.status === 'ajuster' && lockAdj() ? `<button class="btn" id="bilP">${CROWN} ${tx('Ajuster avec Premium')}</button><button class="btn ghost" id="bilY">${tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>` : `<button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>`}</section>`);
+  if ($('#bilP')) $('#bilP').onclick = () => { seen(); aboOpen(); };
   $('#bilY').onclick = () => { seen(); tab = 'profil'; pview = 'bilan'; render(); };
   $('#bilN').onclick = () => { seen(); $('#bilc').remove(); };
 }
@@ -76,7 +77,7 @@ function goals(e, pl) {
   };
   const input = (f, val, unit, mode) => `<span class="field"><input id="i-${f}" data-f="${f}" inputmode="${mode}" autocomplete="off" value="${val}" placeholder="–" aria-label="${f === 's' ? tx('Pas') : tx('Heures de sommeil')}"><span>${unit}</span></span>`;
   const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
-  return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${localStorage.getItem(APAS) ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
+  return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${pasAuto() ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
     + row('z', tx('Sommeil'), tx('Objectif 7 à 9 h'), input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
     + row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }) + (pl.day ? ` · ${pl.day === 'train' ? tx('séance') : tx('repos')}` : ''), shown(e.k, 'kcal'), e.k, pl.kcal, true)
     + row('p', tx('Protéines'), tx('Objectif {x}', { x: `${pl.p} g` }), shown(e.p, 'g'), e.p, pl.p, true);

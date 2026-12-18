@@ -137,7 +137,7 @@ function restore() {
 }
 
 /* ---------- Vie privée et infos ---------- */
-const CONTACT = 'tyrexfitnes@gmail.com', CONSENT = 'palier.consent';
+const CONTACT = 'contact@dinokal.com', CONSENT = 'palier.consent';
 const infoLink = (t = tx('Vie privée et infos')) => `<button type="button" class="link small infol" style="padding:0">${t}</button>`;
 const bindInfo = () => view.querySelectorAll('.infol').forEach(b => b.onclick = e => { e.preventDefault(); info = true; render(); });
 function infoView() {
@@ -147,10 +147,12 @@ function infoView() {
     ${sec('Ce que Dinokal garde', ['<b>Sans compte, tout reste sur ton téléphone</b> : profil, pesées, mesures, repas, séances. Rien n’est envoyé.',
       '<b>Avec un compte</b>, une copie de tes données est gardée en ligne chez Supabase, sur des serveurs en Suède (Union européenne), pour la sauvegarde et pour les retrouver sur un autre téléphone. Ton e-mail sert seulement à t’envoyer le code de connexion.',
       'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
-      'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.'])}
+      'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.',
+      ...(NATIF ? [OS === 'ios' ? '<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.' : '<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.'] : [])])}
     ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement avec les amis que tu as ajoutés, ton prénom, ton dino, tes pas et des totaux de la semaine (séances, pesées, badges, série). Jamais ton poids, tes repas ni tes mesures.',
       '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
       '<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. Dinokal ne garde ni le texte ni la photo, et Anthropic ne s’en sert pas pour entraîner son IA.',
+      ...(ABO ? [OS === 'ios' ? '<b>Abonnement Premium</b> : le paiement passe par Apple. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.' : '<b>Abonnement Premium</b> : le paiement passe par Google Play. RevenueCat, qui gère les abonnements pour Dinokal, reçoit un identifiant de compte et l’état de ton abonnement, jamais ta carte bancaire.'] : []),
       'Pas de publicité, pas de pisteur, rien n’est revendu.'])}
     ${sec('Tes droits', ['<b>Récupérer tes données</b> : Profil, Compte et sauvegarde, « Sauvegarder mes données ».',
       '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',
@@ -160,7 +162,8 @@ function infoView() {
     ${sec('Sources', [isFr() ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
       'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
-    ${sec('Qui publie Dinokal', ['Dinokal est un projet personnel, gratuit et sans but commercial. Contact : {c}.',
-      'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}`;
+    ${sec('Qui publie Dinokal', ['Dinokal est édité par une micro-entreprise française. Contact : {c}.',
+      'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}
+    ${ABO ? `<section class="card list" style="margin-top:12px">${[['mentions-legales', 'Mentions légales'], ['conditions', 'Conditions générales'], ['confidentialite', 'Politique de confidentialité']].map(([f, l]) => `<a class="frow" href="https://dinokal.com/${f}.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span>${tx(l)}</span><b aria-hidden="true">›</b></a>`).join('')}</section>` : ''}`;
   $('#ib').onclick = () => { info = false; render(); };
 }

@@ -14,6 +14,8 @@ function trophees() {
   $('#pb').onclick = () => { pview = null; render(); };
 }
 /* Verdict de la semaine [titre, texte] : page Bilan (Profil) et carte du lundi sur Jour */
+/* Ajustement de la semaine : réservé à Premium quand l'abonnement existe. Le bilan lui-même reste gratuit. */
+const lockAdj = () => ABO && !premium;
 function verdictOf(b) {
   const p = state.plan, pt = state.profile;
   const V = {
@@ -33,11 +35,12 @@ function verdictOf(b) {
 function bilan() {
   const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile, V = verdictOf(b);
   const day7 = (n, txt) => `${n ? txt : '–'}<small>${txn(n, '{n} jour noté sur 7', '{n} jours notés sur 7')}</small>`;
-  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>` : ''}</section>
+  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? (lockAdj() ? `<p class="small mut" style="margin-top:8px">${tx('Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.')}</p><button class="btn" id="adjP">${CROWN} ${tx('Ajuster avec Premium')}</button>` : `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>`) : ''}</section>
     <section class="card"><dl><dt>${tx('Poids moyen')}</dt><dd>${day7(b.nW, wt(b.avg ?? 0))}</dd>
     <dt>${tx('Évolution')}</dt><dd>${b.change === null ? '–' : sw(b.change, 2)}<small>${p.rate ? tx('{w} prévus', { w: sw(p.rate, 2) }) : tx('stable prévu')}</small></dd>
     <dt>${tx('Calories')}</dt><dd>${day7(b.nK, nf(b.kcal ?? 0) + ' kcal')}</dd>
     <dt>${tx('Protéines atteintes')}</dt><dd>${day7(b.nP, tx('{n} j', { n: b.pHit }))}</dd><dt>${tx('Pas par jour')}</dt><dd>${day7(b.nS, nf(b.steps ?? 0))}</dd></dl></section>`;
+  if ($('#adjP')) $('#adjP').onclick = aboOpen;
   if ($('#adj')) $('#adj').onclick = () => {
     const old = state, w = b.avg;
     state = { ...state, planDate: t, plan: { ...p, kcal: b.newKcal, ...Calc.macros(b.newKcal, pt, w) } };
@@ -48,24 +51,31 @@ function bilan() {
 /* ---------- Mes stats (Premium) ---------- */
 const monthName = m => { const d = new Date(m + '-15T12:00'), y = m.slice(0, 4) !== today().slice(0, 4); return d.toLocaleDateString(LOC(), y ? { month: 'short', year: '2-digit' } : { month: 'long' }); };
 function stats() {
-  if (!premium) {
-    view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.')}</p>`;
-    return;
-  }
-  const t = today(), R = Calc.realTdee(state, t), M = Calc.months(state, t), G = Calc.regularity(state, t), REC = Calc.records(state, t), pl = state.plan;
+  const pitch = tx('Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.');
+  if (!premium && !ABO) { view.innerHTML = `<span class="pbadge soon">${tx('Bientôt dans Dinokal Premium')}</span><p class="mut" style="margin-top:8px">${pitch}</p>`; return; }
+  const t = today(), R = Calc.realTdee(state, t), RC = Calc.recal(state, t), M = Calc.months(state, t), G = Calc.regularity(state, t), REC = Calc.records(state, t), pl = state.plan;
   const tdee = R.ok ? `<div class="hero">${nf(R.kcal)} <small>${tx('kcal par jour')}</small></div>
       <p class="small mut">${tx('Sur tes 4 dernières semaines : {k} kcal notées par jour en moyenne, et un poids qui évolue de {w} par semaine.', { k: nf(R.intake), w: sw(R.perWeek, 2) })}${pl.tdee ? ' ' + tx('Ton plan l’estimait à {t} kcal.', { t: nf(pl.tdee) }) : ''}</p>
-      <p class="small mut">${tx('Si tu oublies de noter des repas, ce chiffre sort trop bas.')}</p>`
+      <p class="small mut">${tx('Si tu oublies de noter des repas, ce chiffre sort trop bas.')}</p>${RC && Math.abs(RC.kcal - pl.kcal) >= 50 ? `<button class="btn" id="recal" style="margin-top:12px">${tx('Recaler mon plan sur {k} kcal par jour', { k: nf(RC.kcal) })}</button>
+      <p class="small mut" style="margin-top:6px">${tx('Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.')}</p>` : ''}`
     : `<p>${tx('Il me faut 4 semaines de pesées et au moins 20 jours de repas notés sur les 28 derniers.')}</p><p class="small mut" style="margin-top:4px">${txn(R.n, 'Pour l’instant : {n} jour noté.', 'Pour l’instant : {n} jours notés.')}</p>`;
   const months = M.length ? `<h2>${tx('Mois par mois')}</h2><section class="card"><table class="mtab"><thead><tr><th>${tx('Mois')}</th><th>${tx('Poids')}</th><th>${tx('Kcal')}</th><th>${tx('Pas')}</th><th>${tx('Séances')}</th></tr></thead><tbody>${M.map(m => `<tr><td>${monthName(m.m)}</td>
       <td>${m.w === null ? '–' : wt(m.w)}${m.dw === null ? '' : `<small class="mut" style="display:block">${sw(m.dw)}</small>`}</td><td>${m.k === null ? '–' : nf(m.k)}</td><td>${m.s === null ? '–' : nf(Math.round(m.s / 100) * 100)}</td><td>${m.ses || '–'}</td></tr>`).join('')}</tbody></table>
       <p class="small mut" style="margin-top:8px">${tx('Moyennes des jours notés. Sous le poids : l’écart avec le mois d’avant.')}</p></section>` : '';
   const rec = REC.length ? `<h2>${tx('Records')}</h2><section class="card list">${REC.map(r => `<div class="frow"><span>${esc(r.n)}<small>${tx('le {d} · force estimée {k} sur 1 répétition', { d: dt(r.d), k: wt(r.e, 0) })}</small></span><b>${r.r} × ${wt(r.k, imperial ? 0 : r.k % 1 ? 1 : 0)}</b></div>`).join('')}</section>` : '';
-  view.innerHTML = `<h2 style="margin-top:0">${tx('Ta dépense réelle')}</h2><section class="card">${tdee}</section>
+  const html = `<h2 style="margin-top:0">${tx('Ta dépense réelle')}</h2><section class="card">${tdee}</section>
     ${months}
     <h2>${tx('Les 30 derniers jours')}</h2><section class="card"><dl><dt>${tx('Pesées')}</dt><dd>${G.w} / 30</dd><dt>${tx('Repas notés')}</dt><dd>${G.k} / 30</dd><dt>${tx('Séances')}</dt><dd>${G.ses}</dd><dt>${tx('Pas par jour')}</dt><dd>${G.s === null ? '–' : nf(Math.round(G.s / 10) * 10)}</dd></dl></section>
     ${rec}
     <h2>${tx('Exporter')}</h2><section class="card"><p>${tx('Une ligne par jour : poids, calories, macros, pas, mensurations et séances. S’ouvre dans Excel, Numbers ou Google Sheets.')}</p><button class="btn" id="csv" style="margin-top:12px">${tx('Exporter en tableur')}</button></section>`;
+  if (!premium) { // tes vraies stats, floutées : on voit ce qu'on gagnerait
+    view.innerHTML = `<div class="peek"><div class="peekin" aria-hidden="true" inert>${html.replace('id="csv"', '').replace('id="recal"', '')}</div>
+      <section class="card peekcta"><span class="pbadge">${CROWN} Premium</span><h2>${tx('Tes stats t’attendent')}</h2><p class="mut small">${pitch}</p><button class="btn" data-abo style="margin-top:12px">${tx('Découvrir Premium')}</button></section></div>`;
+    view.querySelector('[data-abo]').addEventListener('click', aboOpen);
+    return;
+  }
+  view.innerHTML = html;
+  if ($('#recal')) $('#recal').onclick = () => { const o = state; state = { ...state, plan: RC, planDate: t }; if (save()) { toast(tx('Plan recalé')); stats(); } else state = o; };
   $('#csv').onclick = async () => {
     const comma = DEC() === ',', w = wU(), l = lU();
     const head = [tx('Date'), `${tx('Poids')} (${w})`, tx('Calories'), `${tx('Protéines')} (g)`, `${tx('Glucides')} (g)`, `${tx('Lipides')} (g)`, tx('Pas'),

@@ -7,7 +7,7 @@ document.addEventListener('visibilitychange', () => { // passage à minuit, app 
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.session()) queueSync(0); });
 addEventListener('online', () => { if (Cloud.session()) queueSync(0); });
 let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (state && !draft && !login && !food && document.activeElement.tagName !== 'INPUT') render(false); } });
-if ('serviceWorker' in navigator) { // nouvelle version : vérifiée à chaque retour dans l'app, appliquée dès qu'on n'est pas en train d'écrire
+if (!NATIF && 'serviceWorker' in navigator) { // l'appli embarque ses fichiers : pas de service worker // nouvelle version : vérifiée à chaque retour dans l'app, appliquée dès qu'on n'est pas en train d'écrire
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
   let fresh = false;
@@ -26,5 +26,6 @@ langLoad().then(() => { // la langue d'abord, pour que le premier écran soit da
   else if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; }
   render(); if (Cloud.session()) queueSync(0);
   if (state && !retour && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
+  if (NATIF) { santeSync().catch(() => {}); rappelPlan().catch(() => {}); aboRefresh().catch(() => {}); }
   setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
 });

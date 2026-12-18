@@ -15,6 +15,8 @@ const parse = s => { const t = String(s).replace(/\s/g, '').replace(',', '.'); r
 
 /* Dinokal Premium. Version de test entre potes : tout est ouvert. À brancher sur l'abonnement au lancement sur les stores. */
 let premium = true;
+/* Dans l'appli iPhone / Android (Capacitor) plutôt que dans le navigateur : voir js/natif.js. */
+const NATIF = !!window.Capacitor?.isNativePlatform?.(), OS = NATIF ? Capacitor.getPlatform() : 'web';
 let state = null, tab = 'jour', day = today(), seen = today(), range = 30, mview = 'poids', tview = 'bf', cgoal = null, food = null, gym = null, fview = false, aview = false, pview = null, info = false, fwhen = 'semaine', draft = null, step = 0, login = null;
 
 function load() {
@@ -80,7 +82,7 @@ function render(top = true) {
   const on = !!state && !draft && !login && !info;
   $('#tabs').hidden = !on;
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, profil })[tab]();
+  if (abo) aboView(); else if (info) infoView(); else if (login) loginView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, profil })[tab]();
   // Icône Mesures : la courbe descend pour une perte de poids, monte pour une prise ou un maintien
   if (state) $('#mslope').setAttribute('d', state.profile.goal === 'perte' ? 'M3 6c4 0 5 6 9 7s5 4 9 4' : 'M3 17c4 0 5-6 9-7s5-4 9-4');
   if (top) scrollTo(0, 0);

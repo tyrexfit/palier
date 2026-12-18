@@ -297,6 +297,7 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .dtile[aria-pressed=true]{outline:2.5px solid var(--acc);outline-offset:-2.5px}.dtile.locked .dpic,.dtile.locked .dsw{opacity:.6}
 .dtile .crown{position:absolute;top:5px;right:5px;width:18px;height:14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .dnote{margin-top:16px;display:flex;align-items:center;gap:6px}.dnote .crown{width:18px;height:14px;flex:none}
+.crown{width:1.15em;height:.86em;vertical-align:-.1em}
 @media (prefers-reduced-motion:reduce){.rex .dz,.rex .eye,.rex .zz,.rex .halo,.rex.hop{animation:none}}
 @media(prefers-color-scheme:dark){.dpic .rex{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55))}}
 
@@ -351,3 +352,13 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 @keyframes sheetin{from{transform:translateY(100%)}}
 @keyframes sheetout{to{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet.out{animation:none}}
+/* Écran d'abonnement Premium (appli iPhone / Android, js/abo.js) */
+.aboh{text-align:center}.aboh .mini{display:block;width:120px;height:120px;margin:0 auto}.aboh h1{margin-top:6px}
+.acmp{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:.92rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:0 4px 6px}
+.acmp td{padding:8px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:24%}.acmp td:last-child{color:var(--acc);font-weight:700}
+.aplan .aess{color:var(--acc);font-weight:650}
+.peek{position:relative}.peekin{filter:blur(6px);pointer-events:none;user-select:none;max-height:560px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.peekcta{position:absolute;left:8px;right:8px;top:72px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18)}.peekcta h2{margin:6px 0}
+.aplan{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:10px;color:var(--ink)}
+.aplan[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--acc);background:var(--wash)}
+.aplan small{display:block;color:var(--mut);margin-top:2px}

@@ -1,0 +1,5 @@
+/* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
+"NSHealthShareUsageDescription" = "Dinokal leest je stappen, gewicht en cardiotrainingen uit Gezondheid voor je logboek, je dagdoel en je uitdaging met vrienden.";
+"NSHealthUpdateUsageDescription" = "Dinokal schrijft niets naar Gezondheid.";
+"NSCameraUsageDescription" = "De camera dient om een barcode te scannen of je maaltijd te fotograferen.";
+"NSPhotoLibraryUsageDescription" = "Om een foto van je maaltijd te kiezen.";

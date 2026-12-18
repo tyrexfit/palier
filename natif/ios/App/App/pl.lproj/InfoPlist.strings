@@ -1,0 +1,5 @@
+/* Textes affichés par l’iPhone quand Dinokal demande une autorisation. */
+"NSHealthShareUsageDescription" = "Dinokal odczytuje kroki, wagę i treningi cardio z aplikacji Zdrowie, aby uzupełnić dziennik, cel dnia i wyzwanie ze znajomymi.";
+"NSHealthUpdateUsageDescription" = "Dinokal niczego nie zapisuje w aplikacji Zdrowie.";
+"NSCameraUsageDescription" = "Aparat służy do skanowania kodu kreskowego lub robienia zdjęcia posiłku.";
+"NSPhotoLibraryUsageDescription" = "Aby wybrać zdjęcie posiłku.";

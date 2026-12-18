@@ -613,7 +613,7 @@ const Calc = (() => {
       .filter(o => o.n && o.s.length);
   }
   /* Plusieurs séances par jour : la première dans x / xt (comme avant), les suivantes dans x2 = [{ t, x }]. */
-  const daySessions = e => !e?.x?.length ? [] : [{ t: e.xt || '', x: e.x }, ...(Array.isArray(e.x2) ? e.x2 : [])];
+  const daySessions = e => !e?.x?.length ? [] : [{ t: e.xt || '', x: e.x }, ...(Array.isArray(e.x2) ? e.x2 : []).map(g => ({ t: g.t || '', x: g.x }))];
   function setSessions(e, L) {
     delete e.x; delete e.xt; delete e.x2;
     L = L.filter(g => g.x?.length); if (!L.length) return e;
@@ -688,6 +688,14 @@ const Calc = (() => {
     if (k.length < 20 || a === null || b === null) return { n: k.length, ok: false, wOk: a !== null && b !== null };
     const intake = mean(k), perWeek = (a - b) / 3;
     return { ok: true, n: k.length, intake: round(intake, 10), perWeek, kcal: round(intake - (a - b) * KCAL_PER_KG / 21, 10) };
+  }
+  /* Premium : plan recalé d'un coup sur la dépense réelle, en gardant le rythme visé (plancher conservé). */
+  function recal(state, t) {
+    const R = realTdee(state, t), pl = state.plan, p = state.profile, w = avg7(state.entries, t) ?? lastWeight(state.entries, t);
+    if (!R.ok || !w) return null;
+    let kcal = p.goal === 'recomp' ? (bmi(w, p.height) < 20 ? R.kcal : R.kcal * 0.95) : R.kcal + (pl.rate || 0) * KCAL_PER_KG / 7;
+    kcal = Math.max(FLOOR[p.sex], round(kcal, 10));
+    return { ...pl, kcal, ...macros(kcal, p, w), tdee: R.kcal };
   }
   const volOf = e => daySessions(e).reduce((a, g) => a + g.x.filter(o => !o.m).reduce((b, o) => b + o.s.reduce((c, [r, k]) => c + r * k, 0), 0), 0);
   /* Mois par mois (les `n` derniers mois ayant des données, du plus récent au plus ancien). */
@@ -796,6 +804,6 @@ const Calc = (() => {
     };
   }
 
-  return { setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, recal, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

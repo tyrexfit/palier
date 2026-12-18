@@ -125,7 +125,7 @@ function dinoView() {
   $('#db').onclick = () => { pview = null; render(); };
   view.querySelectorAll('[data-ds]').forEach(b => b.onclick = () => {
     const s = b.dataset.ds, v = b.dataset.dv;
-    if (lock(s, v)) return toast(tx('Réservé à Premium'));
+    if (lock(s, v)) return ABO ? aboOpen() : toast(tx('Réservé à Premium'));
     state.dino = { ...myDino(), [s]: v }; save();
     pushStats().catch(() => {}); // tes amis voient le nouveau look
     dinoView(); dinoHop();
