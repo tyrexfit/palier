@@ -1293,10 +1293,13 @@
   "Le compléter sur Open Food Facts": "Completar no Open Food Facts",
   // Premium : dépense réelle et recalage
   "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "O Dinokal calcula quanto seu corpo gasta de verdade, a partir do seu peso e das suas refeições, e ajusta seu plano a isso.",
-  "Ta dépense réelle et ton plan recalé dessus": "Seu gasto real e seu plano ajustado a ele",
   "Stats mois par mois et records": "Estatísticas mês a mês e recordes",
   "Recaler mon plan sur {k} kcal par jour": "Ajustar meu plano para {k} kcal por dia",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Você mantém o ritmo desejado, com calorias baseadas no que você gasta de verdade.",
   "Plan recalé": "Plano ajustado",
-  "Recaler d’un coup sur ta dépense réelle avec Premium": "Ajuste de uma vez ao seu gasto real com o Premium",
+  // Premium : ajustement de la semaine
+  "Objectif ajusté chaque semaine, sur ta dépense réelle": "Meta ajustada toda semana com base no seu gasto real",
+  "Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.": "O Premium ajusta sua meta toda semana, com base no seu peso e nas suas refeições.",
+  "Ajuster avec Premium": "Ajustar com o Premium",
+  "Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.": "Sua meta precisa de um ajuste. O Premium faz isso por você toda semana.",
 };

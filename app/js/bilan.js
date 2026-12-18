@@ -14,6 +14,8 @@ function trophees() {
   $('#pb').onclick = () => { pview = null; render(); };
 }
 /* Verdict de la semaine [titre, texte] : page Bilan (Profil) et carte du lundi sur Jour */
+/* Ajustement de la semaine : réservé à Premium quand l'abonnement existe. Le bilan lui-même reste gratuit. */
+const lockAdj = () => ABO && !premium;
 function verdictOf(b) {
   const p = state.plan, pt = state.profile;
   const V = {
@@ -33,11 +35,12 @@ function verdictOf(b) {
 function bilan() {
   const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile, V = verdictOf(b);
   const day7 = (n, txt) => `${n ? txt : '–'}<small>${txn(n, '{n} jour noté sur 7', '{n} jours notés sur 7')}</small>`;
-  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>` : ''}</section>
+  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? (lockAdj() ? `<p class="small mut" style="margin-top:8px">${tx('Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.')}</p><button class="btn" id="adjP">${CROWN} ${tx('Ajuster avec Premium')}</button>` : `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>`) : ''}</section>
     <section class="card"><dl><dt>${tx('Poids moyen')}</dt><dd>${day7(b.nW, wt(b.avg ?? 0))}</dd>
     <dt>${tx('Évolution')}</dt><dd>${b.change === null ? '–' : sw(b.change, 2)}<small>${p.rate ? tx('{w} prévus', { w: sw(p.rate, 2) }) : tx('stable prévu')}</small></dd>
     <dt>${tx('Calories')}</dt><dd>${day7(b.nK, nf(b.kcal ?? 0) + ' kcal')}</dd>
     <dt>${tx('Protéines atteintes')}</dt><dd>${day7(b.nP, tx('{n} j', { n: b.pHit }))}</dd><dt>${tx('Pas par jour')}</dt><dd>${day7(b.nS, nf(b.steps ?? 0))}</dd></dl></section>`;
+  if ($('#adjP')) $('#adjP').onclick = aboOpen;
   if ($('#adj')) $('#adj').onclick = () => {
     const old = state, w = b.avg;
     state = { ...state, planDate: t, plan: { ...p, kcal: b.newKcal, ...Calc.macros(b.newKcal, pt, w) } };

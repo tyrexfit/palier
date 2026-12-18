@@ -1293,10 +1293,13 @@
   "Le compléter sur Open Food Facts": "Open Food Facts’te tamamla",
   // Premium : dépense réelle et recalage
   "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal, kilona ve öğünlerine bakarak vücudunun gerçekte ne kadar yaktığını hesaplar ve planını buna göre ayarlar.",
-  "Ta dépense réelle et ton plan recalé dessus": "Gerçek kalori harcaman ve ona göre ayarlanan planın",
   "Stats mois par mois et records": "Ay ay istatistikler ve rekorlar",
   "Recaler mon plan sur {k} kcal par jour": "Planımı günde {k} kcal olarak ayarla",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Hedeflediğin tempoyu korursun, kaloriler gerçekte ne kadar yaktığına göre belirlenir.",
   "Plan recalé": "Plan ayarlandı",
-  "Recaler d’un coup sur ta dépense réelle avec Premium": "Premium ile tek seferde gerçek harcamana göre ayarla",
+  // Premium : ajustement de la semaine
+  "Objectif ajusté chaque semaine, sur ta dépense réelle": "Gerçek harcamana göre her hafta ayarlanan hedef",
+  "Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.": "Premium, kilona ve öğünlerine göre hedefini her hafta ayarlar.",
+  "Ajuster avec Premium": "Premium ile ayarla",
+  "Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.": "Hedefinin ayarlanması gerekiyor. Premium bunu her hafta senin için yapar.",
 };

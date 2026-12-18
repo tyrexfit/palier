@@ -1293,10 +1293,13 @@
   "Le compléter sur Open Food Facts": "Aanvullen op Open Food Facts",
   // Premium : dépense réelle et recalage
   "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal berekent wat je lichaam echt verbruikt, op basis van je gewicht en je maaltijden, en stelt je plan daarop af.",
-  "Ta dépense réelle et ton plan recalé dessus": "Je echte verbruik en je plan daarop afgestemd",
   "Stats mois par mois et records": "Statistieken per maand en records",
   "Recaler mon plan sur {k} kcal par jour": "Mijn plan afstemmen op {k} kcal per dag",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Je houdt je gekozen tempo, met calorieën op basis van wat je echt verbruikt.",
   "Plan recalé": "Plan bijgesteld",
-  "Recaler d’un coup sur ta dépense réelle avec Premium": "Stem het in één keer af op je echte verbruik met Premium",
+  // Premium : ajustement de la semaine
+  "Objectif ajusté chaque semaine, sur ta dépense réelle": "Doel elke week bijgesteld op je echte verbruik",
+  "Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.": "Premium stelt je doel elke week bij, op basis van je gewicht en je maaltijden.",
+  "Ajuster avec Premium": "Bijstellen met Premium",
+  "Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.": "Je doel moet worden bijgesteld. Premium doet dat elke week voor je.",
 };
