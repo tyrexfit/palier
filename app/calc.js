@@ -16,6 +16,13 @@ const Calc = (() => {
   const toUTC = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
   const addDays = (s, n) => new Date(toUTC(s) + n * 864e5).toISOString().slice(0, 10);
   const diffDays = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);
+  /* Semaine légère : après 6 semaines d'entraînement d'affilée, une semaine plus légère pour récupérer, puis on recommence.
+     dates : jours de séance (triés). Une pause de plus de 10 jours remet le compteur à zéro. */
+  const lightWeek = (dates, t) => {
+    const D = dates.filter(d => d <= t); if (!D.length || diffDays(D.at(-1), t) > 10) return null;
+    let start = D[0]; for (let k = 1; k < D.length; k++) if (diffDays(D[k - 1], D[k]) > 10) start = D[k];
+    const day = diffDays(start, t) % 49; return day >= 42 ? { end: addDays(t, 48 - day) } : null;
+  };
   const isDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(toUTC(s)) && addDays(s, 0) === s;
   const bmi = (kg, cm) => kg / (cm / 100) ** 2;
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -804,6 +811,6 @@ const Calc = (() => {
     };
   }
 
-  return { setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, recal, months, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
+  return { setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, COMMON_EN, EXTRA, EXTRA_EN, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, monday, BADGES};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

@@ -159,8 +159,15 @@ async function scenario(name, fn) {
   await scenario('Programmes tout prêts : Bientôt, puis ajout et double progression', async () => {
     await open(seed()); win.eval('premium = false'); tab('repas'); tab('seances'); await until(() => $('#progs'), 'bouton Programmes');
     ok(/Bientôt/.test(text('#progs')), 'annoncé Bientôt');
-    click('#progs'); await until(() => $('[data-pi="2"]'), 'liste des programmes');
-    ok($$('.card.prog').length === 17 && $$('#view h2').map(h => h.textContent).join('|') === 'Pour débuter|Prendre du muscle|Gagner en force|À la maison|Fessiers et jambes', '17 programmes rangés par objectif');
+    click('#progs'); await until(() => $('[data-pl="deb"]'), 'liste des programmes');
+    const nb = () => $$('.card.prog').length;
+    click('[data-pl="deb"]'); ok(nb() === 6 && !/débutant/i.test(text('#view .card.prog')), 'Débutant, salle : 6 programmes, sans « débutant » dans les noms');
+    click('[data-pl="ava"]'); ok(nb() === 5 && /Arnold split/.test(text('#view')), 'Avancé : 5 programmes');
+    click('[data-pw="m"]'); ok(nb() === 0 && $('[data-pl="int"]') && /Pas de programme/.test(text('#view')), 'Avancé à la maison : rien, mais un lien vers les autres niveaux');
+    click('[data-pl="int"]'); ok(nb() === 2 && $('[data-pw="c"]'), 'Intermédiaire, maison avec haltères : 2 programmes');
+    click('[data-pw="c"]'); click('[data-pl="deb"]'); ok(nb() === 1 && /Poids du corps/.test(text('#view')), 'Débutant sans matériel');
+    click('[data-pw="s"]'); click('[data-pl="int"]'); await until(() => $('[data-pi="2"]'), 'Intermédiaire, salle');
+    ok(nb() === 6 && /Hyrox/.test(text('#view')), 'Intermédiaire, salle : 6 programmes dont Hyrox');
     click('[data-pi="2"]'); await until(() => /Face pull/.test(text('#view')), 'détail Push / Pull / Legs');
     ok(!$('[data-pa]'), 'pas d’ajout sans Premium');
     win.eval('premium = true'); click('[data-pi="2"]'); click('[data-pi="2"]'); await until(() => $('[data-pa="2"]'), 'bouton Ajouter');
@@ -179,6 +186,10 @@ async function scenario(name, fn) {
     d.entries[ago(2)].x[0].s = [[8, 60], [8, 60], [8, 60], [8, 60]];
     await open(d); tab('seances'); await until(() => $('[data-go="0"]'), 'séance type'); click('[data-go="0"]'); await until(() => $('[data-r="0.0"]'), 'séance lancée');
     ok($('[data-r="0.0"]').placeholder === '6' && $('[data-k="0.0"]').placeholder === '62,5' && /on monte à 62,5 kg/.test(text('#view')), 'charge montée, retour à 6 répétitions');
+    // 6 semaines d'affilée (une séance tous les 2 jours) : semaine légère, charge à −10 %
+    for (let i = 4; i <= 44; i += 2) d.entries[ago(i)] = { ...d.entries[ago(i)], x: [{ n: 'Squat', s: [[5, 100]] }] };
+    await open(d); tab('seances'); await until(() => $('[data-go="0"]'), 'séance type'); click('[data-go="0"]'); await until(() => $('[data-r="0.0"]'), 'séance lancée');
+    ok($('.lightw') && $('[data-k="0.0"]').placeholder === '55' && /Semaine légère : 55 kg/.test(text('#view')), 'semaine légère : 60 kg → 55 kg');
   });
 
   await scenario('Objectif du jour, − / +, gainage en secondes, historique à part', async () => {

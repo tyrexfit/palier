@@ -249,6 +249,7 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .exo .exlast{margin:6px 2px 0;line-height:1.35}.xchart{display:block;width:100%;height:auto;margin-bottom:4px}
 .tpe{margin-top:4px}.tpe .row{gap:4px;align-items:center}.step span{min-width:5.5em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .set2 .field.stf{display:flex;align-items:center;padding:0;gap:0}.stf input{flex:1;padding:0;font-size:1rem}.st{flex:none;width:26px;min-height:44px;font-size:1.125rem;color:var(--mut)}.st:active{color:var(--acc)}
+.lightw{border:1.5px solid var(--acc);margin-bottom:12px}
 .exo .exwhy{margin:6px 2px 0;line-height:1.35;color:var(--acc);font-weight:600}.exo .msel{margin:8px 0 2px}
 .chips.pkg{flex-wrap:nowrap;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}.chips.pkg::-webkit-scrollbar{display:none}.chips.pkg button{flex:none}
 .pkr b{min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--mut);font-size:1rem}.pkr[aria-pressed=true] b{background:var(--acc);color:var(--on)}.pkr:disabled{opacity:.5}

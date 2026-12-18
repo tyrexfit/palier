@@ -471,3 +471,16 @@ test('jours d’entraînement : plus de glucides les jours de séance, même moy
   // Sauvegarde : jours gardés et nettoyés
   assert.deepEqual(C.sanitize({ ...st, tdays: [4, 0, 9, 'x', 2, 2] }).tdays, [0, 2, 4]);
 });
+test('semaine légère : après 6 semaines d’affilée, puis on recommence', () => {
+  const days = n => Array.from({ length: n }, (_, i) => C.addDays('2026-01-05', i * 2)); // une séance tous les 2 jours
+  const D = days(60);
+  assert.equal(C.lightWeek(D, '2026-02-15'), null); // jour 41 : pas encore
+  assert.deepEqual(C.lightWeek(D, '2026-02-16'), { end: '2026-02-22' }); // jours 42 à 48
+  assert.equal(C.lightWeek(D, '2026-02-23'), null); // nouveau cycle
+  assert.equal(C.lightWeek([], '2026-02-16'), null);
+  assert.equal(C.lightWeek(['2026-01-05'], '2026-02-16'), null); // plus de 10 jours sans séance
+  // une pause de 2 semaines remet le compteur à zéro
+  const P2 = [...days(10), ...Array.from({ length: 30 }, (_, i) => C.addDays('2026-02-10', i * 2))];
+  assert.equal(C.lightWeek(P2, '2026-03-20'), null);
+  assert.ok(C.lightWeek(P2, '2026-03-24'));
+});
