@@ -774,7 +774,6 @@
   "Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.": "Nährwerte: <b>USDA FoodData Central</b> (gemeinfrei), Ciqual-Tabelle der Anses (Licence Ouverte) und <b>Open Food Facts</b> (ODbL-Lizenz), die gemeinschaftliche Lebensmitteldatenbank.",
   "Lecture des codes-barres : ZXing (licence Apache 2.0).": "Barcode-Erkennung: ZXing (Apache-2.0-Lizenz).",
   "Qui publie Dinokal": "Wer Dinokal herausgibt",
-  "Dinokal est un projet personnel, gratuit et sans but commercial. Contact : {c}.": "Dinokal ist ein privates Projekt, kostenlos und ohne kommerzielles Ziel. Kontakt: {c}.",
   "Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).": "Hosting: die App bei GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, USA); Konten und Sicherungen bei Supabase (Server in der Europäischen Union).",
   "Séance reprise là où tu l’avais laissée": "Training dort fortgesetzt, wo du aufgehört hast",
   "Mes exercices": "Meine Übungen",
@@ -1302,4 +1301,9 @@
   "Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.": "Premium passt dein Ziel jede Woche an – nach deinem Gewicht und deinen Mahlzeiten.",
   "Ajuster avec Premium": "Mit Premium anpassen",
   "Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.": "Dein Ziel braucht eine Anpassung. Premium macht das jede Woche für dich.",
+  // Pages légales
+  "Dinokal est édité par une micro-entreprise française. Contact : {c}.": "Dinokal wird von einem französischen Kleinunternehmen herausgegeben. Kontakt: {c}.",
+  "Mentions légales": "Impressum",
+  "Conditions générales": "Allgemeine Geschäftsbedingungen",
+  "Politique de confidentialité": "Datenschutzerklärung",
 };

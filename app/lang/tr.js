@@ -774,7 +774,6 @@
   "Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.": "Besin değerleri: <b>USDA FoodData Central</b> (kamu malı), Anses’in Ciqual tablosu (Licence Ouverte) ve ortak besin ürünleri veritabanı <b>Open Food Facts</b> (ODbL lisansı).",
   "Lecture des codes-barres : ZXing (licence Apache 2.0).": "Barkod okuma: ZXing (Apache 2.0 lisansı).",
   "Qui publie Dinokal": "Dinokal’ı kim yayınlıyor",
-  "Dinokal est un projet personnel, gratuit et sans but commercial. Contact : {c}.": "Dinokal ücretsiz, kişisel ve ticari olmayan bir projedir. İletişim: {c}.",
   "Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).": "Barındırma: uygulama GitHub Pages’te (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, ABD); hesaplar ve yedekler Supabase’de (Avrupa Birliği’ndeki sunucular).",
   "Séance reprise là où tu l’avais laissée": "Antrenmanın kaldığın yerden açıldı",
   "Mes exercices": "Egzersizlerim",
@@ -1302,4 +1301,9 @@
   "Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.": "Premium, kilona ve öğünlerine göre hedefini her hafta ayarlar.",
   "Ajuster avec Premium": "Premium ile ayarla",
   "Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.": "Hedefinin ayarlanması gerekiyor. Premium bunu her hafta senin için yapar.",
+  // Pages légales
+  "Dinokal est édité par une micro-entreprise française. Contact : {c}.": "Dinokal, Fransız bir mikro işletme tarafından yayımlanır. İletişim: {c}.",
+  "Mentions légales": "Yasal bilgiler",
+  "Conditions générales": "Genel koşullar",
+  "Politique de confidentialité": "Gizlilik politikası",
 };
