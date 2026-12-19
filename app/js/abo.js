@@ -70,6 +70,23 @@ async function aboLoad() {
   catch { aboOffre = []; }
   if (abo) render(false);
 }
+/* Le plan de la personne, en tête de l'écran : où elle en sera, et quand, au rythme choisi dans le questionnaire.
+   Une estimation, dite comme telle. Rien si l'objectif est déjà atteint, trop loin (plus de 2 ans) ou sans plan. */
+function aboPlan() {
+  const p = state?.profile, pl = state?.plan, t = today();
+  if (!p || !pl) return '';
+  if (p.goal === 'recomp' || !pl.weeks) return `<section class="card aproj"><b>${tx('Ton plan : {k} kcal et {p} g de protéines par jour', { k: nf(pl.kcal), p: nf(pl.p) })}</b><p class="small mut">${tx('Premium suit ce que ton corps dépense vraiment et recale ton plan chaque semaine.')}</p></section>`;
+  const w0 = Calc.avg7(state.entries, t) ?? Calc.lastWeight(state.entries, t), end = Calc.addDays(state.planDate, pl.weeks * 7), left = Calc.diffDays(t, end);
+  if (!w0 || left < 7 || left > 730 || (p.goal === 'perte' ? w0 <= p.target : w0 >= p.target)) return '';
+  // Courbe qui ralentit vers la fin (comme le poids réel), de w0 aujourd'hui à la cible à la date prévue
+  const W = 300, H = 96, y = v => // plus lourd = plus haut : la courbe descend pour une perte, monte pour une prise
+    14 + (v - Math.min(w0, p.target)) / Math.abs(w0 - p.target) * (H - 28);
+  const pts = Array.from({ length: 21 }, (_, i) => { const f = i / 20, v = w0 + (p.target - w0) * (1 - (1 - f) ** 1.6); return `${(10 + f * (W - 20)).toFixed(1)},${(H - y(v)).toFixed(1)}`; });
+  return `<section class="card aproj"><b>${tx('Ton objectif : {w} vers le {d}', { w: wt(p.target), d: dt(end) })}</b>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('De {a} aujourd’hui à {b} le {d}', { a: wt(w0), b: wt(p.target), d: dt(end) })}"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[0].split(',')[0]}" cy="${pts[0].split(',')[1]}" r="5" fill="var(--card)" stroke="var(--acc)" stroke-width="3"/><circle cx="${pts[20].split(',')[0]}" cy="${pts[20].split(',')[1]}" r="6" fill="var(--acc)"/></svg>
+    <div class="row aprojl"><span>${wt(w0)}<small>${tx('Aujourd’hui')}</small></span><span>${wt(p.target)}<small>${dt(end)}</small></span></div>
+    <p class="small mut">${tx('Estimation au rythme que tu as choisi.')}</p></section>`;
+}
 const money = (v, cur) => { try { return v.toLocaleString(LOC(), { style: 'currency', currency: cur }); } catch { return ''; } };
 function aboView() {
   const list = aboOffre, store = STORE();
@@ -80,6 +97,7 @@ function aboView() {
   view.innerHTML = `<div class="row day" style="margin-bottom:4px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div>
     <div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }, true), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
     ${aboFirst ? `<p class="mut" style="text-align:center;margin:0 0 4px">${tx('Ton plan est prêt ! Pour aller plus loin, il y a Premium.')}</p>` : ''}
+    ${aboPlan()}
     <p style="text-align:center;margin:4px 0 10px"><b>${tx('Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.')}</b></p>
     ${cmp}
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`

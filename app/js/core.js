@@ -57,7 +57,8 @@ function newBadges() { // première fois : on mémorise sans rien annoncer
     const ok = Calc.badges(state, today()).filter(b => b.ok), had = JSON.parse(localStorage.getItem('palier.badges') || 'null');
     localStorage.setItem('palier.badges', JSON.stringify(ok.map(b => b.id)));
     const fresh = had ? ok.filter(b => !had.includes(b.id)) : [];
-    if (fresh.length) setTimeout(() => toast(`${tx('Nouveau badge : {b}', { b: `${fresh[0].icon} ${bName(fresh[0])}` })}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ''}`, 3500), 1300);
+    if (fresh.length && ok.length >= 3) avisAsk(); // un nouveau trophée : bon moment pour demander un avis
+    if (fresh.length) setTimeout(() => fresh.slice(0, 3).forEach(b => fete({ icon: b.icon, title: tx('Trophée débloqué !'), text: `${bName(b)}. ${tx(b.how)}` })), 1300); // une fête par trophée, 3 au plus
   } catch { /* stockage plein : pas d'annonce */ }
 }
 /* ---------- Thème de Noël : du 1er décembre au 6 janvier, ou toujours / jamais (Profil → Réglages) ---------- */
@@ -87,5 +88,6 @@ function render(top = true) {
   if (state) $('#mslope').setAttribute('d', state.profile.goal === 'perte' ? 'M3 6c4 0 5 6 9 7s5 4 9 4' : 'M3 17c4 0 5-6 9-7s5-4 9-4');
   if (top) scrollTo(0, 0);
   if (on && tab === 'jour' && !touring && !localStorage.getItem(APP ? TOUR : HINT)) setTimeout(() => APP ? tourStart() : tourStart(HINT_STEPS, HINT), 400);
+  else if (on && tab === 'jour') rappelAsk(); // appli iPhone / Android : Rex propose le rappel du soir, une fois
 }
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab === 'jour' || tab === 'repas') day = today(); cgoal = null; food = null; xh = gtpl = sview = pick = mk = prog = null; fview = false; aview = false; pview = null; scanStop?.(); render(); } };

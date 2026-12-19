@@ -86,7 +86,13 @@ function putFoods(d, items) {
   delete e.f; delete e.k; delete e.p;
   if (items.length) { const T = Calc.foodTotal(items); Object.assign(e, { f: items, k: T.k, p: T.p }); }
   if (Object.keys(e).length) state.entries[d] = e; else delete state.entries[d];
-  if (save()) { if (items.length > (before?.f?.length || 0)) dinoReact('eat'); return true; }
+  if (save()) {
+    if (items.length > (before?.f?.length || 0)) { // protéines du jour atteintes avec ce repas : Rex le dit
+      const goal = Calc.dayPlan(state, d).p, hit = d === today() && (before?.p || 0) < goal && (e.p || 0) >= goal;
+      dinoReact(hit ? 'dance' : 'eat', hit ? tx('Protéines du jour : objectif atteint 💪') : undefined);
+    }
+    return true;
+  }
   if (before) state.entries[d] = before; else delete state.entries[d];
   return false;
 }

@@ -96,17 +96,61 @@ const rex = (cls = '', dodo = false) => dinoSvg(myDino(), { cls, dodo });
 function dinoHop(el = view.querySelector('.rex')) { if (!el) return; el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }
 /* Le dino entre en marchant en bas de l'écran, fait son geste (manger, soulever, sauter de joie,
    danser, coucou), puis repart. Jamais devant une saisie : il est sous le message et ne capte aucun toucher. */
-function dinoReact(act) {
+/* Ce que Rex dit pendant ses réactions : une phrase au hasard, jamais deux fois la même d'affilée. */
+const SAY = {
+  wave: ['Salut ! Content de te revoir 🦖', 'Coucou ! On attaque ?', 'Te revoilà ! On fait quoi aujourd’hui ?'],
+  joy: ['Pesée notée, bravo !', 'C’est noté ! La régularité paie.', 'Une pesée de plus dans la courbe 📈', 'Top, à demain sur la balance !'],
+  eat: ['Miam, noté !', 'Bien vu, c’est dans le carnet.', 'Noté ! Bon appétit 😋', 'Et hop, repas noté !'],
+  lift: ['Encore une de faite 💪', 'Séance notée, quelle machine !', 'Tes muscles te disent merci.', 'Quelle séance, bravo !'],
+  dance: ['Objectif atteint, on danse !', 'Trop fort ! 🎉', 'Ça, c’est une belle journée !']
+};
+function pickSay(act) {
+  const L = SAY[act]; if (!L) return '';
+  let i = Math.floor(Math.random() * L.length);
+  if (L.length > 1 && i === pickSay[act]) i = (i + 1) % L.length;
+  pickSay[act] = i; return tx(L[i]);
+}
+/* Petite vibration dans l'appli iPhone / Android : légère pour un geste, « réussite » pour une fête. Rien sur le web. */
+function buzz(kind = 'light') {
+  if (!NATIF) return;
+  (kind === 'success' ? nat('Haptics', 'notification', { type: 'SUCCESS' }) : nat('Haptics', 'impact', { style: 'LIGHT' })).catch(() => {});
+}
+function dinoReact(act, say) {
   const d = myDino(), m = { eat: 'pomme', lift: d.m === 'or' ? 'or' : 'haltere', wave: '' }[act] ?? d.m;
   let el = $('#dreact');
   if (!el) { el = document.createElement('div'); el.id = 'dreact'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
   clearTimeout(dinoReact.t); clearTimeout(dinoReact.g);
-  el.innerHTML = `<span class="dw">${dinoSvg({ ...d, m }, { cls: 'act', act })}</span>`;
+  const words = say ?? pickSay(act);
+  el.innerHTML = `<span class="dw">${dinoSvg({ ...d, m }, { cls: 'act', act })}</span>${words ? `<b class="dsay">${esc(words)}</b>` : ''}`;
   el.className = ''; void el.offsetWidth; el.className = 'in';
   const r = el.querySelector('.rex');
-  dinoReact.g = setTimeout(() => r.classList.add(act, 'go'), 650); // le geste, une fois arrivé
-  dinoReact.t = setTimeout(() => { el.className = 'out'; dinoReact.t = setTimeout(() => { el.className = ''; el.innerHTML = ''; }, 900); }, 3600);
+  dinoReact.g = setTimeout(() => { r.classList.add(act, 'go'); el.classList.add('talk'); if (act !== 'wave') buzz(); }, 650); // le geste, une fois arrivé
+  dinoReact.t = setTimeout(() => { el.className = 'out'; dinoReact.t = setTimeout(() => { el.className = ''; el.innerHTML = ''; }, 900); }, words ? 4200 : 3600);
 }
+
+/* ---------- Les fêtes : trophée, record, objectif atteint ----------
+   Une carte au centre, des confettis, Rex qui danse. Une à la fois : les suivantes attendent leur tour. */
+const FETE_COLS = ['#2fa865', '#f5c542', '#e2689a', '#4f9cf0', '#ff8a3d'];
+const feteQ = [];
+function fete(o) { feteQ.push(o); if (feteQ.length === 1) feteShow(); }
+function feteShow() {
+  const o = feteQ[0]; if (!o) return;
+  const el = document.createElement('div'); el.id = 'fete';
+  const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37 + 7) % 100}%;background:${FETE_COLS[i % 5]};animation-delay:${(i % 9) * 0.07}s;--r:${(i * 53) % 360}deg"></i>`).join('');
+  el.innerHTML = `<div class="fconf" aria-hidden="true">${conf}</div><div class="fcard" role="dialog" aria-modal="true" aria-labelledby="ftitle">
+    <div class="ftop">${dinoSvg({ ...myDino(), m: '' }, { cls: 'act dance go fdino', act: 'dance' })}<span class="ficon" aria-hidden="true">${o.icon}</span></div>
+    <h2 id="ftitle">${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}
+    <button class="btn" id="fok">${esc(o.btn || tx('Super !'))}</button>${o.alt ? `<button class="btn ghost" id="falt">${esc(o.alt)}</button>` : ''}</div>`;
+  document.body.appendChild(el);
+  const close = then => { el.classList.add('out'); setTimeout(() => { el.remove(); feteQ.shift(); then?.(); feteShow(); }, 250); };
+  el.querySelector('#fok').onclick = () => close(o.onOk);
+  if (o.alt) el.querySelector('#falt').onclick = () => close(o.onAlt);
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  requestAnimationFrame(() => el.classList.add('on'));
+  el.querySelector('#fok').focus({ preventScroll: true });
+  buzz('success');
+}
+
 /* Pastille d'un ami : son dino dans un rond, contour doré si VIP. */
 const dinoAvatar = (d, vip) => `<span class="dav${vip ? ' vip' : ''}">${dinoSvg(dinoOf(d, vip), { xmas: false })}${vip ? `<i>${tx('VIP')}</i>` : ''}</span>`;
 

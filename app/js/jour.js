@@ -15,6 +15,16 @@ function updateCard() { // plan calculé avec d'anciens réglages : on propose, 
   $('#updY').onclick = () => apply(np, today());
   $('#updN').onclick = () => apply({ ...state.plan, cv: Calc.CALC_VERSION }, state.planDate);
 }
+/* Objectif atteint : la moyenne sur 7 jours passe la cible. Une seule fête par objectif ; ensuite, on propose la suite. */
+const CIBLE = 'palier.cible';
+function cibleFete() {
+  const p = state.profile, a = Calc.avg7(state.entries, today());
+  if (p.goal === 'recomp' || a === null || !(p.goal === 'perte' ? a <= p.target : a >= p.target) || localStorage.getItem(CIBLE) === String(p.target)) return false;
+  try { localStorage.setItem(CIBLE, String(p.target)); } catch { return false; }
+  fete({ icon: '🏁', title: tx('Objectif atteint !'), text: tx('Ta moyenne sur 7 jours est à {w}. Tu l’as fait, et ça, personne ne te l’enlève.', { w: wt(a) }),
+    btn: tx('Choisir la suite'), onOk: () => { tab = 'profil'; pview = null; startEdit(); }, alt: tx('Profiter du moment') });
+  return true;
+}
 /* Profils d'avant les deux questions d'activité : on propose d'y répondre, le nouveau plan s'affiche avant d'être appliqué. */
 const ACTASK = 'palier.actask', SAVEASK = 'palier.saveask', BILSEEN = 'palier.bilan';
 /* Bilan de la semaine : carte sur Jour jusqu'à ce qu'on l'ait vue, une fois par semaine (à partir du lundi). */
@@ -25,7 +35,7 @@ function bilanCard(b) {
   $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? (lockAdj() ? tx('Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.') : tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) })) : V[1]}</p>${b.status === 'ajuster' && lockAdj() ? `<button class="btn" id="bilP">${CROWN} ${tx('Ajuster avec Premium')}</button><button class="btn ghost" id="bilY">${tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>` : `<button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>`}</section>`);
   if ($('#bilP')) $('#bilP').onclick = () => { seen(); aboOpen(); };
   $('#bilY').onclick = () => { seen(); tab = 'profil'; pview = 'bilan'; render(); };
-  $('#bilN').onclick = () => { seen(); $('#bilc').remove(); };
+  $('#bilN').onclick = () => { seen(); $('#bilc').remove(); if (b.status === 'ok') avisAsk(); }; // semaine dans le rythme : bon moment pour un avis
 }
 const saveDue = () => {
   if (Cloud.session() || Cloud.meta().uid || localStorage.getItem(SAVEASK)) return 0;
@@ -134,7 +144,7 @@ function jour() {
   inp.oninput = () => { const x = parse(inp.value); valid = x >= lo && x <= hi; if (valid) { u = Calc.r1(x); val = toKg(u); } label(); };
   inp.onblur = () => { if (!inp.isConnected) return; if (valid) set(u); else set(toW(state.entries[day]?.w ?? Calc.lastWeight(state.entries, today()) ?? 75)); build(); };
   inp.onkeydown = ev => { if (ev.key === 'Enter' && valid) { inp.blur(); ok.click(); } };
-  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast(tx('Poids enregistré')); dinoReact('joy'); } };
+  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast(tx('Poids enregistré')); if (!cibleFete()) dinoReact('joy'); } };
   bindGoals();
   bindNav();
 }

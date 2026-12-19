@@ -31,6 +31,10 @@ async function amis() {
   if (!fview || tab !== 'profil') return;
   const me = all.find(r => r.user_id === s.uid);
   if (!me) return amisStart(head, back);
+  try { // pour la notification du dimanche soir : qui mène le défi cette semaine (seulement le prénom, gardé sur ce téléphone)
+    const wk = Calc.monday(today()), mine = Calc.friendStats(state, today()).steps, top = all.filter(r => r.user_id !== s.uid && r.stats?.wk === wk).sort((a, b) => b.stats.steps - a.stats.steps)[0];
+    if (top) localStorage.setItem(DEFI, JSON.stringify({ wk, lead: top.stats.steps > mine ? String(top.name || '').slice(0, 30) : '' })); else localStorage.removeItem(DEFI);
+  } catch { /* pas grave */ }
   localStorage.setItem(FON, '1');
   if (localStorage.getItem(FSENT) === null) await pushStats(true).catch(() => {});
   const inv = localStorage.getItem(INV);

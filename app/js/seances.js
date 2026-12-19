@@ -545,7 +545,13 @@ function gymView() {
     if (err) { $('#xe').textContent = err[1]; return (view.querySelector(err[0]) || $('#gadd')).focus(); }
     const x = Calc.cleanEx(keep.map(o => ({ n: o.n, m: o.m, s: o.s }))), n = gym.t.trim().replace(/\s+/g, ' ').slice(0, 40), mine = gym.d === today();
     const shape = gym.ex.filter(o => o.n.trim()).map(o => ({ n: o.n.trim(), k: Math.min(20, o.s.length), m: o.m }));
-    if (store({ t: n, x })) { toast(tx('Séance enregistrée')); dinoReact(/dans|danc/i.test(n || '') ? 'dance' : 'lift'); back(); if (n && mine) offerTpl(n, shape); }
+    const gd = gym.d, best = () => Object.fromEntries(Calc.records(state, gd, 999).map(r => [Calc.norm(r.n), r])), was = best(); // records avant / après
+    if (store({ t: n, x })) {
+      toast(tx('Séance enregistrée')); back(); if (n && mine) offerTpl(n, shape);
+      const pr = Object.entries(best()).filter(([k, r]) => was[k] && r.e > was[k].e && r.d === gd).map(([, r]) => r);
+      if (pr.length) fete({ icon: '🏆', title: tx('Nouveau record !'), text: pr.length > 1 ? tx('{c} records d’un coup, dont {n} !', { n: pr[0].n, c: pr.length }) : tx('{n} : {r} × {k}. Ta meilleure perf à ce jour.', { n: pr[0].n, r: pr[0].r, k: wt(pr[0].k, imperial ? 0 : pr[0].k % 1 ? 1 : 0) }) });
+      else dinoReact(/dans|danc/i.test(n || '') ? 'dance' : 'lift');
+    }
   };
   if ($('#gdel')) $('#gdel').onclick = () => ask(tx('Supprimer cette séance ?'), tx('Supprimer'), () => { if (store(null)) { toast(tx('Séance supprimée')); back(); } });
 }

@@ -35,5 +35,6 @@
  "« 3 œufs, 2 tartines, un café au lait »": "« 3 œufs, 2 rôties, un café au lait »",
  "Ex. : 3 œufs brouillés, 2 tartines de pain complet beurrées, un café au lait": "Ex. : 3 œufs brouillés, 2 rôties de pain brun beurrées, un café au lait",
  "« 3 œufs brouillés, 2 tartines beurrées et un café au lait »": "« 3 œufs brouillés, 2 rôties beurrées et un café au lait »",
- "Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.": "Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records au gym, et l’export de tout ton suivi dans un tableur."
+ "Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records en salle, et l’export de tout ton suivi dans un tableur.": "Tes chiffres mois par mois, ta dépense réelle calculée sur ton poids et tes repas, tes records au gym, et l’export de tout ton suivi dans un tableur.",
+ "Bonjour ! Une petite pesée à jeun avant le petit-déj ? 🦖": "Bonjour ! Une petite pesée à jeun avant le déjeuner ? 🦖",
 };
